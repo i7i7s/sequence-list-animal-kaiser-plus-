@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MotionConfig, motion } from 'motion/react'
-import { CARDS, RADAR_RARITIES, resolve, upcoming, type TrackerState } from '@/lib/predictor'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { CARDS, RADAR_RARITIES, deckChances, percent, resolve, upcoming, type TrackerState } from '@/lib/predictor'
 import { buzz, RARITY } from '@/lib/look'
 import type { CardRarity } from '@/types/sequence'
 import { Scoreboard } from '@/components/Scoreboard'
@@ -9,6 +9,7 @@ import { LockedView, MismatchView, NarrowingView, ThumbBar } from '@/components/
 import { RarityTag } from '@/components/CardButton'
 import { UnderConstruction } from '@/components/UnderConstruction'
 import { MAIN_VERSION, useVersion, versionById } from '@/lib/version'
+import { useWakeLock } from '@/lib/wakeLock'
 
 /** State yang bertahan saat halaman dimuat ulang, supaya catatan di mesin tidak hilang. */
 function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
@@ -32,7 +33,17 @@ export default function App() {
   const [target, setTarget] = useStored<CardRarity>('ak4:target', 'ULTRA', isRarity)
   const [manual, setManual] = useState(false)
   const [version, setVersion] = useVersion()
+  const [undoable, setUndoable] = useState<string[] | null>(null)
   const state = useMemo(() => resolve(history), [history])
+
+  useWakeLock(version === MAIN_VERSION && history.length > 0)
+
+  // Tawaran membatalkan Ulang hilang sendiri setelah beberapa detik.
+  useEffect(() => {
+    if (!undoable) return
+    const t = setTimeout(() => setUndoable(null), 6000)
+    return () => clearTimeout(t)
+  }, [undoable])
 
   useEffect(() => {
     if (state.kind === 'locked') buzz(40)
@@ -42,11 +53,17 @@ export default function App() {
   const add = (code: string) => {
     setHistory((h) => [...h, code])
     setManual(false)
+    setUndoable(null)
   }
   const undo = () => setHistory((h) => h.slice(0, -1))
   const reset = () => {
+    setUndoable(history)
     setHistory([])
     setManual(false)
+  }
+  const restore = () => {
+    if (undoable) setHistory(undoable)
+    setUndoable(null)
   }
 
   let body: React.ReactNode
@@ -106,6 +123,23 @@ export default function App() {
             </div>
           </div>
         )}
+        <AnimatePresence>
+          {undoable && (
+            <motion.div
+              role="status"
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ type: 'spring', bounce: 0.3, duration: 0.35 }}
+              className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
+            >
+              <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
+              <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink">
+                Batalkan
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   )
@@ -154,7 +188,7 @@ function SidePanel({ state, history, target }: { state: TrackerState; history: s
           Dari {history.length} kartu yang dicatat, ada {state.matches.length} posisi yang cocok. Satu kartu lagi biasanya cukup untuk mengunci.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(['A', 'B', 'C', 'D'] as const).map((d, i) => {
+          {deckChances(state.matches).map(({ deck: d, chance }, i) => {
             const pos = state.matches.filter((m) => m.deck === d).map((m) => m.currentPosition)
             return (
               <motion.div
@@ -164,7 +198,10 @@ function SidePanel({ state, history, target }: { state: TrackerState; history: s
                 transition={{ delay: i * 0.05, duration: 0.2 }}
                 className={`rounded-xl border-2 p-3 ${pos.length ? 'border-ink bg-arena' : 'border-stone-300 bg-stone-100'}`}
               >
-                <div className="text-sm font-black">Deck {d}</div>
+                <div className="flex items-baseline justify-between text-sm font-black">
+                  Deck {d}
+                  <span className="font-mono">{percent(chance)}</span>
+                </div>
                 <div className="mt-1 font-mono text-xs font-bold leading-relaxed">{pos.length ? pos.map((p) => '#' + pad3(p)).join(' ') : 'Tidak cocok'}</div>
               </motion.div>
             )

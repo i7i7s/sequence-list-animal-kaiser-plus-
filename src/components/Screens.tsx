@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { CARDS, rareRadar, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
+import { CARDS, percent, rareRadar, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import type { CardRarity } from '@/types/sequence'
 import { CardButton, CodeBadge, RarityTag } from './CardButton'
@@ -85,7 +85,7 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
             index={i}
             card={c.card}
             onPick={onPick}
-            note={c.slots.length === 1 ? `Langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}` : `Cocok di ${c.slots.length} posisi`}
+            note={`Peluang ${percent(c.slots.length / state.matches.length)} · ${c.slots.length === 1 ? `langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}` : `cocok di ${c.slots.length} posisi`}`}
           />
         ))}
         {others.map((card, i) => (

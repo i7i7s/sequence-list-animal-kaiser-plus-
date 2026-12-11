@@ -1,0 +1,17 @@
+{
+  "name": "AK+ Sequence Tracker",
+  "short_name": "AK+ Tracker",
+  "description": "Pelacak urutan kartu Animal Kaiser Plus+. Catat 2 kartu, lihat kartu berikutnya dan jarak koin ke kartu langka.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f4",
+  "theme_color": "#facc15",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

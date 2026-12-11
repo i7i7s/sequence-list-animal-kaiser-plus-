@@ -52,8 +52,12 @@ Aplikasi sengaja **tidak pernah mengunci dengan 1 kartu**. Beberapa kartu langka
 - Animasi untuk perpindahan tahap, kartu baru, penghitung koin, dan tanda terkunci. Animasi berkurang otomatis jika perangkat diatur untuk mengurangi gerak.
 - Getar singkat saat posisi terkunci atau urutan tidak cocok, di HP yang mendukung.
 - Di laptop, kode bisa diketik langsung dari keyboard. Tekan Enter untuk memilih hasil teratas.
+- Peluang tiap deck (A sampai D) langsung tampil setelah kartu pertama, dan tiap kandidat kartu berikutnya diberi persen peluangnya.
 - Saat kandidat kartu berikutnya banyak, daftarnya bisa disaring dengan mengetik kode atau nama.
-- Pilihan versi lewat kartu yang bisa digeser. Ver. 1 sampai 3 sudah rilis tapi datanya belum ada, Ver. 5 belum rilis. Versi baru, termasuk kemungkinan seri Evolution, cukup ditambah di `src/lib/version.ts`.
+- Tombol Ulang bisa dibatalkan selama beberapa detik, jadi catatan tidak hilang kalau tidak sengaja terketuk.
+- Layar HP tetap menyala selama melacak, di browser yang mendukung.
+- Bisa dipasang di layar utama HP dan tetap terbuka tanpa sinyal setelah dibuka sekali.
+- Pilihan versi lewat kartu yang bisa digeser. Ver. 1 sampai 3 sudah rilis tapi datanya belum ada, Ver. 5 dan 6 belum rilis. Versi baru, termasuk kemungkinan seri Evolution, cukup ditambah di `src/lib/version.ts`.
 
 ## Menjalankan di komputer
 
@@ -81,6 +85,8 @@ src/
   lib/predictor.ts      pencocokan melingkar mod 150, kandidat berikutnya, radar, pencarian
   lib/predictor.test.ts uji semua 600 titik awal, batas #150→#1, urutan tidak cocok, pencarian
   lib/version.ts        daftar versi Animal Kaiser+, jadwal rilis, dan status datanya
+  lib/wakeLock.ts       menjaga layar tetap menyala selama melacak
+public/sw.js            mode offline: halaman dari jaringan dulu, aset dari cache
   components/           papan skor, papan kode dan pencarian nama, layar tiap tahap
 ```
 

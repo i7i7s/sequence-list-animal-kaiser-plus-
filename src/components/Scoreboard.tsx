@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
-import { RADAR_RARITIES, rareRadar, type TrackerState } from '@/lib/predictor'
+import { RADAR_RARITIES, deckChances, percent, rareRadar, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import { MAIN_VERSION, VERSIONS, type VersionId } from '@/lib/version'
 import type { CardRarity } from '@/types/sequence'
@@ -149,18 +149,43 @@ export function Scoreboard({ version, state, history, target, onTarget, onReset,
         {!tracking ? null : state.kind === 'locked' ? (
           <LockedBoard state={state} target={target} onTarget={onTarget} />
         ) : (
-          <div className="mt-3 space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
-            <p className="text-sm font-bold md:text-base" aria-live="polite">
-              {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
-              {state.kind === 'narrowing' &&
-                `Masih ${state.matches.length} posisi cocok di Deck ${[...new Set(state.matches.map((m) => m.deck))].join(', ')}. Catat kartu berikutnya.`}
-              {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
-            </p>
-            {history.length > 0 && <HistoryStrip history={history} />}
+          <div className="mt-3 space-y-3">
+            <div className="space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
+              <p className="text-sm font-bold md:text-base" aria-live="polite">
+                {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
+                {state.kind === 'narrowing' && `Masih ${state.matches.length} posisi cocok. Catat kartu berikutnya supaya pasti.`}
+                {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
+              </p>
+              {history.length > 0 && <HistoryStrip history={history} />}
+            </div>
+            {state.kind === 'narrowing' && <DeckOdds matches={state.matches} />}
           </div>
         )}
       </div>
     </header>
+  )
+}
+
+/** Peluang mesin ada di tiap deck, dari posisi yang masih cocok. */
+function DeckOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches'] }) {
+  return (
+    <ul className="grid grid-cols-4 gap-1.5 md:gap-3" aria-label="Peluang tiap deck">
+      {deckChances(matches).map(({ deck, count, chance }) => (
+        <li
+          key={deck}
+          className={`rounded-lg border-2 px-2 py-1.5 transition-opacity ${count ? 'border-ink bg-white' : 'border-ink/30 bg-white/50 opacity-60'}`}
+          aria-label={`Deck ${deck}: peluang ${percent(chance)}, ${count} posisi`}
+        >
+          <div className="flex items-baseline justify-between gap-1 leading-none">
+            <span className="text-[11px] font-black md:text-xs">Deck {deck}</span>
+            <span className="font-mono text-base font-black md:text-lg">{percent(chance)}</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200">
+            <motion.div className="h-full rounded-full bg-ink" initial={{ width: 0 }} animate={{ width: `${chance * 100}%` }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }} />
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 

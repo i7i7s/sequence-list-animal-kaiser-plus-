@@ -5,7 +5,7 @@ export type VersionStatus = 'live' | 'building' | 'upcoming'
 /**
  * Versi Animal Kaiser+ dengan jadwal mulai operasi di Asia (termasuk Indonesia), menurut Bandai Namco Amusement.
  * live = sudah bisa dilacak, building = sudah rilis tapi data urutannya belum ada, upcoming = belum rilis.
- * Versi baru (Ver. 6, Evolution, dan seterusnya) cukup ditambah di sini.
+ * Versi baru (Ver. 7, Evolution, dan seterusnya) cukup ditambah di sini.
  */
 export const VERSIONS = [
   { id: 'v1', label: 'Ver. 1', badge: 'V1', status: 'building', since: 'Februari 2025' },
@@ -13,6 +13,7 @@ export const VERSIONS = [
   { id: 'v3', label: 'Ver. 3', badge: 'V3', status: 'building', since: 'Desember 2025' },
   { id: 'v4', label: 'Ver. 4', badge: 'V4', status: 'live', since: 'Juni 2026' },
   { id: 'v5', label: 'Ver. 5', badge: 'V5', status: 'upcoming', since: undefined },
+  { id: 'v6', label: 'Ver. 6', badge: 'V6', status: 'upcoming', since: undefined },
 ] as const satisfies readonly { id: string; label: string; badge: string; status: VersionStatus; since: string | undefined }[]
 
 export type Version = (typeof VERSIONS)[number]

@@ -71,6 +71,24 @@ export function nextCandidates(matches: readonly CandidateMatch[]): NextCandidat
   return [...byCode.values()].sort((a, b) => b.slots.length - a.slots.length || a.card.code.localeCompare(b.card.code))
 }
 
+/**
+ * Peluang mesin ada di tiap deck, dengan anggapan semua posisi yang cocok sama mungkinnya.
+ * Urutan deck tetap A sampai D supaya tampilannya tidak melompat-lompat.
+ */
+export function deckChances(matches: readonly CandidateMatch[]): { deck: DeckId; count: number; chance: number }[] {
+  return DECK_IDS.map((deck) => {
+    const count = matches.filter((m) => m.deck === deck).length
+    return { deck, count, chance: matches.length ? count / matches.length : 0 }
+  })
+}
+
+/** Persen bulat untuk ditampilkan; peluang kecil tapi ada tetap tampil "<1%", bukan "0%". */
+export function percent(chance: number): string {
+  if (chance <= 0) return '0%'
+  if (chance < 0.01) return '<1%'
+  return `${Math.round(chance * 100)}%`
+}
+
 export function resolve(history: readonly string[]): TrackerState {
   if (history.length === 0) return { kind: 'empty' }
   const matches = findMatches(history)

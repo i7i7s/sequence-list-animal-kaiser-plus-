@@ -6,9 +6,11 @@ import {
   CARDS,
   MIN_CARDS_TO_LOCK,
   RADAR_RARITIES,
+  deckChances,
   findMatches,
   nextCandidates,
   normalizeCode,
+  percent,
   rareRadar,
   resolve,
   searchCards,
@@ -311,5 +313,27 @@ describe('searchCards', () => {
     expect(searchCards('a', new Set(), 3).length).toBeLessThanOrEqual(3)
     expect(searchCards('zzzzqqqq')).toEqual([])
     expect(searchCards('')).toEqual([])
+  })
+})
+
+describe('deckChances', () => {
+  it('splits the chance by how many matching positions each deck has', () => {
+    const matches = findMatches(['A068'])
+    const chances = deckChances(matches)
+    expect(chances.map((c) => c.deck)).toEqual(['A', 'B', 'C', 'D'])
+    expect(chances.reduce((sum, c) => sum + c.count, 0)).toBe(matches.length)
+    expect(chances.reduce((sum, c) => sum + c.chance, 0)).toBeCloseTo(1)
+    for (const c of chances) expect(c.chance).toBeCloseTo(c.count / matches.length)
+  })
+
+  it('gives every deck 0 when nothing matches', () => {
+    expect(deckChances([]).every((c) => c.count === 0 && c.chance === 0)).toBe(true)
+  })
+
+  it('formats percentages without hiding small but real chances', () => {
+    expect(percent(0)).toBe('0%')
+    expect(percent(0.004)).toBe('<1%')
+    expect(percent(0.125)).toBe('13%')
+    expect(percent(1)).toBe('100%')
   })
 })
