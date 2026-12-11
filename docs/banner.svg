@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <pattern id="stripes" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="40" height="40" fill="#FACC15"/>
+      <rect width="20" height="40" fill="#000000" opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#stripes)"/>
+  <rect x="24" y="24" width="1232" height="592" rx="28" fill="none" stroke="#161412" stroke-width="6"/>
+
+  <!-- Tanda aplikasi -->
+  <g transform="translate(96 96) scale(2.2)">
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="#161412"/>
+    <rect x="15" y="12" width="26" height="38" rx="4" transform="rotate(-10 28 31)" fill="#FACC15"/>
+    <rect x="19" y="17" width="9" height="6" rx="1.5" transform="rotate(-10 28 31)" fill="#161412"/>
+    <path d="M38 44a10 10 0 0 1 10-10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M38 52a18 18 0 0 1 18-18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+    <circle cx="40" cy="42" r="3.5" fill="#EF4444"/>
+  </g>
+
+  <g font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif" fill="#161412">
+    <text x="96" y="330" font-size="78" font-weight="900">AK+ Ver. 4</text>
+    <text x="96" y="410" font-size="58" font-weight="900">Sequence Tracker</text>
+    <text x="96" y="468" font-size="28" font-weight="700">Catat 2 kartu. Lihat kartu berikutnya dan jarak koin</text>
+    <text x="96" y="506" font-size="28" font-weight="700">ke kartu langka incaranmu.</text>
+    <text x="96" y="576" font-size="20" font-weight="600" opacity="0.75">Proyek penggemar · tidak berafiliasi dengan Bandai Namco</text>
+  </g>
+
+  <!-- Kartu contoh: papan skor terkunci -->
+  <g transform="translate(800 150)">
+    <rect x="8" y="8" width="380" height="340" rx="22" fill="#161412"/>
+    <rect width="380" height="340" rx="22" fill="#FFFFFF" stroke="#161412" stroke-width="5"/>
+    <rect x="24" y="24" width="124" height="38" rx="8" fill="#161412" transform="rotate(-3 86 43)"/>
+    <text x="44" y="51" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="900" fill="#FACC15" transform="rotate(-3 86 43)">TERKUNCI</text>
+    <text x="356" y="50" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="19" font-weight="700" fill="#161412">DECK C · 54/150</text>
+    <text x="28" y="118" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="800" fill="#991B1B">Incaran Ultra Rare</text>
+    <text x="28" y="152" font-family="'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="900" fill="#161412">Siegfried</text>
+    <text x="352" y="170" text-anchor="end" font-family="'Segoe UI', system-ui, sans-serif" font-size="96" font-weight="900" fill="#B91C1C">3</text>
+    <text x="352" y="198" text-anchor="end" font-family="'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="900" fill="#161412">KOIN LAGI</text>
+    <rect x="28" y="228" width="324" height="16" rx="8" fill="#FFFFFF" stroke="#161412" stroke-width="3"/>
+    <rect x="28" y="228" width="117" height="16" rx="8" fill="#161412"/>
+    <rect x="28" y="266" width="324" height="52" rx="12" fill="#15803D" stroke="#161412" stroke-width="3"/>
+    <text x="190" y="300" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="900" fill="#FFFFFF">Sesuai, lanjut (+1 koin)</text>
+  </g>
+</svg>
