@@ -1,8 +1,8 @@
 // Service worker: aplikasi tetap bisa dibuka saat sinyal di mal hilang.
 // Halaman: ambil dari jaringan dulu supaya versi baru langsung terpakai, cadangan dari cache saat offline.
 // Aset (nama file berisi hash): ambil dari cache dulu, simpan saat pertama kali diambil.
-const CACHE = 'ak-tracker-v1'
-const SHELL = ['/', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png']
+const CACHE = 'ak-tracker-v2'
+const SHELL = ['/', '/favicon.png', '/logo.png', '/manifest.webmanifest', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()

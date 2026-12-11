@@ -106,3 +106,32 @@ Same style as the previous image. Semi-realistic 3D CGI of the same empty arcade
 
 1. Taruh kesebelas file di `public/art/` dengan nama persis seperti di tabel.
 2. Kabari, nanti gambarnya dipasang ke dashboard. Latar hijau, kalau ada, dihapus, lalu ukuran filenya dikecilkan supaya web tetap cepat dibuka di HP.
+
+## 12. Logo aplikasi, `logo.png`
+
+Logo dipakai sebagai ikon kecil (favicon 32 piksel, ikon HP 192 dan 512 piksel), jadi bentuknya harus tetap jelas saat sangat kecil. Pakai salah satu dari tiga pilihan di bawah. Semuanya tanpa tulisan, karena pembuat gambar AI sering salah menulis huruf. Logo ini gambar asli proyek ini, jadi jangan meniru logo resmi Animal Kaiser atau Bandai Namco.
+
+**Pilihan A: kepala hewan maskot (paling hidup)**
+
+```
+App icon logo of an original fierce cartoon beast head, a mix of a lion and a wolf, facing forward, confident grin, bold thick black outlines, flat colors in golden yellow #FACC15 and charcoal black #161412 with a small red #EF4444 accent in the eyes, a playing card shape tilted behind the head like a shield, dynamic and energetic mascot style like an esports team logo, simple shapes that stay readable at 32 pixels, centered, square 1:1, solid white background, no text, no letters, no gradient mess, no 3D render, vector style
+```
+
+**Pilihan B: kartu yang keluar dari mesin (paling dekat dengan fungsi aplikasi)**
+
+```
+App icon logo of a trading card shooting out of a slot with motion speed lines, the card tilted at an angle with a bright golden yellow #FACC15 face and a small claw scratch mark on it, three curved radar signal arcs next to the card, thick black #161412 outlines, rounded square app icon with a charcoal black #161412 background, playful arcade energy, flat vector style, bold simple shapes readable at 32 pixels, centered, square 1:1, no text, no letters, no 3D render
+```
+
+**Pilihan C: cakar dan kartu dalam lencana (paling rapi dan sederhana)**
+
+```
+Minimal app icon logo, a bold golden yellow #FACC15 rounded square badge with thick charcoal black #161412 outline, inside it a single trading card tilted 10 degrees with three diagonal claw slash marks cutting across it, one small red #EF4444 dot like a tracking marker, flat vector, geometric, high contrast, simple enough to read at 32 pixels, centered, square 1:1, solid white background, no text, no letters, no gradient, no 3D render
+```
+
+Tips:
+
+- Minta 4 variasi, lalu pilih yang paling jelas saat gambarnya diperkecil.
+- Kalau hasilnya terlalu ramai, tambahkan `fewer details, thicker lines` di akhir prompt.
+- Kalau muncul tulisan atau huruf aneh, ulangi dengan tambahan `absolutely no text` di akhir.
+- Simpan hasil terbaik sebagai `public/art/logo.png`, minimal 1024 × 1024 piksel. Nanti dibuat ulang menjadi favicon, ikon HP, dan ikon di header.
