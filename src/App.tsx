@@ -7,6 +7,8 @@ import { Scoreboard } from '@/components/Scoreboard'
 import { CardEntry } from '@/components/CardEntry'
 import { LockedView, MismatchView, NarrowingView, ThumbBar } from '@/components/Screens'
 import { RarityTag } from '@/components/CardButton'
+import { UnderConstruction } from '@/components/UnderConstruction'
+import { MAIN_VERSION, useVersion, versionById } from '@/lib/version'
 
 /** State yang bertahan saat halaman dimuat ulang, supaya catatan di mesin tidak hilang. */
 function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
@@ -29,6 +31,7 @@ export default function App() {
   const [history, setHistory] = useStored<string[]>('ak4:history', [], isHistory)
   const [target, setTarget] = useStored<CardRarity>('ak4:target', 'ULTRA', isRarity)
   const [manual, setManual] = useState(false)
+  const [version, setVersion] = useVersion()
   const state = useMemo(() => resolve(history), [history])
 
   useEffect(() => {
@@ -84,21 +87,25 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-stone-100">
-        <Scoreboard state={state} history={history} target={target} onTarget={setTarget} onReset={reset} />
-        <div className="flex flex-1 flex-col md:px-6 md:py-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <motion.main
-            key={viewKey}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
-          >
-            {body}
-          </motion.main>
-          <SidePanel state={state} history={history} target={target} />
-        </div>
-        </div>
+        <Scoreboard version={version} state={state} history={history} target={target} onTarget={setTarget} onReset={reset} onVersion={setVersion} />
+        {version !== MAIN_VERSION ? (
+          <UnderConstruction version={versionById(version)} onVersion={setVersion} />
+        ) : (
+          <div className="flex flex-1 flex-col md:px-6 md:py-6">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <motion.main
+                key={viewKey}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
+              >
+                {body}
+              </motion.main>
+              <SidePanel state={state} history={history} target={target} />
+            </div>
+          </div>
+        )}
       </div>
     </MotionConfig>
   )

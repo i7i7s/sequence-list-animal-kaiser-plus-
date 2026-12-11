@@ -1,49 +1,164 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
 import { RADAR_RARITIES, rareRadar, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
+import { MAIN_VERSION, VERSIONS, type VersionId } from '@/lib/version'
 import type { CardRarity } from '@/types/sequence'
 import { Logo } from './Logo'
 
 interface Props {
+  version: VersionId
   state: TrackerState
   history: string[]
   target: CardRarity
   onTarget: (r: CardRarity) => void
   onReset: () => void
+  onVersion: (v: VersionId) => void
 }
 
-export function Scoreboard({ state, history, target, onTarget, onReset }: Props) {
+const STATUS_TEXT = { live: 'Bisa dilacak', building: 'Data belum ada', upcoming: 'Belum rilis' } as const
+const STATUS_STRIP = { live: 'bg-go', building: 'caution-tape', upcoming: 'bg-stone-300' } as const
+
+/** Baris atas header: logo, tombol versi, dan tombol tambahan. Kartu versi tersembunyi sampai tombol versi diketuk. */
+export function TopBar({ version, onVersion, children }: { version: VersionId; onVersion: (v: VersionId) => void; children?: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const current = VERSIONS.find((v) => v.id === version)!
+
+  return (
+    <div onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <div className="flex items-center gap-2 md:gap-4">
+        <Logo className="size-8 shrink-0 md:size-10" />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="version-cards"
+          onClick={() => setOpen((o) => !o)}
+          className="flex h-11 min-w-0 items-center gap-2 rounded-xl border-2 border-ink bg-white pl-3 pr-2 text-left"
+        >
+          <span className="min-w-0 leading-none">
+            <span className="block truncate text-sm font-black md:text-base">AK+ {current.label}</span>
+            <span className="mt-0.5 block truncate text-[10px] font-bold text-stone-600">{open ? 'Pilih versi di bawah' : 'Ganti versi'}</span>
+          </span>
+          <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-lg font-black leading-none" aria-hidden>
+            ▾
+          </motion.span>
+        </button>
+        <span className="hidden text-sm font-bold leading-tight lg:block">Pelacak urutan kartu Animal Kaiser Plus+</span>
+        {children && <div className="ml-auto shrink-0">{children}</div>}
+      </div>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="version-cards"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+            className="overflow-hidden"
+          >
+            <VersionCards
+              version={version}
+              onPick={(id) => {
+                setOpen(false)
+                onVersion(id)
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** Deretan kartu versi yang bisa digeser ke samping. Kartu terakhir menandai seri berikutnya yang belum ada kabarnya. */
+function VersionCards({ version, onPick }: { version: VersionId; onPick: (id: VersionId) => void }) {
+  const currentRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [])
+
+  return (
+    <div className="pt-3">
+      <p className="text-xs font-bold md:hidden">Geser untuk melihat versi lain, lalu ketuk kartunya.</p>
+      <ul className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 pt-1 pr-1 [scrollbar-color:#161412_transparent] [scrollbar-width:thin]">
+        {VERSIONS.map((v, i) => {
+          const on = v.id === version
+          return (
+            <motion.li
+              key={v.id}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.04, type: 'spring', bounce: 0.3, duration: 0.35 }}
+              className="shrink-0 snap-start"
+            >
+              <motion.button
+                ref={on ? currentRef : undefined}
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                aria-current={on ? 'page' : undefined}
+                onClick={() => onPick(v.id)}
+                className={`flex h-44 w-32 flex-col overflow-hidden rounded-xl border-2 border-ink text-left shadow-[3px_3px_0_#161412] md:w-40 ${on ? 'bg-ink text-white' : 'bg-white'}`}
+              >
+                <span className={`h-3 w-full shrink-0 border-b-2 border-ink ${STATUS_STRIP[v.status]}`} />
+                <span className="flex flex-1 flex-col p-3">
+                  <span className={`font-mono text-4xl font-black leading-none ${on ? 'text-arena' : ''}`}>{v.badge}</span>
+                  <span className="mt-2 text-sm font-black">AK+ {v.label}</span>
+                  <span className={`text-xs font-bold ${on ? 'text-stone-300' : 'text-stone-600'}`}>{v.since ? `Sejak ${v.since}` : 'Belum diumumkan'}</span>
+                  <span
+                    className={`mt-auto self-start whitespace-nowrap rounded-md border-2 border-ink px-1.5 py-0.5 text-[10px] font-black ${v.status === 'live' ? 'bg-go text-white' : 'bg-arena text-ink'}`}
+                  >
+                    {STATUS_TEXT[v.status]}
+                  </span>
+                </span>
+              </motion.button>
+            </motion.li>
+          )
+        })}
+        <motion.li
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: VERSIONS.length * 0.04, type: 'spring', bounce: 0.3, duration: 0.35 }}
+          className="shrink-0 snap-start"
+        >
+          <div className="flex h-44 w-32 flex-col rounded-xl border-2 border-dashed border-ink/50 p-3 md:w-40">
+            <span className="font-mono text-4xl font-black leading-none text-ink/40">EVO?</span>
+            <span className="mt-2 text-sm font-black">Nanti</span>
+            <span className="text-xs font-bold leading-snug text-stone-700">Seri lama lanjut ke Evolution setelah Ver. 6. Belum ada kabar untuk AK+.</span>
+          </div>
+        </motion.li>
+      </ul>
+    </div>
+  )
+}
+
+/** Header kuning. Carousel versi selalu ada; papan pelacak hanya muncul di versi yang bisa dilacak. */
+export function Scoreboard({ version, state, history, target, onTarget, onReset, onVersion }: Props) {
+  const tracking = version === MAIN_VERSION
   return (
     <header className="arena-stripes border-b-2 border-ink px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:pb-5">
       <div className="mx-auto max-w-6xl">
-      <div className="flex min-h-11 items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Logo className="size-8 md:size-10" />
-          <span className="text-sm font-black leading-tight md:text-lg">
-            AK+ Ver. 4<span className="block text-[11px] font-bold md:text-xs">Pelacak urutan kartu Animal Kaiser Plus+</span>
-          </span>
-        </div>
-        {history.length > 0 && (
-          <button type="button" onClick={onReset} className="h-11 rounded-xl border-2 border-ink bg-ink px-4 text-sm font-black text-arena">
-            Ulang
-          </button>
-        )}
-      </div>
+        <TopBar version={version} onVersion={onVersion}>
+          {tracking && history.length > 0 && (
+            <button type="button" onClick={onReset} className="h-11 rounded-xl border-2 border-ink bg-ink px-4 text-sm font-black text-arena">
+              Ulang
+            </button>
+          )}
+        </TopBar>
 
-      {state.kind === 'locked' ? (
-        <LockedBoard state={state} target={target} onTarget={onTarget} />
-      ) : (
-        <div className="mt-3 space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
-          <p className="text-sm font-bold md:text-base" aria-live="polite">
-            {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
-            {state.kind === 'narrowing' &&
-              `Masih ${state.matches.length} posisi cocok di Deck ${[...new Set(state.matches.map((m) => m.deck))].join(', ')}. Catat kartu berikutnya.`}
-            {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
-          </p>
-          {history.length > 0 && <HistoryStrip history={history} />}
-        </div>
-      )}
+        {!tracking ? null : state.kind === 'locked' ? (
+          <LockedBoard state={state} target={target} onTarget={onTarget} />
+        ) : (
+          <div className="mt-3 space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
+            <p className="text-sm font-bold md:text-base" aria-live="polite">
+              {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
+              {state.kind === 'narrowing' &&
+                `Masih ${state.matches.length} posisi cocok di Deck ${[...new Set(state.matches.map((m) => m.deck))].join(', ')}. Catat kartu berikutnya.`}
+              {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
+            </p>
+            {history.length > 0 && <HistoryStrip history={history} />}
+          </div>
+        )}
       </div>
     </header>
   )

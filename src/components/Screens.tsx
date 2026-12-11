@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { CARDS, rareRadar, upcoming, type TrackerState } from '@/lib/predictor'
+import { CARDS, rareRadar, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import type { CardRarity } from '@/types/sequence'
 import { CardButton, CodeBadge, RarityTag } from './CardButton'
@@ -24,8 +25,19 @@ interface NarrowingProps {
   onUndo: () => void
 }
 
+/** Kalau kandidat sebanyak ini atau lebih, tampilkan kotak saring supaya tidak perlu menggulir daftar panjang. */
+const FILTER_FROM = 7
+
 export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: NarrowingProps) {
+  const [q, setQ] = useState('')
   const only = state.candidates.length === 1
+  const query = q.trim()
+  const byCode = new Map(state.candidates.map((c) => [c.card.code, c]))
+  const hits = query ? searchCards(query, new Set(byCode.keys()), byCode.size + 3) : []
+  const shown = query ? hits.flatMap((card) => byCode.get(card.code) ?? []) : state.candidates
+  // Kartu yang diketik tidak ada di kandidat: tetap tampilkan supaya bisa dicatat (urutannya akan dicek ulang).
+  const others = query && shown.length === 0 ? hits.slice(0, 3) : []
+
   return (
     <>
       <div className="flex flex-col gap-2 p-4">
@@ -34,10 +46,40 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
           <p className="mt-1 text-sm font-medium text-stone-700">
             {only
               ? 'Kartu berikutnya seharusnya ini. Ketuk kalau memang ini yang keluar.'
-              : `Ketuk satu dari ${state.candidates.length} kartu yang mungkin keluar.`}
+              : state.candidates.length >= FILTER_FROM
+                ? `Ada ${state.candidates.length} kartu yang mungkin keluar. Ketik kode atau namanya, atau ketuk langsung.`
+                : `Ketuk satu dari ${state.candidates.length} kartu yang mungkin keluar.`}
           </p>
         </div>
-        {state.candidates.map((c, i) => (
+        {state.candidates.length >= FILTER_FROM && (
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              const first = shown[0]?.card ?? others[0]
+              if (e.key === 'Enter' && first) onPick(first.code)
+            }}
+            placeholder="Ketik kode atau nama, misalnya a59 atau rhino"
+            aria-label="Saring kartu yang mungkin keluar"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            className="h-13 w-full rounded-xl border-2 border-ink bg-white px-4 text-base font-bold placeholder:font-medium placeholder:text-stone-500"
+          />
+        )}
+        {query && (
+          <p className="text-xs font-bold text-stone-600" aria-live="polite">
+            {shown.length
+              ? `${shown.length} dari ${state.candidates.length} kartu cocok.`
+              : others.length
+                ? 'Kartu ini tidak ada di daftar yang mungkin keluar. Kalau memang ini yang keluar, ketuk saja. Urutannya akan dicek ulang.'
+                : `Tidak ada kartu "${query}". Coba kata lain.`}
+          </p>
+        )}
+        {shown.map((c, i) => (
           <CardButton
             key={c.card.code}
             index={i}
@@ -45,6 +87,9 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
             onPick={onPick}
             note={c.slots.length === 1 ? `Langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}` : `Cocok di ${c.slots.length} posisi`}
           />
+        ))}
+        {others.map((card, i) => (
+          <CardButton key={card.code} index={i} card={card} onPick={onPick} note="Tidak cocok dengan urutan" />
         ))}
         <button type="button" onClick={onManual} className="min-h-12 rounded-xl border-2 border-dashed border-stone-500 text-sm font-black text-stone-800">
           Kartunya tidak ada di daftar

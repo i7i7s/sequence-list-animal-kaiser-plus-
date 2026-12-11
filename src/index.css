@@ -40,8 +40,21 @@
     background-position: 40px 0;
   }
 }
+/* Pita pembatas kuning-hitam untuk halaman versi yang belum siap. */
+.caution-tape {
+  --tape: calc(28px * 1.41421);
+  background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 14px, var(--color-arena) 14px 28px);
+  background-size: var(--tape) var(--tape);
+  animation: tape-slide 1.2s linear infinite;
+}
+@keyframes tape-slide {
+  to {
+    background-position: var(--tape) 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .arena-stripes {
+  .arena-stripes,
+  .caution-tape {
     animation: none;
   }
 }
