@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { CARDS, RADAR_RARITIES, deckChances, percent, resolve, upcoming, type TrackerState } from '@/lib/predictor'
-import { buzz, RARITY } from '@/lib/look'
-import type { CardRarity } from '@/types/sequence'
+import { CARDS, deckChances, percent, resolve, type TrackerState } from '@/lib/predictor'
+import { buzz } from '@/lib/look'
+import { DEFAULT_GOAL, isGoal, type Goal } from '@/lib/goal'
 import { Scoreboard } from '@/components/Scoreboard'
 import { CardEntry } from '@/components/CardEntry'
 import { LockedView, MismatchView, NarrowingView, ThumbBar } from '@/components/Screens'
-import { RarityTag } from '@/components/CardButton'
+import { UpcomingList } from '@/components/UpcomingList'
+import { BestPicks } from '@/components/BestPicks'
+import { Dashboard, DeckMap, GoalSummary, HowTo } from '@/components/Dashboard'
+import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { UnderConstruction } from '@/components/UnderConstruction'
 import { MAIN_VERSION, useVersion, versionById } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
+import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
 
 /** State yang bertahan saat halaman dimuat ulang, supaya catatan di mesin tidak hilang. */
 function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
@@ -26,17 +30,31 @@ function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
 }
 
 const isHistory = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string' && c in CARDS)
-const isRarity = (v: unknown): v is CardRarity => RADAR_RARITIES.includes(v as CardRarity)
+
+/** Lebar tablet ke atas: panel kanan tampil di halaman catat kartu. */
+function useWide() {
+  const query = '(min-width: 768px)'
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const sync = () => setWide(m.matches)
+    m.addEventListener('change', sync)
+    return () => m.removeEventListener('change', sync)
+  }, [])
+  return wide
+}
 
 export default function App() {
   const [history, setHistory] = useStored<string[]>('ak4:history', [], isHistory)
-  const [target, setTarget] = useStored<CardRarity>('ak4:target', 'ULTRA', isRarity)
+  const [goal, setGoal] = useStored<Goal>('ak4:goal', DEFAULT_GOAL, isGoal)
+  const [page, goPage] = usePage()
+  const wide = useWide()
   const [manual, setManual] = useState(false)
   const [version, setVersion] = useVersion()
   const [undoable, setUndoable] = useState<string[] | null>(null)
   const state = useMemo(() => resolve(history), [history])
 
-  useWakeLock(version === MAIN_VERSION && history.length > 0)
+  useWakeLock(version === MAIN_VERSION && page === 'deck' && history.length > 0)
 
   // Tawaran membatalkan Ulang hilang sendiri setelah beberapa detik.
   useEffect(() => {
@@ -86,7 +104,15 @@ export default function App() {
             </button>
           </ThumbBar>
         ) : (
-          <p className="px-4 pb-4 text-xs font-medium text-stone-600 md:hidden">Proyek penggemar. Tidak berafiliasi dengan Bandai Namco.</p>
+          <ThumbBar>
+            <a
+              href={PAGE_PATH.home}
+              onClick={linkClick(() => goPage('home'))}
+              className="flex h-14 w-full items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black md:hidden"
+            >
+              Ubah incaran di Beranda
+            </a>
+          </ThumbBar>
         )}
       </>
     )
@@ -95,7 +121,7 @@ export default function App() {
     body = <NarrowingView state={state} count={history.length} last={history[history.length - 1]} onPick={add} onManual={() => setManual(true)} onUndo={undo} />
   } else if (state.kind === 'locked') {
     viewKey = 'locked'
-    body = <LockedView state={state} target={target} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
+    body = <LockedView state={state} goal={goal} onGoal={setGoal} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
   } else {
     viewKey = 'mismatch'
     body = <MismatchView history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
@@ -104,9 +130,24 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-stone-100">
-        <Scoreboard version={version} state={state} history={history} target={target} onTarget={setTarget} onReset={reset} onVersion={setVersion} />
+        <Scoreboard version={version} state={state} history={history} goal={goal} onGoal={setGoal} onReset={reset} onVersion={setVersion} page={page} onPage={goPage} />
         {version !== MAIN_VERSION ? (
           <UnderConstruction version={versionById(version)} onVersion={setVersion} />
+        ) : page === 'home' ? (
+          <div className="flex flex-1 flex-col md:px-6 md:py-6">
+            <motion.main
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
+            >
+              <Dashboard goal={goal} onGoal={setGoal} onStart={() => goPage('deck')} startLabel={resumeLabel(state, history.length)} />
+            </motion.main>
+          </div>
+        ) : page === 'faq' ? (
+          <FaqPage go={goPage} />
+        ) : page === 'about' ? (
+          <AboutPage go={goPage} />
         ) : (
           <div className="flex flex-1 flex-col md:px-6 md:py-6">
             <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -119,10 +160,11 @@ export default function App() {
               >
                 {body}
               </motion.main>
-              <SidePanel state={state} history={history} target={target} />
+              {wide && <SidePanel state={state} history={history} goal={goal} onGoal={setGoal} onPage={goPage} />}
             </div>
           </div>
         )}
+        {page !== 'deck' && <SiteFooter page={page} go={goPage} />}
         <AnimatePresence>
           {undoable && (
             <motion.div
@@ -145,37 +187,26 @@ export default function App() {
   )
 }
 
+/** Teks tombol di Beranda: lanjutkan catatan yang sudah berjalan, atau mulai baru. */
+function resumeLabel(state: TrackerState, count: number) {
+  if (count === 0) return 'Mulai catat kartu'
+  if (state.kind === 'locked') return `Lanjut catat di Deck ${state.match.deck}`
+  return `Lanjut catat kartu (${count} tercatat)`
+}
+
 const panel = 'hidden md:sticky md:top-6 rounded-2xl border-2 border-ink bg-white p-5 shadow-[5px_5px_0_#161412] md:block lg:p-6'
 const pad3 = (n: number) => String(n).padStart(3, '0')
 
 /** Panel kanan untuk tablet dan desktop. Isinya mengikuti tahap: cara pakai, posisi yang mungkin, atau urutan ke depan. */
-function SidePanel({ state, history, target }: { state: TrackerState; history: string[]; target: CardRarity }) {
+function SidePanel({ state, history, goal, onGoal, onPage }: { state: TrackerState; history: string[]; goal: Goal; onGoal: (g: Goal) => void; onPage: (p: Page) => void }) {
   if (state.kind === 'locked') {
-    const { deck, currentPosition } = state.match
+    const { deck, direction, currentPosition } = state.match
     return (
-      <aside className={panel}>
-        <h2 className="text-lg font-black lg:text-xl">12 kartu berikutnya di Deck {deck}</h2>
-        <p className="mt-1 text-sm font-medium text-stone-700">Baris berwarna adalah kartu {RARITY[target].label} incaranmu.</p>
-        <ol className="mt-4 grid gap-x-6 lg:grid-cols-2">
-          {upcoming(deck, currentPosition, 12).map((s, i) => (
-            <motion.li
-              key={`${s.deck}${s.position}`}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.03, duration: 0.2 }}
-              className="flex min-h-11 items-center justify-between gap-3 border-b border-stone-200 px-2"
-              style={s.rarity === target ? { background: RARITY[target].soft } : undefined}
-            >
-              <span className="min-w-0 truncate text-sm font-bold">
-                <span className="mr-2 inline-block w-14 font-mono text-xs text-stone-600">
-                  +{i + 1} #{pad3(s.position)}
-                </span>
-                {s.name}
-              </span>
-              {s.rarity === 'NORMAL' ? <span className="font-mono text-xs font-bold text-stone-600">{s.code}</span> : <RarityTag rarity={s.rarity} />}
-            </motion.li>
-          ))}
-        </ol>
+      <aside className={`${panel} md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
+        <BestPicks deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} onGoal={onGoal} />
+        <div className="mt-6 border-t-2 border-stone-200 pt-5">
+          <UpcomingList deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} />
+        </div>
       </aside>
     )
   }
@@ -189,7 +220,7 @@ function SidePanel({ state, history, target }: { state: TrackerState; history: s
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {deckChances(state.matches).map(({ deck: d, chance }, i) => {
-            const pos = state.matches.filter((m) => m.deck === d).map((m) => m.currentPosition)
+            const pos = state.matches.filter((m) => m.deck === d).map((m) => `#${pad3(m.currentPosition)}${m.direction === -1 ? ' kebalik' : ''}`)
             return (
               <motion.div
                 key={d}
@@ -202,7 +233,7 @@ function SidePanel({ state, history, target }: { state: TrackerState; history: s
                   Deck {d}
                   <span className="font-mono">{percent(chance)}</span>
                 </div>
-                <div className="mt-1 font-mono text-xs font-bold leading-relaxed">{pos.length ? pos.map((p) => '#' + pad3(p)).join(' ') : 'Tidak cocok'}</div>
+                <div className="mt-1 font-mono text-xs font-bold leading-relaxed">{pos.length ? pos.join(', ') : 'Tidak cocok'}</div>
               </motion.div>
             )
           })}
@@ -212,26 +243,13 @@ function SidePanel({ state, history, target }: { state: TrackerState; history: s
   }
 
   return (
-    <aside className={panel}>
-      <h2 className="text-lg font-black lg:text-xl">Cara pakai</h2>
-      <ol className="mt-4 space-y-4">
-        {[
-          ['Catat kartu pertama', 'Ketik kode di pojok kartu (misalnya M036) atau cari namanya. Di keyboard laptop, langsung ketik kodenya.'],
-          ['Ketuk kartu kedua', 'Pilih dari daftar kartu yang mungkin keluar. Biasanya posisi langsung terkunci, paling lama di kartu keempat.'],
-          ['Ikuti kartu berikutnya', 'Lihat kartu yang akan keluar dan berapa koin lagi sampai kartu langka incaranmu. Ketuk Sesuai setiap kali tebakannya benar.'],
-        ].map(([title, text], i) => (
-          <li key={title} className="flex gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-arena font-black">{i + 1}</span>
-            <span>
-              <span className="block font-black">{title}</span>
-              <span className="block text-sm font-medium leading-relaxed text-stone-700">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6 border-t border-stone-200 pt-4 text-xs font-medium text-stone-600">
-        Data dari daftar urutan Ver. 4: Deck A sampai D, 150 kartu per deck. Proyek penggemar, tidak berafiliasi dengan Bandai Namco.
-      </p>
+    <aside className={`${panel} space-y-5 md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
+      <GoalSummary goal={goal} onClear={() => onGoal(DEFAULT_GOAL)} />
+      <a href={PAGE_PATH.home} onClick={linkClick(() => onPage('home'))} className="flex h-11 items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black">
+        Ubah incaran di Beranda
+      </a>
+      <DeckMap goal={goal} />
+      <HowTo />
     </aside>
   )
 }

@@ -44,13 +44,18 @@ export interface SequenceSlot {
 
 export type HopperMode = 'SINGLE_STREAM' | 'DUAL_ALTERNATING'
 
+/** Arah mesin mengeluarkan kartu: 1 = maju (#1 ke #150), -1 = mundur (#150 ke #1). */
+export type Direction = 1 | -1
+
 export interface CandidateMatch {
   deck: DeckId
+  /** Direction the machine walks through this deck */
+  direction: Direction
   /** 1-based index of the FIRST observed card in this deck */
   startPosition: number
   /** 1-based index of the LATEST observed card in this deck */
   currentPosition: number
-  /** 1-based index of the NEXT card to drop from this deck ((currentPosition % 150) + 1) */
+  /** 1-based index of the NEXT card to drop from this deck (currentPosition + direction, wrapped to 1..150) */
   nextPosition: number
 }
 
@@ -58,6 +63,6 @@ export interface RareRadarTarget {
   slot: SequenceSlot
   /** Number of pulls/coins needed from currentPosition (1 = very next card!) */
   distance: number
-  /** Whether reaching this target crosses the #150 -> #1 loop boundary */
+  /** Whether reaching this target crosses the loop boundary (#150 -> #1 forward, #1 -> #150 reverse) */
   wrappedAround: boolean
 }

@@ -1,5 +1,5 @@
 import { CARD_CATALOG, DECK_IDS, DECK_SEQUENCES, SEQUENCE_LENGTH } from '@/data/sequences'
-import type { CandidateMatch, CardCategory, CardRarity, DeckId, RareRadarTarget, SequenceSlot } from '@/types/sequence'
+import type { CandidateMatch, CardCategory, CardRarity, DeckId, Direction, RareRadarTarget, SequenceSlot } from '@/types/sequence'
 
 /** Kartu fisik, dikenali dari kode di pojoknya (A011 dan A011PAK dianggap kartu berbeda). */
 export interface Card {
@@ -12,8 +12,8 @@ export interface Card {
 
 export interface NextCandidate {
   card: Card
-  /** Posisi kartu ini di tiap kemungkinan (deck + nomor 1..150). */
-  slots: { deck: DeckId; position: number }[]
+  /** Posisi kartu ini di tiap kemungkinan (deck + nomor 1..150 + arah mesin). */
+  slots: { deck: DeckId; position: number; direction: Direction }[]
 }
 
 export type TrackerState =
@@ -28,6 +28,12 @@ export const RADAR_RARITIES: readonly CardRarity[] = ['ULTRA', 'GOLD', 'ILLUSTRA
 
 const N = SEQUENCE_LENGTH
 
+/** Mesin bisa mengeluarkan kartu maju (#1 ke #150) atau mundur (#150 ke #1); keduanya selalu dicoba. */
+export const DIRECTIONS: readonly Direction[] = [1, -1]
+
+/** Bungkus nomor apa pun ke 1..150. */
+const wrap = (position: number) => ((((position - 1) % N) + N) % N) + 1
+
 const aliasByName = new Map(CARD_CATALOG.map((c) => [c.name, c.aliases]))
 
 export const CARDS: Readonly<Record<string, Card>> = Object.fromEntries(
@@ -41,18 +47,23 @@ export const ALL_CARDS: readonly Card[] = Object.values(CARDS).sort((a, b) => a.
 
 /** Posisi 1-based dan bisa melewati 150 atau kurang dari 1; selalu dibungkus mod 150. */
 export function slotAt(deck: DeckId, position: number): SequenceSlot {
-  return DECK_SEQUENCES[deck][(((position - 1) % N) + N) % N]
+  return DECK_SEQUENCES[deck][wrap(position) - 1]
 }
 
-/** Semua posisi (deck + awal) di mana urutan kartu yang dicatat cocok, termasuk yang melewati #150 ke #1. */
+/**
+ * Semua kemungkinan (deck + awal + arah) di mana urutan kartu yang dicatat cocok,
+ * termasuk yang melewati batas #150/#1. Arah mesin tidak perlu dipilih: yang tidak cocok gugur sendiri.
+ */
 export function findMatches(history: readonly string[]): CandidateMatch[] {
   if (history.length === 0) return []
   const out: CandidateMatch[] = []
   for (const deck of DECK_IDS) {
-    for (let start = 1; start <= N; start++) {
-      if (history.every((code, i) => slotAt(deck, start + i).code === code)) {
-        const current = ((start + history.length - 2) % N) + 1
-        out.push({ deck, startPosition: start, currentPosition: current, nextPosition: (current % N) + 1 })
+    for (const direction of DIRECTIONS) {
+      for (let start = 1; start <= N; start++) {
+        if (history.every((code, i) => slotAt(deck, start + direction * i).code === code)) {
+          const current = wrap(start + direction * (history.length - 1))
+          out.push({ deck, direction, startPosition: start, currentPosition: current, nextPosition: wrap(current + direction) })
+        }
       }
     }
   }
@@ -65,7 +76,7 @@ export function nextCandidates(matches: readonly CandidateMatch[]): NextCandidat
   for (const m of matches) {
     const slot = slotAt(m.deck, m.nextPosition)
     const entry = byCode.get(slot.code) ?? { card: CARDS[slot.code], slots: [] }
-    entry.slots.push({ deck: m.deck, position: m.nextPosition })
+    entry.slots.push({ deck: m.deck, position: m.nextPosition, direction: m.direction })
     byCode.set(slot.code, entry)
   }
   return [...byCode.values()].sort((a, b) => b.slots.length - a.slots.length || a.card.code.localeCompare(b.card.code))
@@ -100,20 +111,22 @@ export function resolve(history: readonly string[]): TrackerState {
   return { kind: 'narrowing', matches, candidates: nextCandidates(matches) }
 }
 
-/** Jarak koin (1 = kartu berikutnya) ke kemunculan terdekat tiap kelangkaan, maksimal satu putaran penuh. */
-export function rareRadar(deck: DeckId, currentPosition: number): RareRadarTarget[] {
+/** Jarak koin (1 = kartu berikutnya) ke kemunculan terdekat tiap kelangkaan, maksimal satu putaran penuh, searah mesin. */
+export function rareRadar(deck: DeckId, currentPosition: number, direction: Direction = 1): RareRadarTarget[] {
   const found = new Map<CardRarity, RareRadarTarget>()
   for (let distance = 1; distance <= N; distance++) {
-    const slot = slotAt(deck, currentPosition + distance)
+    const raw = currentPosition + direction * distance
+    const slot = slotAt(deck, raw)
     if (slot.rarity !== 'NORMAL' && !found.has(slot.rarity)) {
-      found.set(slot.rarity, { slot, distance, wrappedAround: currentPosition + distance > N })
+      found.set(slot.rarity, { slot, distance, wrappedAround: raw > N || raw < 1 })
     }
   }
   return RADAR_RARITIES.flatMap((r) => found.get(r) ?? [])
 }
 
-export function upcoming(deck: DeckId, currentPosition: number, count: number): SequenceSlot[] {
-  return Array.from({ length: count }, (_, i) => slotAt(deck, currentPosition + 1 + i))
+/** Kartu-kartu setelah `currentPosition`, searah mesin. */
+export function upcoming(deck: DeckId, currentPosition: number, count: number, direction: Direction = 1): SequenceSlot[] {
+  return Array.from({ length: count }, (_, i) => slotAt(deck, currentPosition + direction * (i + 1)))
 }
 
 // ---------------------------------------------------------------------------

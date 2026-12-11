@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { CARDS, percent, rareRadar, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
+import { CARDS, percent, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
-import type { CardRarity } from '@/types/sequence'
 import { CardButton, CodeBadge, RarityTag } from './CardButton'
+import { UpcomingList } from './UpcomingList'
+import { BestPicks } from './BestPicks'
+import { goalStatus, type Goal } from '@/lib/goal'
 
 const ghost = 'h-14 rounded-xl border-2 border-ink bg-white text-sm font-black'
 
@@ -85,7 +87,7 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
             index={i}
             card={c.card}
             onPick={onPick}
-            note={`Peluang ${percent(c.slots.length / state.matches.length)} · ${c.slots.length === 1 ? `langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}` : `cocok di ${c.slots.length} posisi`}`}
+            note={`Peluang ${percent(c.slots.length / state.matches.length)} · ${c.slots.length === 1 ? `langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}${c.slots[0].direction === -1 ? ' (urutan kebalik)' : ''}` : `cocok di ${c.slots.length} posisi`}`}
           />
         ))}
         {others.map((card, i) => (
@@ -106,17 +108,19 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
 
 interface LockedProps {
   state: Extract<TrackerState, { kind: 'locked' }>
-  target: CardRarity
+  goal: Goal
+  onGoal: (g: Goal) => void
   onConfirm: () => void
   onDifferent: () => void
   onUndo: () => void
 }
 
-export function LockedView({ state, target, onConfirm, onDifferent, onUndo }: LockedProps) {
-  const { deck, currentPosition, nextPosition } = state.match
+export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo }: LockedProps) {
+  const { deck, direction, currentPosition, nextPosition } = state.match
   const next = CARDS[state.next.code]
-  const isTarget = rareRadar(deck, currentPosition).some((r) => r.distance === 1 && r.slot.rarity === target)
-  const after = upcoming(deck, nextPosition, 3)
+  const status = goalStatus(goal, deck, currentPosition, direction)
+  const isTarget = status.kind === 'hit' && status.pick.distance === 1
+  const after = upcoming(deck, nextPosition, 3, direction)
   const calm = useReducedMotion()
 
   return (
@@ -133,7 +137,7 @@ export function LockedView({ state, target, onConfirm, onDifferent, onUndo }: Lo
             <motion.span
               aria-hidden="true"
               className="pointer-events-none absolute -inset-1 rounded-2xl border-4"
-              style={{ borderColor: RARITY[target].solid }}
+              style={{ borderColor: RARITY[next.rarity].solid }}
               animate={calm ? { opacity: 1 } : { opacity: [0.25, 1, 0.25] }}
               transition={calm ? { duration: 0 } : { duration: 1.2, repeat: Infinity }}
             />
@@ -169,6 +173,14 @@ export function LockedView({ state, target, onConfirm, onDifferent, onUndo }: Lo
               </li>
             ))}
           </ol>
+        </div>
+
+        <div className="rounded-xl border-2 border-ink bg-white p-3 md:hidden">
+          <BestPicks deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} onGoal={onGoal} />
+        </div>
+
+        <div className="rounded-xl border-2 border-ink bg-white p-3 md:hidden">
+          <UpcomingList deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} />
         </div>
       </div>
 
@@ -214,16 +226,25 @@ export function MismatchView({ history, onUndo, onRestartFrom }: MismatchProps) 
           <p className="mt-2 font-mono text-sm font-black">{history.join(' → ')}</p>
         </div>
         <div className="rounded-xl border-2 border-ink bg-white p-4 text-sm font-medium leading-relaxed">
-          <p className="font-black">Kemungkinan penyebabnya:</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            <li>Ada kartu yang salah ketuk.</li>
-            <li>Ada orang lain yang main di mesin ini di antara kartumu.</li>
-            <li>Isi kartu di mesin ini diacak atau berbeda dari daftar Ver. 4.</li>
-          </ul>
-          <p className="mt-3">
-            Kalau sudah dicek ulang dan tetap tidak cocok, tanyakan ke petugas arena (Timezone, Amazone, atau tempat mainmu) apakah kartu di mesin ini
-            sudah diacak.
+          <p className="font-black">Cek dulu: ada kartu yang salah ketuk?</p>
+          <p className="mt-1">Ketuk Hapus {last}, lalu catat ulang kartu yang benar.</p>
+        </div>
+        <div className="relative rounded-xl border-2 border-ink bg-arena p-4 pr-16 text-sm font-medium leading-relaxed">
+          <motion.span
+            initial={{ scale: 1.8, rotate: 12, opacity: 0 }}
+            animate={{ scale: 1, rotate: 8, opacity: 1 }}
+            transition={{ delay: 0.35, type: 'spring', bounce: 0.5, duration: 0.5 }}
+            className="absolute right-3 top-3 rounded-md border-2 border-ink bg-ink px-2 py-1 text-sm font-black text-arena"
+            aria-hidden
+          >
+            CIE
+          </motion.span>
+          <p className="text-base font-black leading-snug">Cie, kartunya diacak pegawai Timezone.</p>
+          <p className="mt-1">
+            Kalau ketukanmu sudah benar semua tapi tetap tidak cocok, berarti isi mesin ini sudah diacak dan urutan Ver. 4 tidak berlaku lagi. Kayaknya ada
+            yang takut kartu Ultra-nya diambil terus.
           </p>
+          <p className="mt-2 text-xs font-bold">Mau memastikan? Tanya petugas arena (Timezone, Amazone, atau tempat mainmu) apakah kartu di mesin ini baru diacak.</p>
         </div>
       </motion.div>
       <ThumbBar>

@@ -1,0 +1,158 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { SEQUENCE_LENGTH } from '@/data/sequences'
+import { upcoming } from '@/lib/predictor'
+import { RARITY } from '@/lib/look'
+import type { DeckId, Direction, SequenceSlot } from '@/types/sequence'
+import { bestPicks, goalLabel, isGoalSlot, type Goal } from '@/lib/goal'
+import { RarityTag } from './CardButton'
+
+interface Row {
+  slot: SequenceSlot
+  distance: number
+}
+
+type Item = ({ kind: 'rare' } & Row) | { kind: 'normals'; key: string; rows: Row[] } | { kind: 'wrap' }
+
+const pad3 = (n: number) => String(n).padStart(3, '0')
+
+/** Satu putaran penuh ke depan: kartu langka berdiri sendiri, kartu biasa di antaranya digabung jadi satu kelompok. */
+function groupUpcoming(deck: DeckId, currentPosition: number, direction: Direction): Item[] {
+  const items: Item[] = []
+  let run: Extract<Item, { kind: 'normals' }> | null = null
+  // Batas putaran: maju lewat #150 ke #1, mundur lewat #1 ke #150.
+  const loopStart = direction === 1 ? 1 : SEQUENCE_LENGTH
+  upcoming(deck, currentPosition, SEQUENCE_LENGTH - 1, direction).forEach((slot, i) => {
+    const distance = i + 1
+    if (slot.position === loopStart) {
+      run = null
+      items.push({ kind: 'wrap' })
+    }
+    if (slot.rarity === 'NORMAL') {
+      if (!run) {
+        run = { kind: 'normals', key: `${deck}${slot.position}`, rows: [] }
+        items.push(run)
+      }
+      run.rows.push({ slot, distance })
+    } else {
+      run = null
+      items.push({ kind: 'rare', slot, distance })
+    }
+  })
+  return items
+}
+
+/** Urutan kartu ke depan. Kartu langka selalu terlihat, kartu biasa diringkas dan bisa dibuka. */
+export function UpcomingList({ deck, currentPosition, direction, goal }: { deck: DeckId; currentPosition: number; direction: Direction; goal: Goal }) {
+  const [allOpen, setAllOpen] = useState(false)
+  // Kelompok yang dibalik dari keadaan umum (terbuka saat semua ringkas, atau tertutup saat semua dibuka).
+  const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set())
+  const items = groupUpcoming(deck, currentPosition, direction)
+  const bestCode = bestPicks(deck, currentPosition, direction, 1)[0]?.slot.code
+  const rareCount = items.filter((i) => i.kind === 'rare').length
+
+  const flip = (key: string) =>
+    setFlipped((s) => {
+      const next = new Set(s)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+
+  return (
+    <section aria-label={`Urutan kartu ke depan di Deck ${deck}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-black leading-tight lg:text-xl">Urutan ke depan di Deck {deck}</h2>
+          <p className="mt-1 text-sm font-medium text-stone-700">
+            {rareCount} kartu langka dalam satu putaran{direction === -1 ? ', urutan kebalik' : ''}. {goal.kind === 'best' ? 'Kartu terbaik ditandai.' : `Incaranmu (${goalLabel(goal)}) ditandai.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-pressed={allOpen}
+          onClick={() => {
+            setAllOpen((a) => !a)
+            setFlipped(new Set())
+          }}
+          className="h-11 shrink-0 rounded-lg border-2 border-ink bg-white px-3 text-xs font-black"
+        >
+          {allOpen ? 'Ringkas' : 'Buka semua'}
+        </button>
+      </div>
+
+      <ol className="mt-3">
+        {items.map((item, i) => {
+          if (item.kind === 'wrap') {
+            return (
+              <li key={`wrap-${i}`} className="py-2 text-center text-[11px] font-black text-stone-600">
+                {direction === 1 ? 'Lewat nomor 150, mulai lagi dari nomor 1' : 'Lewat nomor 1, lanjut lagi dari nomor 150'}
+              </li>
+            )
+          }
+
+          if (item.kind === 'rare') {
+            const { slot, distance } = item
+            const r = RARITY[slot.rarity]
+            const isTarget = isGoalSlot(goal, slot, bestCode)
+            return (
+              <li
+                key={slot.position}
+                className="mb-1 flex min-h-11 items-center gap-2 rounded-lg px-2"
+                style={{ background: r.soft, boxShadow: isTarget ? `inset 4px 0 0 ${r.solid}` : undefined }}
+              >
+                <span className="w-9 shrink-0 font-mono text-xs font-black" style={{ color: r.ink }}>
+                  +{distance}
+                </span>
+                <span className="w-9 shrink-0 font-mono text-[11px] font-bold text-stone-600">#{pad3(slot.position)}</span>
+                <span className={`min-w-0 flex-1 truncate text-sm ${isTarget ? 'font-black' : 'font-bold'}`}>{slot.name}</span>
+                {isTarget && <span className="shrink-0 text-[10px] font-black" style={{ color: r.ink }}>INCARAN</span>}
+                <RarityTag rarity={slot.rarity} />
+              </li>
+            )
+          }
+
+          const open = allOpen !== flipped.has(item.key)
+          const first = item.rows[0].distance
+          const last = item.rows[item.rows.length - 1].distance
+          return (
+            <li key={item.key} className="mb-1">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => flip(item.key)}
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border-2 border-dashed border-stone-300 px-2 text-left text-xs font-bold text-stone-600"
+              >
+                <span>
+                  {item.rows.length} kartu biasa
+                  <span className="ml-1.5 font-mono font-medium">{first === last ? `+${first}` : `+${first} sampai +${last}`}</span>
+                </span>
+                <span className="font-black text-ink">{open ? 'Tutup' : 'Lihat'}</span>
+              </button>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.ol
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    {item.rows.map(({ slot, distance }) => (
+                      <li key={slot.position} className="flex min-h-10 items-center gap-2 border-b border-stone-100 px-2 text-stone-700">
+                        <span className="w-9 shrink-0 font-mono text-xs font-bold">+{distance}</span>
+                        <span className="w-9 shrink-0 font-mono text-[11px] text-stone-500">#{pad3(slot.position)}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{slot.name}</span>
+                        <span className="shrink-0 font-mono text-xs font-bold text-stone-500">{slot.code}</span>
+                      </li>
+                    ))}
+                  </motion.ol>
+                )}
+              </AnimatePresence>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DECK_IDS, SEQUENCE_LENGTH } from '@/data/sequences'
-import type { DeckId } from '@/types/sequence'
+import type { DeckId, Direction } from '@/types/sequence'
 import {
   ALL_CARDS,
   CARDS,
   MIN_CARDS_TO_LOCK,
+  DIRECTIONS,
   RADAR_RARITIES,
   deckChances,
   findMatches,
@@ -22,8 +23,8 @@ const N = SEQUENCE_LENGTH
 const LOCK_CAP = 40
 
 /**
- * Start points ("A12" = deck A, position 12) whose cyclic run is identical to another
- * deck/position for the first LOCK_CAP cards, so they can never be locked from history alone.
+ * Start points ("A12+" = deck A, position 12, forward; "A12-" = reverse) whose cyclic run is identical to another
+ * deck/position/direction for the first LOCK_CAP cards, so they can never be locked from history alone.
  * Documented explicitly so a data change that creates/removes ambiguity fails this test.
  */
 const AMBIGUOUS_STARTS: readonly string[] = []
@@ -32,28 +33,36 @@ interface LockResult {
   key: string
   deck: DeckId
   start: number
+  direction: Direction
   needed: number | null
   sawMismatch: boolean
 }
 
-function simulate(deck: DeckId, start: number): LockResult {
+const wrap = (p: number) => ((((p - 1) % N) + N) % N) + 1
+
+/** Feed the machine's real output (forward or reverse) one card at a time until it locks. */
+function simulate(deck: DeckId, start: number, direction: Direction): LockResult {
+  const key = `${deck}${start}${direction === 1 ? '+' : '-'}`
   const history: string[] = []
   for (let i = 0; i < LOCK_CAP; i++) {
-    history.push(slotAt(deck, start + i).code)
+    history.push(slotAt(deck, start + direction * i).code)
     const state = resolve(history)
-    if (state.kind === 'mismatch') return { key: `${deck}${start}`, deck, start, needed: null, sawMismatch: true }
-    if (state.kind === 'locked') return { key: `${deck}${start}`, deck, start, needed: history.length, sawMismatch: false }
+    if (state.kind === 'mismatch') return { key, deck, start, direction, needed: null, sawMismatch: true }
+    if (state.kind === 'locked') return { key, deck, start, direction, needed: history.length, sawMismatch: false }
   }
-  return { key: `${deck}${start}`, deck, start, needed: null, sawMismatch: false }
+  return { key, deck, start, direction, needed: null, sawMismatch: false }
 }
 
 const quantile = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)]
 
 describe('lock accuracy over every starting point', () => {
-  const results = DECK_IDS.flatMap((deck) => Array.from({ length: N }, (_, i) => simulate(deck, i + 1)))
+  const results = DECK_IDS.flatMap((deck) =>
+    DIRECTIONS.flatMap((direction) => Array.from({ length: N }, (_, i) => simulate(deck, i + 1, direction))),
+  )
 
-  it('covers 4 decks x 150 starts', () => {
-    expect(results).toHaveLength(DECK_IDS.length * N)
+  it('covers 4 decks x 150 starts x 2 directions', () => {
+    expect(results).toHaveLength(DECK_IDS.length * N * 2)
+    expect(DIRECTIONS).toEqual([1, -1])
     expect(DECK_IDS).toEqual(['A', 'B', 'C', 'D'])
   })
 
@@ -65,22 +74,22 @@ describe('lock accuracy over every starting point', () => {
     expect(results.filter((r) => r.needed === null).map((r) => r.key)).toEqual([...AMBIGUOUS_STARTS])
   })
 
-  it('locks to the right deck, start, current and next position', () => {
+  it('locks to the right deck, direction, start, current and next position', () => {
     const ambiguous = new Set(AMBIGUOUS_STARTS)
     for (const r of results) {
       if (ambiguous.has(r.key)) continue
-      const history = Array.from({ length: r.needed as number }, (_, i) => slotAt(r.deck, r.start + i).code)
+      const history = Array.from({ length: r.needed as number }, (_, i) => slotAt(r.deck, r.start + r.direction * i).code)
       const state = resolve(history)
       if (state.kind !== 'locked') throw new Error(`${r.key} did not lock`)
-      const currentPosition = ((r.start + history.length - 2) % N) + 1
+      const currentPosition = wrap(r.start + r.direction * (history.length - 1))
       expect(state.match, r.key).toEqual({
         deck: r.deck,
+        direction: r.direction,
         startPosition: r.start,
         currentPosition,
-        nextPosition: (currentPosition % N) + 1,
+        nextPosition: wrap(currentPosition + r.direction),
       })
-      expect(state.next.code, r.key).toBe(slotAt(r.deck, currentPosition + 1).code)
-      expect(state.next, r.key).toBe(slotAt(r.deck, currentPosition + 1))
+      expect(state.next, r.key).toBe(slotAt(r.deck, currentPosition + r.direction))
     }
   })
 
@@ -110,16 +119,17 @@ describe('a single card never locks', () => {
     expect(resolve([code]).kind).not.toBe('locked')
   })
 
-  it('a once-only code narrows to exactly one candidate', () => {
-    const onceOnly = Object.keys(CARDS).filter((code) => findMatches([code]).length === 1)
+  it('a once-only code keeps both directions open: the next card is either neighbour', () => {
+    const onceOnly = Object.keys(CARDS).filter((code) => new Set(findMatches([code]).map((m) => `${m.deck}${m.currentPosition}`)).size === 1)
     expect(onceOnly).toContain('A061')
     for (const code of onceOnly) {
       const state = resolve([code])
       expect(state.kind, code).toBe('narrowing')
-      if (state.kind === 'narrowing') {
-        expect(state.matches, code).toHaveLength(1)
-        expect(state.candidates, code).toHaveLength(1)
-      }
+      if (state.kind !== 'narrowing') continue
+      expect(state.matches.map((m) => m.direction).sort(), code).toEqual([-1, 1])
+      const { deck, currentPosition } = state.matches[0]
+      const neighbours = new Set([slotAt(deck, currentPosition + 1).code, slotAt(deck, currentPosition - 1).code])
+      expect(new Set(state.candidates.map((c) => c.card.code)), code).toEqual(neighbours)
     }
   })
 })
@@ -131,14 +141,14 @@ describe('wrap-around #150 -> #1', () => {
     const state = resolve(history)
     expect(state.kind).toBe('locked')
     if (state.kind !== 'locked') return
-    expect(state.match).toEqual({ deck: 'A', startPosition: 149, currentPosition: 150, nextPosition: 1 })
+    expect(state.match).toEqual({ deck: 'A', direction: 1, startPosition: 149, currentPosition: 150, nextPosition: 1 })
     expect(state.next).toBe(slotAt('A', 1))
   })
 
   it('a history spanning 149,150,1,2 matches with startPosition 149', () => {
     const history = [149, 150, 1, 2].map((p) => slotAt('A', p).code)
     const matches = findMatches(history)
-    expect(matches).toContainEqual({ deck: 'A', startPosition: 149, currentPosition: 2, nextPosition: 3 })
+    expect(matches).toContainEqual({ deck: 'A', direction: 1, startPosition: 149, currentPosition: 2, nextPosition: 3 })
     const state = resolve(history)
     expect(state.kind).toBe('locked')
     if (state.kind === 'locked') expect(state.match.startPosition).toBe(149)
@@ -189,6 +199,33 @@ describe('wrap-around #150 -> #1', () => {
     expect(c?.slot.deck).toBe('C')
     expect(rareRadar('A', 1).some((t) => t.slot.rarity === 'ULTRA')).toBe(false)
     expect(rareRadar('C', 149)[0].slot.rarity).toBe('ULTRA')
+  })
+})
+
+describe('reverse machines (#150 -> #1)', () => {
+  it('locks on [A2, A1] going backwards and predicts #150', () => {
+    const history = [slotAt('A', 2).code, slotAt('A', 1).code]
+    const state = resolve(history)
+    expect(state.kind).toBe('locked')
+    if (state.kind !== 'locked') return
+    expect(state.match).toEqual({ deck: 'A', direction: -1, startPosition: 2, currentPosition: 1, nextPosition: 150 })
+    expect(state.next).toBe(slotAt('A', 150))
+  })
+
+  it('the same cards read in the other order lock forward instead', () => {
+    const forward = resolve([slotAt('B', 40).code, slotAt('B', 41).code, slotAt('B', 42).code])
+    const reverse = resolve([slotAt('B', 42).code, slotAt('B', 41).code, slotAt('B', 40).code])
+    expect(forward.kind === 'locked' && forward.match.direction).toBe(1)
+    expect(reverse.kind === 'locked' && reverse.match.direction).toBe(-1)
+  })
+
+  it('upcoming and rareRadar walk backwards and flag the #1 -> #150 wrap', () => {
+    expect(upcoming('C', 2, 3, -1)).toEqual([slotAt('C', 1), slotAt('C', 150), slotAt('C', 149)])
+    for (const t of rareRadar('C', 2, -1)) {
+      expect(t.slot).toBe(slotAt('C', 2 - t.distance))
+      expect(t.wrappedAround).toBe(2 - t.distance < 1)
+      for (let d = 1; d < t.distance; d++) expect(slotAt('C', 2 - d).rarity).not.toBe(t.slot.rarity)
+    }
   })
 })
 

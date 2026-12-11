@@ -3,30 +3,34 @@ import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
 import { RADAR_RARITIES, deckChances, percent, rareRadar, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import { MAIN_VERSION, VERSIONS, type VersionId } from '@/lib/version'
-import type { CardRarity } from '@/types/sequence'
+import type { Direction } from '@/types/sequence'
+import { DEFAULT_GOAL, bestPicks, goalDecks, goalLabel, goalStatus, type Goal } from '@/lib/goal'
+import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
 import { Logo } from './Logo'
 
 interface Props {
   version: VersionId
   state: TrackerState
   history: string[]
-  target: CardRarity
-  onTarget: (r: CardRarity) => void
+  goal: Goal
+  onGoal: (g: Goal) => void
   onReset: () => void
   onVersion: (v: VersionId) => void
+  page: Page
+  onPage: (p: Page) => void
 }
 
 const STATUS_TEXT = { live: 'Bisa dilacak', building: 'Data belum ada', upcoming: 'Belum rilis' } as const
 const STATUS_STRIP = { live: 'bg-go', building: 'caution-tape', upcoming: 'bg-stone-300' } as const
 
 /** Baris atas header: logo, tombol versi, dan tombol tambahan. Kartu versi tersembunyi sampai tombol versi diketuk. */
-export function TopBar({ version, onVersion, children }: { version: VersionId; onVersion: (v: VersionId) => void; children?: ReactNode }) {
+export function TopBar({ version, onVersion, nav, children }: { version: VersionId; onVersion: (v: VersionId) => void; nav?: ReactNode; children?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const current = VERSIONS.find((v) => v.id === version)!
 
   return (
     <div onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <div className="flex items-center gap-2 md:gap-4">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-4">
         <Logo className="size-8 shrink-0 md:size-10" />
         <button
           type="button"
@@ -43,8 +47,9 @@ export function TopBar({ version, onVersion, children }: { version: VersionId; o
             ▾
           </motion.span>
         </button>
-        <span className="hidden text-sm font-bold leading-tight lg:block">Pelacak urutan kartu Animal Kaiser Plus+</span>
-        {children && <div className="ml-auto shrink-0">{children}</div>}
+        <span className="hidden text-sm font-bold leading-tight xl:block">Pelacak urutan kartu Animal Kaiser Plus+</span>
+        {nav && <div className="order-last basis-full md:order-none md:ml-auto md:basis-auto">{nav}</div>}
+        {children && <div className={`ml-auto shrink-0 ${nav ? 'md:ml-0' : ''}`}>{children}</div>}
       </div>
 
       <AnimatePresence initial={false}>
@@ -132,22 +137,24 @@ function VersionCards({ version, onPick }: { version: VersionId; onPick: (id: Ve
   )
 }
 
-/** Header kuning. Carousel versi selalu ada; papan pelacak hanya muncul di versi yang bisa dilacak. */
-export function Scoreboard({ version, state, history, target, onTarget, onReset, onVersion }: Props) {
+/** Header kuning. Carousel versi selalu ada; tab halaman dan papan pelacak hanya muncul di versi yang bisa dilacak. */
+export function Scoreboard({ version, state, history, goal, onGoal, onReset, onVersion, page, onPage }: Props) {
   const tracking = version === MAIN_VERSION
+  const deck = tracking && page === 'deck'
   return (
     <header className="arena-stripes border-b-2 border-ink px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:pb-5">
       <div className="mx-auto max-w-6xl">
-        <TopBar version={version} onVersion={onVersion}>
-          {tracking && history.length > 0 && (
+        <TopBar version={version} onVersion={onVersion} nav={tracking && <PageTabs page={page} onPage={onPage} count={history.length} />}>
+          {deck && history.length > 0 && (
             <button type="button" onClick={onReset} className="h-11 rounded-xl border-2 border-ink bg-ink px-4 text-sm font-black text-arena">
               Ulang
             </button>
           )}
         </TopBar>
 
-        {!tracking ? null : state.kind === 'locked' ? (
-          <LockedBoard state={state} target={target} onTarget={onTarget} />
+
+        {!deck ? null : state.kind === 'locked' ? (
+          <LockedBoard state={state} goal={goal} onGoal={onGoal} />
         ) : (
           <div className="mt-3 space-y-3">
             <div className="space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
@@ -158,7 +165,13 @@ export function Scoreboard({ version, state, history, target, onTarget, onReset,
               </p>
               {history.length > 0 && <HistoryStrip history={history} />}
             </div>
-            {state.kind === 'narrowing' && <DeckOdds matches={state.matches} />}
+            {state.kind === 'narrowing' && (
+              <>
+                <DeckOdds matches={state.matches} goal={goal} />
+                <DirectionOdds matches={state.matches} />
+                <GoalOdds matches={state.matches} goal={goal} />
+              </>
+            )}
           </div>
         )}
       </div>
@@ -166,8 +179,43 @@ export function Scoreboard({ version, state, history, target, onTarget, onReset,
   )
 }
 
+const PAGE_TABS = [
+  { id: 'home', label: 'Beranda' },
+  { id: 'deck', label: 'Catat kartu' },
+  { id: 'faq', label: 'FAQ' },
+] as const satisfies readonly { id: Page; label: string }[]
+
+/** Tab halaman. Berupa link biasa, jadi alamat /deck bisa disimpan atau dibagikan. */
+function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => void; count: number }) {
+  return (
+    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1.3fr_0.8fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-96">
+      {PAGE_TABS.map((t) => {
+        const on = page === t.id
+        return (
+          <a
+            key={t.id}
+            href={PAGE_PATH[t.id]}
+            aria-current={on ? 'page' : undefined}
+            onClick={linkClick(() => onPage(t.id))}
+            className="relative flex h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-black"
+          >
+            {on && <motion.span layoutId="page-tab" className="absolute inset-0 rounded-lg bg-ink" transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }} />}
+            <span className={`relative ${on ? 'text-arena' : ''}`}>{t.label}</span>
+            {t.id === 'deck' && count > 0 && (
+              <span className={`relative rounded-md px-1.5 font-mono text-xs ${on ? 'bg-arena text-ink' : 'bg-ink text-arena'}`} aria-label={`${count} kartu tercatat`}>
+                {count}
+              </span>
+            )}
+          </a>
+        )
+      })}
+    </nav>
+  )
+}
+
 /** Peluang mesin ada di tiap deck, dari posisi yang masih cocok. */
-function DeckOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches'] }) {
+function DeckOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
+  const wanted = goal.kind === 'best' ? new Set<string>() : goalDecks(goal)
   return (
     <ul className="grid grid-cols-4 gap-1.5 md:gap-3" aria-label="Peluang tiap deck">
       {deckChances(matches).map(({ deck, count, chance }) => (
@@ -177,7 +225,10 @@ function DeckOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowi
           aria-label={`Deck ${deck}: peluang ${percent(chance)}, ${count} posisi`}
         >
           <div className="flex items-baseline justify-between gap-1 leading-none">
-            <span className="text-[11px] font-black md:text-xs">Deck {deck}</span>
+            <span className="text-[11px] font-black md:text-xs">
+              {wanted.has(deck) && <span aria-label="punya incaranmu">★ </span>}
+              Deck {deck}
+            </span>
             <span className="font-mono text-base font-black md:text-lg">{percent(chance)}</span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200">
@@ -186,6 +237,53 @@ function DeckOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowi
         </li>
       ))}
     </ul>
+  )
+}
+
+const DIRECTION_TEXT = { 1: 'normal (1 → 150)', [-1]: 'kebalik (150 → 1)' } as const
+
+/** Penanda arah mesin setelah posisi terkunci. */
+function DirectionChip({ direction }: { direction: Direction }) {
+  return (
+    <motion.span
+      key={direction}
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`rounded-md border-2 border-ink px-1.5 py-0.5 text-[11px] font-black ${direction === 1 ? 'bg-white' : 'bg-ink text-arena'}`}
+    >
+      Urutan {DIRECTION_TEXT[direction]}
+    </motion.span>
+  )
+}
+
+/** Peluang mesin ini punya kartu incaranmu, selama posisi belum terkunci. */
+function GoalOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
+  if (goal.kind === 'best') return null
+  const decks = goalDecks(goal)
+  const chance = matches.filter((m) => decks.has(m.deck)).length / matches.length
+  return (
+    <p className="text-xs font-bold md:text-sm">
+      ★ Incaranmu, {goalLabel(goal)}, ada di Deck {[...decks].join(', ')}. Peluang mesin ini punya kartu itu: <span className="font-black">{percent(chance)}</span>.
+    </p>
+  )
+}
+
+/** Arah mesin selama posisi belum terkunci: sudah pasti, atau peluang tiap arah. */
+function DirectionOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches'] }) {
+  const forward = matches.filter((m) => m.direction === 1).length
+  const reverse = matches.length - forward
+  return (
+    <p className="text-xs font-bold md:text-sm" aria-live="polite">
+      {reverse === 0 || forward === 0 ? (
+        <>
+          Arah urutan: <span className="font-black">{DIRECTION_TEXT[reverse === 0 ? 1 : -1]}</span>
+        </>
+      ) : (
+        <>
+          Arah urutan belum pasti: normal {percent(forward / matches.length)}, kebalik {percent(reverse / matches.length)}.
+        </>
+      )}
+    </p>
   )
 }
 
@@ -211,10 +309,12 @@ function HistoryStrip({ history }: { history: string[] }) {
   )
 }
 
-function LockedBoard({ state, target, onTarget }: { state: Extract<TrackerState, { kind: 'locked' }>; target: CardRarity; onTarget: (r: CardRarity) => void }) {
-  const { deck, currentPosition } = state.match
-  const radar = rareRadar(deck, currentPosition)
-  const hit = radar.find((r) => r.slot.rarity === target)
+function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { kind: 'locked' }>; goal: Goal; onGoal: (g: Goal) => void }) {
+  const { deck, direction, currentPosition } = state.match
+  const radar = rareRadar(deck, currentPosition, direction)
+  const status = goalStatus(goal, deck, currentPosition, direction)
+  const [best] = bestPicks(deck, currentPosition, direction, 1)
+  const wrapText = direction === 1 ? 'Lewat nomor 150, lalu mulai lagi dari nomor 1' : 'Lewat nomor 1, lalu lanjut lagi dari nomor 150'
 
   return (
     <div className="mt-3 space-y-3 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-6 md:gap-y-3 md:space-y-0">
@@ -227,47 +327,74 @@ function LockedBoard({ state, target, onTarget }: { state: Extract<TrackerState,
         >
           TERKUNCI
         </motion.span>
-        <span className="font-mono text-sm font-black">
-          DECK {deck} · NOMOR {currentPosition}/150
+        <span className="flex flex-col items-end gap-1">
+          <span className="font-mono text-sm font-black">
+            DECK {deck} · NOMOR {currentPosition}/150
+          </span>
+          <DirectionChip direction={direction} />
         </span>
       </div>
 
       <div className="rounded-xl border-2 border-ink bg-white p-3 md:col-start-2 md:row-span-3 md:row-start-1 md:flex md:flex-col md:justify-center">
-        {hit ? (
+        {status.kind === 'hit' ? (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-black" style={{ color: RARITY[target].ink }}>
-                Incaran {RARITY[target].label} · nomor {hit.slot.position}
+              <div className="text-xs font-black" style={{ color: RARITY[status.pick.slot.rarity].ink }}>
+                {goal.kind === 'best' ? `Terbaik di mesin ini · ${RARITY[status.pick.slot.rarity].label}` : `Incaranmu · ${RARITY[status.pick.slot.rarity].label}`} · nomor{' '}
+                {status.pick.slot.position}
               </div>
-              <div className="truncate text-lg font-black leading-tight">{hit.slot.name}</div>
-              {hit.wrappedAround && <div className="text-xs font-bold text-stone-700">Lewat nomor 150, lalu mulai lagi dari nomor 1</div>}
+              <div className="truncate text-lg font-black leading-tight">{status.pick.slot.name}</div>
+              {status.pick.wrappedAround && <div className="text-xs font-bold text-stone-700">{wrapText}</div>}
             </div>
             <div className="shrink-0 border-l-2 border-ink pl-3 text-right">
-              <CoinCount value={hit.distance} color={RARITY[target].solid} />
-              <div className="text-[11px] font-black">{hit.distance === 1 ? 'KOIN LAGI!' : 'KOIN LAGI'}</div>
+              <CoinCount value={status.pick.distance} color={RARITY[status.pick.slot.rarity].solid} />
+              <div className="text-[11px] font-black">{status.pick.distance === 1 ? 'KOIN LAGI!' : 'KOIN LAGI'}</div>
             </div>
           </div>
         ) : (
-          <p className="text-sm font-bold">
-            Deck {deck} tidak punya kartu {RARITY[target].label}. Pilih incaran lain di bawah.
-          </p>
+          <div className="space-y-2 text-sm font-bold">
+            <p>
+              {goal.kind === 'card'
+                ? `${goalLabel(goal)} tidak ada di Deck ${deck}. ${
+                    status.elsewhere.length
+                      ? `Kartu ini ada di ${status.elsewhere.map((s) => `Deck ${s.deck} nomor ${s.position}`).join(', ')}, jadi coba mesin lain di arena ini.`
+                      : ''
+                  }`
+                : `Deck ${deck} tidak punya kartu ${goalLabel(goal)}.`}
+            </p>
+            {best && (
+              <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5" style={{ background: RARITY[best.slot.rarity].soft }}>
+                <span className="min-w-0 truncate">
+                  Terbaik di sini: <span className="font-black">{best.slot.name}</span> ({RARITY[best.slot.rarity].label}), {best.distance} koin lagi
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onGoal({ kind: 'card', code: best.slot.code })}
+                  className="h-11 shrink-0 rounded-lg border-2 border-ink bg-ink px-3 text-xs font-black text-arena"
+                >
+                  Incar ini
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      <div className="grid grid-cols-5 gap-1.5 md:col-start-1 md:row-start-3" role="group" aria-label="Pilih kartu langka incaran">
-        {RADAR_RARITIES.map((r) => {
-          const d = radar.find((x) => x.slot.rarity === r)?.distance
-          const on = r === target
+      <div className="grid grid-cols-6 gap-1.5 md:col-start-1 md:row-start-3" role="group" aria-label="Pilih incaran">
+        {(['BEST', ...RADAR_RARITIES] as const).map((r) => {
+          const d = r === 'BEST' ? best?.distance : radar.find((x) => x.slot.rarity === r)?.distance
+          const on = r === 'BEST' ? goal.kind === 'best' : goal.kind === 'rarity' && goal.rarity === r
           return (
             <button
               key={r}
               type="button"
               aria-pressed={on}
-              onClick={() => onTarget(r)}
+              aria-label={r === 'BEST' ? 'Kartu terbaik' : RARITY[r].label}
+              onClick={() => onGoal(r === 'BEST' ? DEFAULT_GOAL : { kind: 'rarity', rarity: r })}
               className="relative flex h-12 flex-col items-center justify-center rounded-lg border-2 border-ink bg-white leading-none"
             >
               {on && <motion.span layoutId="radar-pick" className="absolute inset-0 rounded-md bg-ink" transition={{ type: 'spring', bounce: 0.25, duration: 0.35 }} />}
-              <span className={`relative text-[10px] font-black ${on ? 'text-arena' : ''}`}>{RARITY[r].short}</span>
+              <span className={`relative text-[10px] font-black ${on ? 'text-arena' : ''}`}>{r === 'BEST' ? 'TERBAIK' : RARITY[r].short}</span>
               <span className={`relative mt-0.5 font-mono text-sm font-black ${on ? 'text-white' : ''}`}>{d ?? '–'}</span>
             </button>
           )
