@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { rareCardArt } from '@/lib/art'
 import { RARITY } from '@/lib/look'
 import type { Card } from '@/lib/predictor'
+import { playSfx } from '@/lib/sound'
 import type { VersionId } from '@/lib/version'
 import { createArcadeCardMesh, type ArcadeCardHandle } from '@/lib/three/cardTexture'
 import { emitFx, useReducedMotionPref } from '@/lib/three/fxBus'
@@ -18,20 +19,24 @@ interface Props {
   items: readonly FeaturedPrize[]
   selectedCode: string | null
   onSelect: (code: string) => void
+  onReplayIntro?: () => void
 }
 
 /**
  * Galeri Hadiah Utama 3D berbasis satu canvas Three.js bersama.
- * Semua kartu melayang dalam lengkungan 3D dengan tekstur kartu resmi, bisa digeser atau diketuk langsung.
+ * Semua kartu melayang dalam lengkungan 3D dengan gambar depan resmi dan punggung kartu asli Animal Kaiser Plus+.
  */
-export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Props) {
+export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onReplayIntro }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotionPref()
   const [active, setActive] = useState(0)
+  const [flipped, setFlipped] = useState(false)
   const [webglFailed, setWebglFailed] = useState(false)
 
   const activeRef = useRef(active)
   activeRef.current = active
+  const flippedRef = useRef(flipped)
+  flippedRef.current = flipped
   const selectedRef = useRef(selectedCode)
   selectedRef.current = selectedCode
   const onSelectRef = useRef(onSelect)
@@ -41,14 +46,20 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
   useEffect(() => {
     if (!selectedCode) return
     const idx = items.findIndex((x) => x.card.code === selectedCode)
-    if (idx >= 0) setActive(idx)
+    if (idx >= 0) {
+      setActive(idx)
+      setFlipped(false)
+    }
   }, [selectedCode, items])
 
   useEffect(() => {
     setActive(0)
+    setFlipped(false)
   }, [version])
 
   const step = (delta: number) => {
+    setFlipped(false)
+    playSfx('card-flip')
     setActive((i) => (i + delta + items.length) % items.length)
   }
 
@@ -140,6 +151,8 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
         const dx = e.clientX - downX
         if (Math.abs(dx) > 42 && !swiped) {
           swiped = true
+          setFlipped(false)
+          playSfx('card-flip')
           setActive((curr) => (curr + (dx < 0 ? 1 : -1) + items.length) % items.length)
         }
       }
@@ -158,8 +171,11 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
         if (hit.length > 0) {
           if (i === activeRef.current) {
             onSelectRef.current(items[i].card.code)
+            playSfx('coin-plus')
             emitFx({ type: 'coin', color: RARITY[items[i].card.rarity].solid })
           } else {
+            setFlipped(false)
+            playSfx('card-flip')
             setActive(i)
           }
           return
@@ -182,6 +198,8 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
 
     const len = items.length
     let smoothIndex = activeRef.current
+    const flipAngles = items.map(() => 0)
+
     const shortestDelta = (idx: number, center: number) => {
       let d = idx - center
       while (d > len / 2) d -= len
@@ -190,7 +208,6 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
     }
 
     const layoutCards = (time: number, dt: number) => {
-      // Interpolasi sudut terpendek ke kartu aktif
       let diff = activeRef.current - smoothIndex
       while (diff > len / 2) diff -= len
       while (diff < -len / 2) diff += len
@@ -203,6 +220,9 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
         const isCenter = absD < 0.35
         const isSelected = selectedRef.current === items[i].card.code
 
+        const targetFlip = i === activeRef.current && flippedRef.current ? Math.PI : 0
+        flipAngles[i] = reduced ? targetFlip : THREE.MathUtils.lerp(flipAngles[i], targetFlip, Math.min(1, dt * 9))
+
         handle.selectMesh.visible = isSelected
         const x = d * 2.18
         const z = isCenter ? 0.72 - absD * 0.9 : -0.45 - absD * 0.78
@@ -212,7 +232,7 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
         handle.group.position.set(x, floatY, z)
         handle.group.scale.setScalar(scale)
 
-        const rotY = -d * 0.44 + (isCenter && !reduced ? hoverX * 0.28 + Math.sin(time * 1.1) * 0.08 : 0)
+        const rotY = -d * 0.44 + flipAngles[i] + (isCenter && !reduced ? hoverX * 0.28 + Math.sin(time * 1.1) * 0.08 : 0)
         const rotX = isCenter && !reduced ? hoverY * 0.16 : 0
         handle.group.rotation.set(rotX, rotY, 0)
         handle.group.visible = absD < 3.4
@@ -308,10 +328,34 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
         <span className="pointer-events-none absolute left-3 top-2.5 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[11px] font-black text-arena">
           {active + 1} / {items.length}
         </span>
-        {isPicked && (
-          <span className="pointer-events-none absolute right-3 top-2.5 rounded-md border-2 border-ink bg-arena px-2 py-0.5 text-[11px] font-black text-ink">
-            DIINCAR
-          </span>
+
+        <div className="absolute right-2.5 top-2 flex items-center gap-1.5">
+          {isPicked && (
+            <span className="pointer-events-none rounded-md border-2 border-ink bg-arena px-2 py-1 text-[11px] font-black text-ink">
+              DIINCAR
+            </span>
+          )}
+          <button
+            type="button"
+            aria-pressed={flipped}
+            onClick={() => {
+              playSfx('card-flip')
+              setFlipped((f) => !f)
+            }}
+            className="flex h-9 items-center rounded-lg border-2 border-ink bg-white/95 px-2.5 text-[11px] font-black text-ink shadow-[2px_2px_0_#161412] transition-transform active:scale-95 hover:bg-arena"
+          >
+            {flipped ? 'Lihat depan' : 'Balik kartu'}
+          </button>
+        </div>
+
+        {onReplayIntro && (
+          <button
+            type="button"
+            onClick={onReplayIntro}
+            className="absolute bottom-2.5 left-3 flex h-9 items-center rounded-lg border border-arena/50 bg-black/70 px-2.5 text-[11px] font-black text-arena backdrop-blur-xs transition-colors hover:bg-arena hover:text-ink"
+          >
+            Putar intro arena
+          </button>
         )}
       </div>
 
@@ -333,6 +377,7 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
             aria-pressed={isPicked}
             onClick={() => {
               onSelect(current.card.code)
+              playSfx('coin-plus')
               emitFx({ type: 'coin', color: r.solid })
             }}
             className={`h-11 shrink-0 rounded-xl border-2 border-ink px-4 text-xs font-black transition-transform active:scale-95 ${
@@ -354,7 +399,11 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect }: Prop
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => setActive(i)}
+                onClick={() => {
+                  setFlipped(false)
+                  playSfx('card-flip')
+                  setActive(i)
+                }}
                 className={`h-9 shrink-0 rounded-lg border-2 px-2.5 text-xs font-black transition-colors ${
                   on ? 'border-ink bg-ink text-arena' : targeted ? 'border-ink bg-arena text-ink' : 'border-stone-300 bg-stone-50 text-stone-700 hover:border-ink'
                 }`}

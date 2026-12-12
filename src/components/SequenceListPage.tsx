@@ -3,6 +3,7 @@ import { useEngine, useVersionId } from '@/lib/engine'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
 import type { TrackerState } from '@/lib/predictor'
+import { playSfx } from '@/lib/sound'
 import { emitFx } from '@/lib/three/fxBus'
 import type { CardRarity, DeckId, SequenceSlot } from '@/types/sequence'
 import { CardArt, RarityTag } from './CardButton'
@@ -97,11 +98,13 @@ export function SequenceListPage({ versionLabel, state, goal, onGoal }: Props) {
   const isFiltering = rarityFilter !== 'ALL' || query.trim() !== ''
   const toggleCardGoal = (code: string, rarity: CardRarity) => {
     onGoal(goal.kind === 'card' && goal.code === code ? DEFAULT_GOAL : { kind: 'card', code })
+    playSfx('coin-plus')
     emitFx({ type: 'coin', color: RARITY[rarity].solid })
   }
 
   const onSlotTap = (slot: SequenceSlot) => {
     if (slot.rarity !== 'NORMAL') {
+      playSfx('card-flip')
       setPreviewSlot(slot)
     } else {
       toggleCardGoal(slot.code, slot.rarity)

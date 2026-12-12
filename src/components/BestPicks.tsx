@@ -1,6 +1,7 @@
 import { useEngine } from '@/lib/engine'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
+import { playSfx } from '@/lib/sound'
 import { emitFx } from '@/lib/three/fxBus'
 import type { DeckId, Direction } from '@/types/sequence'
 import { CardArt, RarityTag } from './CardButton'
@@ -41,6 +42,7 @@ export function BestPicks({ deck, currentPosition, direction, goal, onGoal }: { 
                 aria-pressed={on}
                 onClick={() => {
                   onGoal(on ? DEFAULT_GOAL : { kind: 'card', code: p.slot.code })
+                  playSfx('coin-plus')
                   emitFx({ type: 'coin', color: RARITY[p.slot.rarity].solid })
                 }}
                 className={`h-11 w-20 shrink-0 rounded-lg border-2 border-ink text-xs font-black transition-transform active:scale-95 ${on ? 'bg-ink text-arena' : 'bg-white'}`}

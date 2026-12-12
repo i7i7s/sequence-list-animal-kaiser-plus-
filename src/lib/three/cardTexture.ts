@@ -275,6 +275,7 @@ export function createFallbackCardTexture(card: Pick<Card, 'code' | 'name' | 'ra
 }
 
 const texCache = new Map<string, Promise<THREE.Texture | null>>()
+const CARD_BACK_URL = '/art/card-back.jpg'
 
 /** Muat tekstur kartu resmi lewat proxy same-origin agar aman di WebGL tanpa CORS error. */
 export function loadOfficialCardTexture(url: string): Promise<THREE.Texture | null> {
@@ -301,14 +302,20 @@ export function loadOfficialCardTexture(url: string): Promise<THREE.Texture | nu
   return promise
 }
 
+/** Muat gambar punggung kartu asli Animal Kaiser Plus+ dari aset lokal (public/art/card-back.jpg). */
+export function loadCardBackTexture(): Promise<THREE.Texture | null> {
+  return loadOfficialCardTexture(CARD_BACK_URL)
+}
+
 export interface ArcadeCardHandle {
   group: THREE.Group
   frontMat: THREE.MeshPhysicalMaterial
+  backMat: THREE.MeshPhysicalMaterial
   selectMesh: THREE.Mesh
   dispose: () => void
 }
 
-/** Bangun objek kartu 3D berbingkai metalik bevel dengan permukaan foil depan + punggung AK+. */
+/** Bangun objek kartu 3D berbingkai metalik bevel dengan permukaan foil depan + punggung asli AK+. */
 export function createArcadeCardMesh(card: Pick<Card, 'code' | 'name' | 'rarity'>, artUrl?: string): ArcadeCardHandle {
   const group = new THREE.Group()
 
@@ -337,10 +344,10 @@ export function createArcadeCardMesh(card: Pick<Card, 'code' | 'name' | 'rarity'
 
   const backMat = new THREE.MeshPhysicalMaterial({
     map: getCardBackTexture(),
-    roughness: 0.32,
-    metalness: 0.35,
-    clearcoat: 0.7,
-    clearcoatRoughness: 0.2,
+    roughness: 0.42,
+    metalness: 0.16,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.24,
   })
   const backMesh = new THREE.Mesh(getFaceGeometry(), backMat)
   backMesh.position.z = -(CARD_DEPTH / 2 + 0.017)
@@ -364,6 +371,11 @@ export function createArcadeCardMesh(card: Pick<Card, 'code' | 'name' | 'rarity'
       frontMat.needsUpdate = true
     })
   }
+  loadCardBackTexture().then((tex) => {
+    if (!alive || !tex) return
+    backMat.map = tex
+    backMat.needsUpdate = true
+  })
 
   const dispose = () => {
     alive = false
@@ -374,5 +386,5 @@ export function createArcadeCardMesh(card: Pick<Card, 'code' | 'name' | 'rarity'
     selectMat.dispose()
   }
 
-  return { group, frontMat, selectMesh, dispose }
+  return { group, frontMat, backMat, selectMesh, dispose }
 }

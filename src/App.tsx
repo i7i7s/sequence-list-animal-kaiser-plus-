@@ -13,7 +13,9 @@ import { SequenceListPage } from '@/components/SequenceListPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { UnderConstruction } from '@/components/UnderConstruction'
 import { ArcadeFxOverlay3D } from '@/components/three/ArcadeFxOverlay3D'
-import { emitFx } from '@/lib/three/fxBus'
+import { ArenaIntro3D } from '@/components/three/ArenaIntro3D'
+import { playIntroAudio, playSfx } from '@/lib/sound'
+import { emitFx, prefersReducedMotion } from '@/lib/three/fxBus'
 import { isLive, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
 import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
@@ -58,8 +60,10 @@ export default function App() {
   )
 }
 
+const INTRO_SEEN_KEY = 'ak:intro-seen'
+
 function AppShell({ version, onVersion, page, onPage }: { version: VersionId; onVersion: (v: VersionId) => void; page: Page; onPage: (p: Page) => void }) {
-  const { CARDS, resolve, isGoal, bestPicks } = useEngine()
+  const { CARDS, FEATURED, resolve, isGoal, bestPicks } = useEngine()
   const prefix = storagePrefix(version)
   const currentVersion = versionById(version)
   const live = isLive(version)
@@ -71,8 +75,28 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   const wide = useWide()
   const [manual, setManual] = useState(false)
   const [undoable, setUndoable] = useState<string[] | null>(null)
+  const [introOpen, setIntroOpen] = useState(() => {
+    if (!live || page !== 'home' || prefersReducedMotion()) return false
+    try {
+      if (sessionStorage.getItem(INTRO_SEEN_KEY) === '1') return false
+      const saved: unknown = JSON.parse(localStorage.getItem(`${prefix}:history`) ?? '[]')
+      if (Array.isArray(saved) && saved.length > 0) return false
+    } catch {
+      // Abaikan jika storage tidak bisa dibaca
+    }
+    return true
+  })
   const state = useMemo(() => resolve(history), [resolve, history])
   const prevKindRef = useRef<TrackerState['kind']>(state.kind)
+
+  const finishIntro = () => {
+    setIntroOpen(false)
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      // Abaikan pada mode privat ketat
+    }
+  }
 
   useWakeLock(live && page === 'deck' && history.length > 0)
 
@@ -89,6 +113,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
     if (prev === state.kind) return
     if (state.kind === 'locked') {
       buzz(40)
+      playSfx('deck-lock')
       const [best] = bestPicks(state.match.deck, state.match.currentPosition, state.match.direction, 1)
       emitFx({
         type: 'lock',
@@ -98,6 +123,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
     }
     if (state.kind === 'mismatch') {
       buzz([60, 40, 60])
+      playSfx('mismatch')
       emitFx({ type: 'mismatch' })
     }
   }, [state, bestPicks])
@@ -158,6 +184,9 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone-100">
+      {introOpen && live && page === 'home' && (
+        <ArenaIntro3D version={version} versionLabel={currentVersion.label} items={FEATURED} onDone={finishIntro} />
+      )}
       <Scoreboard version={version} state={state} history={history} goal={goal} onGoal={setGoal} onReset={reset} onVersion={onVersion} page={page} onPage={onPage} />
       {!live ? (
         <UnderConstruction version={currentVersion} onVersion={onVersion} />
@@ -171,6 +200,10 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
               onStart={() => onPage('deck')}
               onPage={onPage}
               startLabel={resumeLabel(state, history.length)}
+              onReplayIntro={() => {
+                void playIntroAudio(0)
+                setIntroOpen(true)
+              }}
             />
           </main>
         </div>

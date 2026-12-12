@@ -3,6 +3,7 @@ import { useEngine, useVersionId } from '@/lib/engine'
 import { DEFAULT_GOAL, RARITY_RANK, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
+import { playSfx } from '@/lib/sound'
 import { emitFx } from '@/lib/three/fxBus'
 import type { CardRarity } from '@/types/sequence'
 import { CardArt, CardButton, RarityTag } from './CardButton'
@@ -19,10 +20,12 @@ interface Props {
   onPage: (p: Page) => void
   /** Teks tombol utama, misalnya saat catatan di mesin sudah berjalan. */
   startLabel?: string
+  /** Putar ulang intro sinematik arena 3D. */
+  onReplayIntro?: () => void
 }
 
 /** Beranda: pilih incaran (boleh dilewati), jelajahi hadiah utama 3D dan isi tiap deck, lalu mulai catat kartu. */
-export function Dashboard({ versionLabel, goal, onGoal, onStart, onPage, startLabel = 'Mulai catat kartu' }: Props) {
+export function Dashboard({ versionLabel, goal, onGoal, onStart, onPage, startLabel = 'Mulai catat kartu', onReplayIntro }: Props) {
   const version = useVersionId()
   const { FEATURED } = useEngine()
   const toggleCard = (code: string) => onGoal(goal.kind === 'card' && goal.code === code ? DEFAULT_GOAL : { kind: 'card', code })
@@ -47,6 +50,7 @@ export function Dashboard({ versionLabel, goal, onGoal, onStart, onPage, startLa
               items={FEATURED}
               selectedCode={goal.kind === 'card' ? goal.code : null}
               onSelect={toggleCard}
+              onReplayIntro={onReplayIntro}
             />
           </section>
 
@@ -135,6 +139,7 @@ function CardSearch({ onPick }: { onPick: (code: string) => void }) {
               card={card}
               onPick={(code) => {
                 onPick(code)
+                playSfx('coin-plus')
                 emitFx({ type: 'coin', color: RARITY[card.rarity].solid })
                 setQ('')
               }}

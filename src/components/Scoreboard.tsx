@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
 import { useEngine } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
+import { playSfx, useSoundEnabled } from '@/lib/sound'
 import { VERSIONS, isLive, type VersionId } from '@/lib/version'
 import type { Direction } from '@/types/sequence'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
@@ -29,6 +31,7 @@ const STATUS_STRIP = { live: 'bg-go', building: 'caution-tape', upcoming: 'bg-st
 /** Baris atas header: logo, tombol versi, dan tombol tambahan. Kartu versi tersembunyi sampai tombol versi diketuk. */
 export function TopBar({ version, onVersion, nav, children }: { version: VersionId; onVersion: (v: VersionId) => void; nav?: ReactNode; children?: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [soundOn, toggleSound] = useSoundEnabled()
   const current = VERSIONS.find((v) => v.id === version)!
 
   return (
@@ -52,7 +55,25 @@ export function TopBar({ version, onVersion, nav, children }: { version: Version
         </button>
         <span className="hidden text-sm font-bold leading-tight xl:block">Pelacak urutan kartu Animal Kaiser Plus+</span>
         {nav && <div className="order-last basis-full md:order-none md:ml-auto md:basis-auto">{nav}</div>}
-        {children && <div className={`ml-auto shrink-0 ${nav ? 'md:ml-0' : ''}`}>{children}</div>}
+        <div className={`ml-auto flex shrink-0 items-center gap-2 ${nav ? 'md:ml-0' : ''}`}>
+          <button
+            type="button"
+            aria-pressed={soundOn}
+            aria-label={soundOn ? 'Matikan efek suara' : 'Nyalakan efek suara'}
+            title={soundOn ? 'Suara aktif (ketuk untuk senyap)' : 'Mode senyap (ketuk untuk nyalakan suara)'}
+            onClick={() => {
+              const next = !soundOn
+              toggleSound()
+              if (next) playSfx('coin-plus')
+            }}
+            className={`flex size-11 items-center justify-center rounded-xl border-2 border-ink transition-transform active:scale-95 ${
+              soundOn ? 'bg-white text-ink' : 'bg-stone-200 text-stone-600'
+            }`}
+          >
+            {soundOn ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+          </button>
+          {children}
+        </div>
       </div>
 
       {open && (
@@ -374,6 +395,7 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
                   type="button"
                   onClick={() => {
                     onGoal({ kind: 'card', code: best.slot.code })
+                    playSfx('coin-plus')
                     emitFx({ type: 'coin', color: RARITY[best.slot.rarity].solid })
                   }}
                   className="h-11 shrink-0 rounded-lg border-2 border-ink bg-ink px-3 text-xs font-black text-arena transition-transform active:scale-95"

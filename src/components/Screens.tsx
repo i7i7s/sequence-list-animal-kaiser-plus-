@@ -3,6 +3,7 @@ import { useEngine, useVersionId } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
+import { playSfx } from '@/lib/sound'
 import { emitFx } from '@/lib/three/fxBus'
 import { CardArt, CardButton, CodeBadge, RarityTag } from './CardButton'
 import { UpcomingList } from './UpcomingList'
@@ -146,6 +147,7 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
   const isShownTargeted = shownPick ? goal.kind === 'card' && goal.code === shownPick.slot.code : false
 
   const handleConfirm = () => {
+    playSfx('coin-plus')
     if (isRefillStep) {
       emitFx({ type: 'refill', fromDeck: deck, toDeck: nextDeck })
     } else {
@@ -192,6 +194,7 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
                   aria-pressed={isShownTargeted}
                   onClick={() => {
                     onGoal(isShownTargeted ? DEFAULT_GOAL : { kind: 'card', code: shownPick.slot.code })
+                    playSfx('coin-plus')
                     emitFx({ type: 'coin', color: RARITY[shownPick.slot.rarity].solid })
                   }}
                   className={`h-11 shrink-0 rounded-xl border-2 border-ink px-3.5 text-xs font-black transition-transform active:scale-95 ${
@@ -212,7 +215,10 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
                         type="button"
                         role="tab"
                         aria-selected={on}
-                        onClick={() => setFeaturedIdx(i)}
+                        onClick={() => {
+                          playSfx('card-flip')
+                          setFeaturedIdx(i)
+                        }}
                         className={`flex h-11 shrink-0 items-center gap-1.5 rounded-lg border-2 px-2 text-left text-xs font-black transition-colors ${
                           on ? 'border-ink bg-ink text-arena' : 'border-stone-300 bg-stone-50 text-ink hover:border-ink'
                         }`}
