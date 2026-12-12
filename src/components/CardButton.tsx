@@ -1,4 +1,6 @@
-import { motion } from 'motion/react'
+import { useState } from 'react'
+import { rareCardArt, rareCardArtDirect } from '@/lib/art'
+import { useVersionId } from '@/lib/engine'
 import type { Card } from '@/lib/predictor'
 import { CATEGORY, RARITY } from '@/lib/look'
 import type { CardRarity } from '@/types/sequence'
@@ -24,6 +26,42 @@ export function RarityTag({ rarity }: { rarity: CardRarity }) {
   )
 }
 
+/**
+ * Thumbnail gambar resmi khusus kartu langka (non-NORMAL).
+ * Mencoba jalur proxy same-origin (/card-art/...) lebih dulu, cadangan URL resmi langsung, lalu sembunyi rapi jika offline.
+ */
+export function CardArt({
+  card,
+  className = 'h-11 w-8 rounded border border-ink object-cover',
+  eager = false,
+}: {
+  card: Pick<Card, 'code' | 'name' | 'rarity'>
+  className?: string
+  eager?: boolean
+}) {
+  const version = useVersionId()
+  const primary = rareCardArt(version, card.code, card.rarity)
+  const fallback = rareCardArtDirect(version, card.code, card.rarity)
+  const [stage, setStage] = useState<'primary' | 'fallback' | 'hidden'>('primary')
+
+  if (!primary || stage === 'hidden') return null
+  const src = stage === 'primary' ? primary : fallback
+  if (!src) return null
+
+  return (
+    <img
+      key={`${version}-${card.code}-${stage}`}
+      src={src}
+      alt={card.name}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setStage((s) => (s === 'primary' && fallback ? 'fallback' : 'hidden'))}
+      className={`shrink-0 bg-stone-900 ${className}`}
+    />
+  )
+}
+
 interface Props {
   card: Card
   onPick: (code: string) => void
@@ -33,17 +71,14 @@ interface Props {
   index?: number
 }
 
-export function CardButton({ card, onPick, note, likely, index = 0 }: Props) {
+export function CardButton({ card, onPick, note, likely }: Props) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={() => onPick(card.code)}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 12) * 0.025, duration: 0.18, ease: 'easeOut' }}
-      whileTap={{ scale: 0.97 }}
-      className="flex min-h-14 w-full items-center gap-3 rounded-xl border-2 border-ink bg-white px-3 py-2 text-left"
+      className="flex min-h-14 w-full items-center gap-3 rounded-xl border-2 border-ink bg-white px-3 py-2 text-left transition-transform duration-150 active:scale-[0.98]"
     >
+      <CardArt card={card} className="h-11 w-8 rounded border border-ink object-cover" />
       <CodeBadge card={card} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-black leading-tight">{card.name}</span>
@@ -52,6 +87,6 @@ export function CardButton({ card, onPick, note, likely, index = 0 }: Props) {
         )}
       </span>
       <RarityTag rarity={card.rarity} />
-    </motion.button>
+    </button>
   )
 }

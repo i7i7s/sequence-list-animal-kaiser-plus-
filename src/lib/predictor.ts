@@ -26,7 +26,7 @@ export type TrackerState =
 export const MIN_CARDS_TO_LOCK = 2
 export const RADAR_RARITIES: readonly CardRarity[] = ['ULTRA', 'GOLD', 'ILLUSTRATION', 'SILVER', 'BRONZE']
 
-/** Mesin bisa mengeluarkan kartu maju (#1 ke #N) atau mundur (#N ke #1); keduanya selalu dicoba. */
+/** Mesin bisa mengeluarkan kartu maju (Deck A #1 -> B -> C -> D -> A) atau mundur; keduanya selalu dicoba. */
 export const DIRECTIONS: readonly Direction[] = [1, -1]
 
 /** Persen bulat untuk ditampilkan; peluang kecil tapi ada tetap tampil "<1%", bukan "0%". */
@@ -89,9 +89,8 @@ function score(card: Card, q: string): number {
 export function createPredictor(data: SequenceData) {
   const { SEQUENCE_LENGTH, DECK_IDS, CARD_CATALOG, DECK_SEQUENCES } = data
   const N = SEQUENCE_LENGTH
-
-  /** Bungkus nomor apa pun ke 1..N. */
-  const wrap = (position: number) => ((((position - 1) % N) + N) % N) + 1
+  const TOTAL_SLOTS = DECK_IDS.length * N
+  const deckIndex = new Map<DeckId, number>(DECK_IDS.map((d, i) => [d, i]))
 
   const aliasByName = new Map(CARD_CATALOG.map((c) => [c.name, c.aliases]))
 
@@ -107,24 +106,45 @@ export function createPredictor(data: SequenceData) {
   const presentRarities = new Set(ALL_CARDS.map((c) => c.rarity))
   const AVAILABLE_RARITIES: readonly CardRarity[] = RADAR_RARITIES.filter((r) => presentRarities.has(r))
 
-  /** Posisi 1-based dan bisa melewati N atau kurang dari 1; selalu dibungkus mod N. */
-  function slotAt(deck: DeckId, position: number): SequenceSlot {
-    return DECK_SEQUENCES[deck][wrap(position) - 1]
+  /** Deck berikutnya saat isi ulang (maju: A -> B -> C -> D -> A, mundur: A -> D -> C -> B -> A). */
+  function nextDeckOf(deck: DeckId, direction: Direction = 1): DeckId {
+    const idx = deckIndex.get(deck) ?? 0
+    return DECK_IDS[(idx + direction + DECK_IDS.length) % DECK_IDS.length]
   }
 
   /**
-   * Semua kemungkinan (deck + awal + arah) di mana urutan kartu yang dicatat cocok,
-   * termasuk yang melewati batas #N/#1. Arah mesin tidak perlu dipilih: yang tidak cocok gugur sendiri.
+   * Posisi 1-based mengikuti siklus isi ulang antar deck (Deck A #150 -> Deck B #1 -> ... -> Deck D #150 -> Deck A #1).
+   * Posisi < 1 berjalan mundur ke deck sebelumnya (Deck A #1 mundur -> Deck D #150).
+   */
+  function slotAt(deck: DeckId, position: number): SequenceSlot {
+    const base = (deckIndex.get(deck) ?? 0) * N
+    const globalIdx = (((base + position - 1) % TOTAL_SLOTS) + TOTAL_SLOTS) % TOTAL_SLOTS
+    const d = DECK_IDS[Math.floor(globalIdx / N)]
+    return DECK_SEQUENCES[d][globalIdx % N]
+  }
+
+  /**
+   * Semua kemungkinan (deck awal + posisi awal + arah) di mana urutan kartu yang dicatat cocok,
+   * termasuk yang melintasi pergantian deck saat isi ulang (A -> B -> C -> D -> A).
    */
   function findMatches(history: readonly string[]): CandidateMatch[] {
     if (history.length === 0) return []
     const out: CandidateMatch[] = []
-    for (const deck of DECK_IDS) {
+    for (const startDeck of DECK_IDS) {
       for (const direction of DIRECTIONS) {
         for (let start = 1; start <= N; start++) {
-          if (history.every((code, i) => slotAt(deck, start + direction * i).code === code)) {
-            const current = wrap(start + direction * (history.length - 1))
-            out.push({ deck, direction, startPosition: start, currentPosition: current, nextPosition: wrap(current + direction) })
+          if (history.every((code, i) => slotAt(startDeck, start + direction * i).code === code)) {
+            const cur = slotAt(startDeck, start + direction * (history.length - 1))
+            const next = slotAt(startDeck, start + direction * history.length)
+            out.push({
+              deck: cur.deck,
+              direction,
+              startDeck,
+              startPosition: start,
+              currentPosition: cur.position,
+              nextDeck: next.deck,
+              nextPosition: next.position,
+            })
           }
         }
       }
@@ -136,9 +156,9 @@ export function createPredictor(data: SequenceData) {
   function nextCandidates(matches: readonly CandidateMatch[]): NextCandidate[] {
     const byCode = new Map<string, NextCandidate>()
     for (const m of matches) {
-      const slot = slotAt(m.deck, m.nextPosition)
+      const slot = slotAt(m.nextDeck, m.nextPosition)
       const entry = byCode.get(slot.code) ?? { card: CARDS[slot.code], slots: [] }
-      entry.slots.push({ deck: m.deck, position: m.nextPosition, direction: m.direction })
+      entry.slots.push({ deck: slot.deck, position: slot.position, direction: m.direction })
       byCode.set(slot.code, entry)
     }
     return [...byCode.values()].sort((a, b) => b.slots.length - a.slots.length || a.card.code.localeCompare(b.card.code))
@@ -161,25 +181,29 @@ export function createPredictor(data: SequenceData) {
     if (matches.length === 0) return { kind: 'mismatch' }
     if (matches.length === 1 && history.length >= MIN_CARDS_TO_LOCK) {
       const match = matches[0]
-      return { kind: 'locked', match, next: slotAt(match.deck, match.nextPosition) }
+      return { kind: 'locked', match, next: slotAt(match.nextDeck, match.nextPosition) }
     }
     return { kind: 'narrowing', matches, candidates: nextCandidates(matches) }
   }
 
-  /** Jarak koin (1 = kartu berikutnya) ke kemunculan terdekat tiap kelangkaan, maksimal satu putaran penuh, searah mesin. */
+  /**
+   * Jarak koin (1 = kartu berikutnya) ke kemunculan terdekat tiap kelangkaan searah mesin,
+   * mengikuti siklus isi ulang Deck A -> B -> C -> D -> A (maksimal satu siklus penuh 600 kartu).
+   */
   function rareRadar(deck: DeckId, currentPosition: number, direction: Direction = 1): RareRadarTarget[] {
     const found = new Map<CardRarity, RareRadarTarget>()
-    for (let distance = 1; distance <= N; distance++) {
+    for (let distance = 1; distance <= TOTAL_SLOTS; distance++) {
       const raw = currentPosition + direction * distance
       const slot = slotAt(deck, raw)
       if (slot.rarity !== 'NORMAL' && !found.has(slot.rarity)) {
         found.set(slot.rarity, { slot, distance, wrappedAround: raw > N || raw < 1 })
       }
+      if (found.size === AVAILABLE_RARITIES.length) break
     }
     return RADAR_RARITIES.flatMap((r) => found.get(r) ?? [])
   }
 
-  /** Kartu-kartu setelah `currentPosition`, searah mesin. */
+  /** Kartu-kartu setelah `currentPosition`, searah mesin, termasuk lanjut ke deck berikutnya saat isi ulang. */
   function upcoming(deck: DeckId, currentPosition: number, count: number, direction: Direction = 1): SequenceSlot[] {
     return Array.from({ length: count }, (_, i) => slotAt(deck, currentPosition + direction * (i + 1)))
   }
@@ -195,11 +219,13 @@ export function createPredictor(data: SequenceData) {
 
   return {
     SEQUENCE_LENGTH,
+    TOTAL_SLOTS,
     DECK_IDS,
     DECK_SEQUENCES,
     AVAILABLE_RARITIES,
     CARDS,
     ALL_CARDS,
+    nextDeckOf,
     slotAt,
     findMatches,
     nextCandidates,
@@ -219,6 +245,7 @@ const defaultPredictor = createPredictor(v4)
 export const {
   CARDS,
   ALL_CARDS,
+  nextDeckOf,
   slotAt,
   findMatches,
   nextCandidates,

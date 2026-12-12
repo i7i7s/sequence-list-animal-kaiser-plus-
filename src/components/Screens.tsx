@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-import { useEngine } from '@/lib/engine'
+import { useEffect, useState } from 'react'
+import { useEngine, useVersionId } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
-import { CardButton, CodeBadge, RarityTag } from './CardButton'
+import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
+import { emitFx } from '@/lib/three/fxBus'
+import { CardArt, CardButton, CodeBadge, RarityTag } from './CardButton'
 import { UpcomingList } from './UpcomingList'
 import { BestPicks } from './BestPicks'
-import type { Goal } from '@/lib/goal'
+import { CardReveal3D } from './three/CardReveal3D'
 
-const ghost = 'h-14 rounded-xl border-2 border-ink bg-white text-sm font-black'
+const ghost = 'h-14 rounded-xl border-2 border-ink bg-white text-sm font-black transition-transform active:scale-95'
 
 /** Tombol bawah yang selalu ada di jangkauan jempol. */
 export function ThumbBar({ children }: { children: React.ReactNode }) {
@@ -42,6 +43,11 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
   // Kartu yang diketik tidak ada di kandidat: tetap tampilkan supaya bisa dicatat (urutannya akan dicek ulang).
   const others = query && shown.length === 0 ? hits.slice(0, 3) : []
 
+  const pickWithFx = (code: string) => {
+    emitFx({ type: 'pick' })
+    onPick(code)
+  }
+
   return (
     <>
       <div className="flex flex-col gap-2 p-4">
@@ -62,7 +68,7 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               const first = shown[0]?.card ?? others[0]
-              if (e.key === 'Enter' && first) onPick(first.code)
+              if (e.key === 'Enter' && first) pickWithFx(first.code)
             }}
             placeholder="Ketik kode atau nama, misalnya a59 atau rhino"
             aria-label="Saring kartu yang mungkin keluar"
@@ -88,12 +94,12 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
             key={c.card.code}
             index={i}
             card={c.card}
-            onPick={onPick}
+            onPick={pickWithFx}
             note={`Peluang ${percent(c.slots.length / state.matches.length)} · ${c.slots.length === 1 ? `langsung terkunci di Deck ${c.slots[0].deck} nomor ${c.slots[0].position}${c.slots[0].direction === -1 ? ' (urutan kebalik)' : ''}` : `cocok di ${c.slots.length} posisi`}`}
           />
         ))}
         {others.map((card, i) => (
-          <CardButton key={card.code} index={i} card={card} onPick={onPick} note="Tidak cocok dengan urutan" />
+          <CardButton key={card.code} index={i} card={card} onPick={pickWithFx} note="Tidak cocok dengan urutan" />
         ))}
         <button type="button" onClick={onManual} className="min-h-12 rounded-xl border-2 border-dashed border-stone-500 text-sm font-black text-stone-800">
           Kartunya tidak ada di daftar
@@ -118,38 +124,135 @@ interface LockedProps {
 }
 
 export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo }: LockedProps) {
-  const { CARDS, upcoming, goalStatus } = useEngine()
+  const version = useVersionId()
+  const { CARDS, upcoming, goalStatus, bestPicks } = useEngine()
   const { deck, direction, currentPosition, nextPosition } = state.match
   const next = CARDS[state.next.code]
+  const nextDeck = state.next.deck
+  const isRefillStep = nextDeck !== deck
   const status = goalStatus(goal, deck, currentPosition, direction)
   const isTarget = status.kind === 'hit' && status.pick.distance === 1
-  const after = upcoming(deck, nextPosition, 3, direction)
-  const calm = useReducedMotion()
+  const after = upcoming(nextDeck, nextPosition, 3, direction)
+
+  const topPicks = bestPicks(deck, currentPosition, direction, 4)
+  const [featuredIdx, setFeaturedIdx] = useState(0)
+
+  // Saat deck berubah (termasuk saat isi ulang ke deck berikutnya), tampilkan ulang kartu #1 terbaik di deck baru.
+  useEffect(() => {
+    setFeaturedIdx(0)
+  }, [deck, version])
+
+  const shownPick = topPicks[featuredIdx] ?? topPicks[0]
+  const isShownTargeted = shownPick ? goal.kind === 'card' && goal.code === shownPick.slot.code : false
+
+  const handleConfirm = () => {
+    if (isRefillStep) {
+      emitFx({ type: 'refill', fromDeck: deck, toDeck: nextDeck })
+    } else {
+      emitFx({ type: 'coin', color: isTarget ? RARITY[next.rarity].solid : '#facc15' })
+    }
+    onConfirm()
+  }
 
   return (
     <>
       <div className="flex flex-col gap-3 p-4">
-        <motion.div
-          key={`${deck}${nextPosition}`}
-          initial={{ opacity: 0, x: 40, rotate: 2 }}
-          animate={{ opacity: 1, x: 0, rotate: 0 }}
-          transition={{ type: 'spring', bounce: 0.3, duration: 0.45 }}
-          className="relative rounded-xl border-2 border-ink bg-white p-4"
+        {/* Panggung 3D kartu terbaik di deck yang terkunci */}
+        {shownPick && (
+          <section
+            aria-label={`Kartu terbaik di Deck ${deck}`}
+            className="overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_#161412]"
+          >
+            <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-ink px-3 py-2 text-xs font-black text-arena">
+              <span>DECK {deck} TERKUNCI · KARTU TERBAIK</span>
+              <span className="font-mono">{shownPick.distance} KOIN LAGI</span>
+            </div>
+
+            <div className="p-2.5">
+              <CardReveal3D
+                version={version}
+                card={shownPick.slot}
+                revealKey={`${version}-${deck}-${shownPick.slot.code}`}
+                heightClass="h-64 sm:h-72"
+                compact
+              />
+
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <RarityTag rarity={shownPick.slot.rarity} />
+                    <span className="font-mono text-xs font-black text-stone-600">
+                      Deck {shownPick.slot.deck} · #{String(shownPick.slot.position).padStart(3, '0')}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 truncate text-lg font-black leading-tight">{shownPick.slot.name}</div>
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={isShownTargeted}
+                  onClick={() => {
+                    onGoal(isShownTargeted ? DEFAULT_GOAL : { kind: 'card', code: shownPick.slot.code })
+                    emitFx({ type: 'coin', color: RARITY[shownPick.slot.rarity].solid })
+                  }}
+                  className={`h-11 shrink-0 rounded-xl border-2 border-ink px-3.5 text-xs font-black transition-transform active:scale-95 ${
+                    isShownTargeted ? 'bg-ink text-arena' : 'bg-arena text-ink'
+                  }`}
+                >
+                  {isShownTargeted ? 'Diincar ★' : 'Incar kartu ini'}
+                </button>
+              </div>
+
+              {topPicks.length > 1 && (
+                <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label={`Kartu langka teratas di Deck ${deck}`}>
+                  {topPicks.map((p, i) => {
+                    const on = i === featuredIdx
+                    return (
+                      <button
+                        key={`${p.slot.deck}-${p.slot.position}-${p.slot.code}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        onClick={() => setFeaturedIdx(i)}
+                        className={`flex h-11 shrink-0 items-center gap-1.5 rounded-lg border-2 px-2 text-left text-xs font-black transition-colors ${
+                          on ? 'border-ink bg-ink text-arena' : 'border-stone-300 bg-stone-50 text-ink hover:border-ink'
+                        }`}
+                      >
+                        <CardArt card={p.slot} className="h-7 w-5 rounded border border-ink object-cover" />
+                        <span className="max-w-28 truncate">{p.slot.name}</span>
+                        <span className={`font-mono text-[11px] ${on ? 'text-white' : 'text-stone-600'}`}>+{p.distance}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Kartu berikutnya yang akan keluar */}
+        <div
+          className={`relative rounded-xl border-2 border-ink bg-white p-4 ${isTarget ? 'ring-4' : ''}`}
+          style={isTarget ? { ['--tw-ring-color' as string]: RARITY[next.rarity].solid } : undefined}
         >
-          {isTarget && (
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-2xl border-4"
-              style={{ borderColor: RARITY[next.rarity].solid }}
-              animate={calm ? { opacity: 1 } : { opacity: [0.25, 1, 0.25] }}
-              transition={calm ? { duration: 0 } : { duration: 1.2, repeat: Infinity }}
-            />
-          )}
           <div className="flex items-center justify-between gap-2 text-xs font-black">
-            <span>{isTarget ? 'Kartu incaranmu keluar berikutnya!' : 'Kartu berikutnya yang keluar'}</span>
-            <span className="font-mono">NOMOR {nextPosition}</span>
+            <span>
+              {isTarget
+                ? 'Kartu incaranmu keluar berikutnya!'
+                : isRefillStep
+                  ? `Isi ulang: lanjut ke Deck ${nextDeck}`
+                  : 'Kartu berikutnya yang keluar'}
+            </span>
+            <span className="font-mono">
+              {isRefillStep ? `DECK ${nextDeck} · #${nextPosition}` : `NOMOR ${nextPosition}`}
+            </span>
           </div>
+          {isRefillStep && (
+            <p className="mt-1.5 rounded-lg border border-ink bg-arena px-2.5 py-1 text-xs font-bold text-ink">
+              Deck {deck} sudah habis. Kartu berikutnya masuk ke Deck {nextDeck} nomor {nextPosition}.
+            </p>
+          )}
           <div className="mt-3 flex items-center gap-3">
+            <CardArt card={next} className="h-16 w-11 rounded-md border-2 border-ink object-cover" eager />
             <CodeBadge card={next} big />
             <div className="min-w-0">
               <div className="text-2xl font-black leading-tight">{next.name}</div>
@@ -161,16 +264,19 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
               </span>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="rounded-xl border-2 border-ink bg-white px-3 py-2">
           <div className="text-xs font-black text-stone-700">3 kartu setelahnya</div>
           <ol>
             {after.map((s) => (
-              <li key={s.position} className="flex items-center justify-between gap-2 border-t border-stone-200 py-2 first:border-t-0">
-                <span className="min-w-0 truncate text-sm font-bold">
-                  <span className="mr-2 font-mono text-xs text-stone-600">#{String(s.position).padStart(3, '0')}</span>
-                  {s.name}
+              <li key={`${s.deck}-${s.position}`} className="flex items-center justify-between gap-2 border-t border-stone-200 py-2 first:border-t-0">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-bold">
+                  <CardArt card={s} className="h-8 w-6 rounded border border-ink object-cover" />
+                  <span className="shrink-0 font-mono text-xs text-stone-600">
+                    {s.deck !== deck ? `${s.deck}#${String(s.position).padStart(3, '0')}` : `#${String(s.position).padStart(3, '0')}`}
+                  </span>
+                  <span className="truncate">{s.name}</span>
                 </span>
                 {s.rarity === 'NORMAL' ? <span className="font-mono text-xs font-bold text-stone-600">{s.code}</span> : <RarityTag rarity={s.rarity} />}
               </li>
@@ -188,14 +294,13 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
       </div>
 
       <ThumbBar>
-        <motion.button
+        <button
           type="button"
-          onClick={onConfirm}
-          whileTap={{ scale: 0.97 }}
-          className="h-16 w-full rounded-xl border-2 border-ink bg-go text-lg font-black text-white"
+          onClick={handleConfirm}
+          className="h-16 w-full rounded-xl border-2 border-ink bg-go text-lg font-black text-white transition-transform active:scale-[0.97]"
         >
           Sesuai, lanjut (+1 koin)
-        </motion.button>
+        </button>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" onClick={onUndo} className={ghost}>
             Kembali
@@ -222,11 +327,7 @@ export function MismatchView({ versionLabel, history, onUndo, onRestartFrom }: M
   const last = history[history.length - 1]
   return (
     <>
-      <motion.div
-        className="flex flex-col gap-3 p-4"
-        animate={{ x: [0, -10, 10, -6, 6, 0] }}
-        transition={{ duration: 0.4 }}
-      >
+      <div className="flex flex-col gap-3 p-4">
         <div className="rounded-xl border-2 border-ink bg-red-50 p-4">
           <h2 className="text-xl font-black leading-tight text-red-800">Urutan ini tidak ada di Deck A sampai D</h2>
           <p className="mt-2 font-mono text-sm font-black">{history.join(' → ')}</p>
@@ -236,15 +337,12 @@ export function MismatchView({ versionLabel, history, onUndo, onRestartFrom }: M
           <p className="mt-1">Ketuk Hapus {last}, lalu catat ulang kartu yang benar.</p>
         </div>
         <div className="relative rounded-xl border-2 border-ink bg-arena p-4 pr-16 text-sm font-medium leading-relaxed">
-          <motion.span
-            initial={{ scale: 1.8, rotate: 12, opacity: 0 }}
-            animate={{ scale: 1, rotate: 8, opacity: 1 }}
-            transition={{ delay: 0.35, type: 'spring', bounce: 0.5, duration: 0.5 }}
-            className="absolute right-3 top-3 rounded-md border-2 border-ink bg-ink px-2 py-1 text-sm font-black text-arena"
+          <span
+            className="absolute right-3 top-3 rotate-6 rounded-md border-2 border-ink bg-ink px-2 py-1 text-sm font-black text-arena"
             aria-hidden
           >
             CIE
-          </motion.span>
+          </span>
           <p className="text-base font-black leading-snug">Cie, kartunya diacak pegawai Timezone.</p>
           <p className="mt-1">
             Kalau ketukanmu sudah benar semua tapi tetap tidak cocok, berarti isi mesin ini sudah diacak dan urutan {versionLabel} tidak berlaku lagi. Kayaknya ada
@@ -252,13 +350,13 @@ export function MismatchView({ versionLabel, history, onUndo, onRestartFrom }: M
           </p>
           <p className="mt-2 text-xs font-bold">Mau memastikan? Tanya petugas arena (Timezone, Amazone, atau tempat mainmu) apakah kartu di mesin ini baru diacak.</p>
         </div>
-      </motion.div>
+      </div>
       <ThumbBar>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={onUndo} className={ghost}>
             Hapus {last}
           </button>
-          <button type="button" onClick={onRestartFrom} className="h-14 rounded-xl border-2 border-ink bg-ink text-sm font-black text-arena">
+          <button type="button" onClick={onRestartFrom} className="h-14 rounded-xl border-2 border-ink bg-ink text-sm font-black text-arena transition-transform active:scale-95">
             Mulai baru dari {last}
           </button>
         </div>

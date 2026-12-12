@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { motion } from 'motion/react'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
 
 export const REPO = 'https://github.com/i7i7s/sequence-list-animal-kaiser-plus-'
@@ -23,7 +22,7 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     a: () => (
       <>
         Mesin Animal Kaiser Plus+ mengeluarkan kartu dengan urutan yang tetap. Kamu cukup mencatat beberapa kartu yang keluar. Dari situ aplikasi tahu posisi mesin, kartu apa
-        yang keluar berikutnya, dan berapa kali main lagi sampai kartu incaranmu keluar.
+        yang keluar berikutnya, kartu terbaik di deck tersebut, dan berapa kali main lagi sampai kartu incaranmu keluar.
       </>
     ),
   },
@@ -37,11 +36,11 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     ),
   },
   {
-    q: 'Apa itu Deck A, B, C, dan D?',
+    q: 'Apa yang terjadi kalau satu deck sudah habis?',
     a: (go) => (
       <>
-        Ver. 3 dan Ver. 4 masing-masing punya 4 daftar urutan kartu, dengan 150 kartu per deck. Setiap mesin memakai salah satu daftar itu, dan kartu paling langka di tiap deck berbeda.
-        Kamu bisa melihat seluruh isi tiap deck di halaman{' '}
+        Saat kartu di satu deck habis (nomor 150), mesin diisi ulang berurutan ke deck berikutnya: Deck A lanjut ke Deck B, Deck B ke Deck C, Deck C ke Deck D, lalu Deck D kembali
+        ke Deck A. Pelacak sudah menghitung perpindahan ini secara otomatis. Kamu bisa melihat seluruh isi tiap deck di halaman{' '}
         <PageLink to="sequence" go={go} className={linkText}>
           Daftar urutan
         </PageLink>
@@ -69,8 +68,8 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
         <PageLink to="home" go={go} className={linkText}>
           Beranda
         </PageLink>
-        , lalu pilih jenis kartu (misalnya Gold) atau ketuk salah satu kartu hadiah. Setelah posisi mesin ketahuan, aplikasi menghitung jarak ke kartu itu. Kalau kartunya tidak ada
-        di mesin yang kamu mainkan, aplikasi memberi tahu deck mana yang punya kartu itu dan menunjukkan pilihan terbaik di mesin ini.
+        , lalu pilih jenis kartu (misalnya Gold) atau ketuk salah satu kartu di panggung hadiah utama 3D. Setelah posisi mesin ketahuan, aplikasi menghitung jarak ke kartu itu. Kalau
+        kartunya ada di deck lain, aplikasi memberi tahu jarak lewat isi ulang atau deck yang perlu dicari di mesin lain.
       </>
     ),
   },
@@ -131,23 +130,20 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
 function InfoShell({ title, lead, children }: { title: string; lead: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col md:px-6 md:py-6">
-      <motion.main
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="mx-auto w-full max-w-3xl flex-1 bg-white p-4 md:flex-none md:rounded-2xl md:border-2 md:border-ink md:p-8 md:shadow-[5px_5px_0_#161412]"
-      >
+      <main className="mx-auto w-full max-w-3xl flex-1 bg-white p-4 md:flex-none md:rounded-2xl md:border-2 md:border-ink md:p-8 md:shadow-[5px_5px_0_#161412]">
         <h1 className="text-2xl font-black leading-tight md:text-3xl">{title}</h1>
         <p className="mt-2 text-base font-medium text-stone-700">{lead}</p>
         <div className="mt-6">{children}</div>
-      </motion.main>
+      </main>
     </div>
   )
 }
 
 export function FaqPage({ go }: { go: Go }) {
   return (
-    <InfoShell title="Pertanyaan yang sering ditanyakan" lead={
+    <InfoShell
+      title="Pertanyaan yang sering ditanyakan"
+      lead={
         <>
           Belum ada jawabannya?{' '}
           <a href={`${REPO}/issues/new`} target="_blank" rel="noreferrer" className={linkText}>
@@ -183,14 +179,15 @@ export function AboutPage({ go }: { go: Go }) {
         <section>
           <h2 className="text-lg font-black text-ink">Cara kerjanya</h2>
           <p className="mt-1">
-            Setiap mesin mengeluarkan kartu mengikuti satu dari 4 daftar urutan (Deck A sampai D), masing-masing 150 kartu. Aplikasi mencocokkan kartu yang kamu catat dengan semua
-            daftar itu, ke dua arah, sampai hanya tersisa satu posisi. Semua hitungan berjalan di browsermu.
+            Setiap mesin mengeluarkan kartu mengikuti satu dari 4 daftar urutan (Deck A sampai D), masing-masing 150 kartu, lalu menyambung saat isi ulang dari Deck A ke B, C, D, dan
+            kembali ke A. Aplikasi mencocokkan kartu yang kamu catat dengan seluruh siklus 600 kartu itu, ke dua arah, sampai hanya tersisa satu posisi. Semua hitungan berjalan di
+            browsermu.
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-black text-ink">Seberapa cepat posisi ketahuan</h2>
-          <p className="mt-1">Kami menguji semua 1.200 kemungkinan titik awal di tiap versi (4 deck, 150 posisi, 2 arah):</p>
+          <p className="mt-1">Kami menguji semua 1.200 kemungkinan titik awal di tiap versi (4 deck, 150 posisi, 2 arah, termasuk peralihan isi ulang antar deck):</p>
           <div className="mt-3 space-y-3">
             {[
               {

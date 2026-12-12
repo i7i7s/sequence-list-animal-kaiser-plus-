@@ -48,14 +48,19 @@ export type HopperMode = 'SINGLE_STREAM' | 'DUAL_ALTERNATING'
 export type Direction = 1 | -1
 
 export interface CandidateMatch {
+  /** Deck of the LATEST observed card (currentPosition) */
   deck: DeckId
-  /** Direction the machine walks through this deck */
+  /** Direction the machine walks through the decks (1 = A->B->C->D->A, -1 = D->C->B->A->D) */
   direction: Direction
-  /** 1-based index of the FIRST observed card in this deck */
+  /** Deck of the FIRST observed card */
+  startDeck: DeckId
+  /** 1-based index of the FIRST observed card in startDeck */
   startPosition: number
-  /** 1-based index of the LATEST observed card in this deck */
+  /** 1-based index of the LATEST observed card in deck */
   currentPosition: number
-  /** 1-based index of the NEXT card to drop from this deck (currentPosition + direction, wrapped to 1..150) */
+  /** Deck of the NEXT card to drop (advances to next deck on refill #150 -> #1) */
+  nextDeck: DeckId
+  /** 1-based index of the NEXT card to drop in nextDeck */
   nextPosition: number
 }
 
@@ -63,7 +68,7 @@ export interface RareRadarTarget {
   slot: SequenceSlot
   /** Number of pulls/coins needed from currentPosition (1 = very next card!) */
   distance: number
-  /** Whether reaching this target crosses the loop boundary (#150 -> #1 forward, #1 -> #150 reverse) */
+  /** Whether reaching this target crosses a deck refill boundary (e.g. Deck A #150 -> Deck B #1) */
   wrappedAround: boolean
 }
 

@@ -25,17 +25,18 @@ export interface Pick {
   slot: SequenceSlot
   /** Koin lagi sampai kartu ini keluar (1 = kartu berikutnya). */
   distance: number
+  /** True jika melewati batas isi ulang ke deck berikutnya (misalnya Deck A #150 -> Deck B #1). */
   wrappedAround: boolean
 }
 
 export type GoalStatus =
   | { kind: 'hit'; pick: Pick }
-  /** Incaran tidak ada di deck ini. `elsewhere` = deck lain yang punya kartu itu (kosong untuk kelangkaan). */
-  | { kind: 'missing'; elsewhere: Spot[] }
+  /** Incaran tidak ada di sisa deck aktif ini; `elsewhere` dan `refill` menunjuk deck berikutnya yang punya kartu itu. */
+  | { kind: 'missing'; elsewhere: Spot[]; refill?: Pick }
 
 /** Pabrik logika kartu incaran untuk satu mesin versi tertentu. */
 export function createGoalEngine(predictor: PredictorEngine) {
-  const { SEQUENCE_LENGTH, DECK_IDS, CARDS, slotAt } = predictor
+  const { SEQUENCE_LENGTH, TOTAL_SLOTS, DECK_IDS, CARDS, slotAt } = predictor
 
   function isGoal(v: unknown): v is Goal {
     if (typeof v !== 'object' || v === null) return false
@@ -62,42 +63,71 @@ export function createGoalEngine(predictor: PredictorEngine) {
     .filter((f) => f.spots.length > 0)
     .sort((a, b) => RARITY_RANK[b.card.rarity] - RARITY_RANK[a.card.rarity] || a.spots[0].deck.localeCompare(b.spots[0].deck) || a.spots[0].position - b.spots[0].position)
 
-  /** Satu putaran ke depan searah mesin; tiap kartu hanya diambil kemunculan terdekatnya. */
-  function ahead(deck: DeckId, currentPosition: number, direction: Direction): Pick[] {
+  /** Daftar kartu ke depan searah mesin sepanjang `steps` langkah mengikuti siklus isi ulang antar deck. */
+  function ahead(deck: DeckId, currentPosition: number, direction: Direction, steps = SEQUENCE_LENGTH): Pick[] {
     const seen = new Set<string>()
     const out: Pick[] = []
-    for (let distance = 1; distance < SEQUENCE_LENGTH; distance++) {
+    for (let distance = 1; distance <= steps; distance++) {
       const raw = currentPosition + direction * distance
       const slot = slotAt(deck, raw)
-      if (seen.has(slot.code)) continue
-      seen.add(slot.code)
+      const key = `${slot.deck}:${slot.code}`
+      if (seen.has(key)) continue
+      seen.add(key)
       out.push({ slot, distance, wrappedAround: raw > SEQUENCE_LENGTH || raw < 1 })
     }
     return out
   }
 
-  /** Kartu langka terbaik di mesin ini: paling langka dulu, lalu yang paling dekat. */
+  /**
+   * Kartu langka terbaik di mesin ini: utamakan sisa kartu di deck aktif sekarang dulu,
+   * lalu baru kartu setelah isi ulang ke deck berikutnya jika deck ini hampir habis.
+   */
   function bestPicks(deck: DeckId, currentPosition: number, direction: Direction, limit = 4): Pick[] {
-    return ahead(deck, currentPosition, direction)
-      .filter((p) => p.slot.rarity !== 'NORMAL')
+    const remainingInDeck = direction === 1 ? SEQUENCE_LENGTH - currentPosition : currentPosition - 1
+    const inDeck = remainingInDeck > 0 ? ahead(deck, currentPosition, direction, remainingInDeck).filter((p) => p.slot.rarity !== 'NORMAL') : []
+    inDeck.sort((a, b) => RARITY_RANK[b.slot.rarity] - RARITY_RANK[a.slot.rarity] || a.distance - b.distance)
+    if (inDeck.length >= limit) return inDeck.slice(0, limit)
+    const seenCodes = new Set(inDeck.map((p) => `${p.slot.deck}:${p.slot.code}`))
+    const afterRefill = ahead(deck, currentPosition, direction, SEQUENCE_LENGTH)
+      .filter((p) => p.wrappedAround && p.slot.rarity !== 'NORMAL' && !seenCodes.has(`${p.slot.deck}:${p.slot.code}`))
       .sort((a, b) => RARITY_RANK[b.slot.rarity] - RARITY_RANK[a.slot.rarity] || a.distance - b.distance)
-      .slice(0, limit)
+    return [...inDeck, ...afterRefill].slice(0, limit)
   }
 
-  /** Seberapa jauh incaran dari posisi mesin sekarang, atau di deck mana incaran itu berada. */
+  /** Seberapa jauh incaran dari posisi mesin sekarang (cek sisa deck aktif dulu, lalu lintas isi ulang Deck A -> B -> C -> D -> A). */
   function goalStatus(goal: Goal, deck: DeckId, currentPosition: number, direction: Direction): GoalStatus {
     if (goal.kind === 'best') {
       const [top] = bestPicks(deck, currentPosition, direction, 1)
       return top ? { kind: 'hit', pick: top } : { kind: 'missing', elsewhere: [] }
     }
     const match = (s: SequenceSlot) => (goal.kind === 'card' ? s.code === goal.code : s.rarity === goal.rarity)
-    const hit = ahead(deck, currentPosition, direction).find((p) => match(p.slot))
-    if (hit) return { kind: 'hit', pick: hit }
-    // Kartu tepat di posisi sekarang baru saja keluar; putaran berikutnya baru satu putaran penuh lagi.
-    if (match(slotAt(deck, currentPosition))) {
-      return { kind: 'hit', pick: { slot: slotAt(deck, currentPosition), distance: SEQUENCE_LENGTH, wrappedAround: true } }
+    const remainingInDeck = direction === 1 ? SEQUENCE_LENGTH - currentPosition : currentPosition - 1
+    const inDeckHit = remainingInDeck > 0 ? ahead(deck, currentPosition, direction, remainingInDeck).find((p) => match(p.slot)) : undefined
+    if (inDeckHit) return { kind: 'hit', pick: inDeckHit }
+
+    // Cari lintas siklus isi ulang penuh (Deck A -> B -> C -> D -> A, 600 kartu).
+    let refill: Pick | undefined
+    for (let distance = remainingInDeck + 1; distance <= TOTAL_SLOTS; distance++) {
+      const raw = currentPosition + direction * distance
+      const slot = slotAt(deck, raw)
+      if (match(slot)) {
+        refill = { slot, distance, wrappedAround: true }
+        break
+      }
     }
-    return { kind: 'missing', elsewhere: goal.kind === 'card' ? locate(goal.code).filter((s) => s.deck !== deck) : [] }
+
+    // Jika incaran berupa kelangkaan (misalnya Ultra/Gold/Silver) dan ditemukan setelah isi ulang, langsung laporkan jarak isi ulangnya.
+    if (goal.kind === 'rarity') {
+      return refill ? { kind: 'hit', pick: refill } : { kind: 'missing', elsewhere: [] }
+    }
+
+    // Jika incaran kartu spesifik ada di deck ini tapi baru saja lewat, laporkan jarak satu siklus penuh ke depan.
+    const inThisDeck = locate(goal.code).some((s) => s.deck === deck)
+    if (inThisDeck && refill) {
+      return { kind: 'hit', pick: refill }
+    }
+
+    return { kind: 'missing', elsewhere: locate(goal.code).filter((s) => s.deck !== deck), refill }
   }
 
   /** Deck yang punya incaran ini (semua deck untuk "terbaik"). */

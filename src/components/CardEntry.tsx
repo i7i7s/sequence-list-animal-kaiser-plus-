@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
 import { useEngine } from '@/lib/engine'
 import { CATEGORY } from '@/lib/look'
+import { emitFx } from '@/lib/three/fxBus'
 import { CardButton } from './CardButton'
 
 const LETTERS = { A: 'ANIMAL', S: 'STRONG', M: 'MIRACLE' } as const
@@ -20,13 +20,18 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
   const switched = useRef(false)
   useEffect(() => localStorage.setItem('ak4:tab', tab), [tab])
 
+  const pickWithFx = (code: string) => {
+    emitFx({ type: 'pick' })
+    onPick(code)
+  }
+
   return (
     <div className="flex flex-1 flex-col gap-3 p-4">
       <div>
         <h2 className="text-xl font-black leading-tight">{title}</h2>
         {hint && <p className="mt-1 text-sm font-medium text-stone-700">{hint}</p>}
       </div>
-      <div role="tablist" aria-label="Cara mencatat kartu" className="grid grid-cols-2 rounded-xl border-2 border-ink bg-white p-1">
+      <div role="tablist" aria-label="Cara mencatat kartu" className="grid grid-cols-2 gap-1 rounded-xl border-2 border-ink bg-white p-1">
         {(['kode', 'nama'] as const).map((t) => (
           <button
             key={t}
@@ -37,16 +42,13 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
               switched.current = true
               setTab(t)
             }}
-            className="relative h-11 rounded-lg text-sm font-black"
+            className={`relative h-11 rounded-lg text-sm font-black transition-colors ${tab === t ? 'bg-ink text-arena' : 'text-ink hover:bg-stone-100'}`}
           >
-            {tab === t && (
-              <motion.span layoutId="entry-tab" className="absolute inset-0 rounded-lg bg-ink" transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }} />
-            )}
-            <span className={`relative ${tab === t ? 'text-arena' : 'text-ink'}`}>{t === 'kode' ? 'Kode kartu' : 'Nama kartu'}</span>
+            {t === 'kode' ? 'Kode kartu' : 'Nama kartu'}
           </button>
         ))}
       </div>
-      {tab === 'kode' ? <CodePad likely={likely} onPick={onPick} /> : <NameSearch likely={likely} onPick={onPick} autoFocus={switched.current} />}
+      {tab === 'kode' ? <CodePad likely={likely} onPick={pickWithFx} /> : <NameSearch likely={likely} onPick={pickWithFx} autoFocus={switched.current} />}
     </div>
   )
 }
@@ -79,14 +81,13 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
     const on = can(k)
     const letter = LETTERS[k as keyof typeof LETTERS]
     return (
-      <motion.button
+      <button
         key={k}
         type="button"
         disabled={!on}
         aria-label={letter ? `${k} (${CATEGORY[letter].label})` : k}
         onClick={() => press(k)}
-        whileTap={{ scale: 0.92 }}
-        className={`h-14 rounded-xl border-2 font-mono text-xl font-black transition-colors duration-150 disabled:cursor-not-allowed ${span}`}
+        className={`h-14 rounded-xl border-2 font-mono text-xl font-black transition-all duration-150 active:scale-90 disabled:cursor-not-allowed ${span}`}
         style={
           !on
             ? { background: '#F5F5F4', color: '#A8A29E', borderColor: '#E7E5E4' }
@@ -96,7 +97,7 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
         }
       >
         {k}
-      </motion.button>
+      </button>
     )
   }
 
@@ -104,13 +105,9 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
     <div className="flex flex-1 flex-col gap-3">
       <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink bg-stone-100 px-3 py-2">
         <span className="flex h-9 items-center font-mono text-2xl font-black tracking-[0.25em]" aria-live="polite" aria-label={buf ? `Kode diketik: ${buf}` : 'Belum ada kode'}>
-          <AnimatePresence initial={false}>
-            {buf.split('').map((ch, i) => (
-              <motion.span key={i + ch} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.3 }}>
-                {ch}
-              </motion.span>
-            ))}
-          </AnimatePresence>
+          {buf.split('').map((ch, i) => (
+            <span key={i + ch}>{ch}</span>
+          ))}
           <span className="text-stone-400">{'_'.repeat(Math.max(0, 4 - buf.length))}</span>
         </span>
         <span className="text-xs font-bold text-stone-600">{buf ? `${hits.length} cocok` : 'Contoh: M036'}</span>
@@ -137,11 +134,11 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
         {key('7')}
         {key('8')}
         {key('9')}
-        <button type="button" disabled={!buf} onClick={() => setBuf('')} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black disabled:border-stone-200 disabled:text-stone-400">
+        <button type="button" disabled={!buf} onClick={() => setBuf('')} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black active:scale-95 disabled:border-stone-200 disabled:text-stone-400">
           Hapus
         </button>
         {key('0', 'col-span-2')}
-        <button type="button" disabled={!buf} onClick={() => setBuf((b) => b.slice(0, -1))} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black disabled:border-stone-200 disabled:text-stone-400">
+        <button type="button" disabled={!buf} onClick={() => setBuf((b) => b.slice(0, -1))} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black active:scale-95 disabled:border-stone-200 disabled:text-stone-400">
           Mundur
         </button>
       </div>

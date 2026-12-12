@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DECK_IDS, SEQUENCE_LENGTH } from '@/data/sequences'
 import { ENGINES } from '@/data'
 import * as v3Data from '@/data/v3'
+import { rareCardArt, rareCardArtDirect } from '@/lib/art'
 import type { DeckId, Direction } from '@/types/sequence'
 import {
   ALL_CARDS,
@@ -12,6 +13,7 @@ import {
   deckChances,
   findMatches,
   nextCandidates,
+  nextDeckOf,
   normalizeCode,
   percent,
   rareRadar,
@@ -22,6 +24,7 @@ import {
 } from './predictor'
 
 const N = SEQUENCE_LENGTH
+const TOTAL_SLOTS = DECK_IDS.length * N
 const LOCK_CAP = 40
 
 /**
@@ -40,9 +43,7 @@ interface LockResult {
   sawMismatch: boolean
 }
 
-const wrap = (p: number) => ((((p - 1) % N) + N) % N) + 1
-
-/** Feed the machine's real output (forward or reverse) one card at a time until it locks. */
+/** Feed the machine's real output (forward or reverse, crossing Deck A -> B -> C -> D -> A) one card at a time until it locks. */
 function simulate(deck: DeckId, start: number, direction: Direction): LockResult {
   const key = `${deck}${start}${direction === 1 ? '+' : '-'}`
   const history: string[] = []
@@ -57,7 +58,7 @@ function simulate(deck: DeckId, start: number, direction: Direction): LockResult
 
 const quantile = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)]
 
-describe('lock accuracy over every starting point', () => {
+describe('lock accuracy over every starting point (600-slot refill cycle A -> B -> C -> D -> A)', () => {
   const results = DECK_IDS.flatMap((deck) =>
     DIRECTIONS.flatMap((direction) => Array.from({ length: N }, (_, i) => simulate(deck, i + 1, direction))),
   )
@@ -76,22 +77,25 @@ describe('lock accuracy over every starting point', () => {
     expect(results.filter((r) => r.needed === null).map((r) => r.key)).toEqual([...AMBIGUOUS_STARTS])
   })
 
-  it('locks to the right deck, direction, start, current and next position', () => {
+  it('locks to the right deck, direction, start, current and next position across refills', () => {
     const ambiguous = new Set(AMBIGUOUS_STARTS)
     for (const r of results) {
       if (ambiguous.has(r.key)) continue
       const history = Array.from({ length: r.needed as number }, (_, i) => slotAt(r.deck, r.start + r.direction * i).code)
       const state = resolve(history)
       if (state.kind !== 'locked') throw new Error(`${r.key} did not lock`)
-      const currentPosition = wrap(r.start + r.direction * (history.length - 1))
+      const curSlot = slotAt(r.deck, r.start + r.direction * (history.length - 1))
+      const nextSlot = slotAt(r.deck, r.start + r.direction * history.length)
       expect(state.match, r.key).toEqual({
-        deck: r.deck,
+        deck: curSlot.deck,
         direction: r.direction,
+        startDeck: r.deck,
         startPosition: r.start,
-        currentPosition,
-        nextPosition: wrap(currentPosition + r.direction),
+        currentPosition: curSlot.position,
+        nextDeck: nextSlot.deck,
+        nextPosition: nextSlot.position,
       })
-      expect(state.next, r.key).toBe(slotAt(r.deck, currentPosition + r.direction))
+      expect(state.next, r.key).toBe(nextSlot)
     }
   })
 
@@ -108,7 +112,7 @@ describe('lock accuracy over every starting point', () => {
       histogram,
     }
     console.log('CARDS-TO-LOCK', JSON.stringify(stats))
-    expect(stats.max).toBeLessThanOrEqual(LOCK_CAP)
+    expect(stats.max).toBeLessThanOrEqual(4)
   })
 })
 
@@ -136,48 +140,94 @@ describe('a single card never locks', () => {
   })
 })
 
-describe('wrap-around #150 -> #1', () => {
-  it('locks on [A149, A150] and predicts #1', () => {
+describe('cross-deck refill cycle (Deck A -> B -> C -> D -> A)', () => {
+  it('nextDeckOf cycles forward and backward across decks', () => {
+    expect(nextDeckOf('A', 1)).toBe('B')
+    expect(nextDeckOf('B', 1)).toBe('C')
+    expect(nextDeckOf('C', 1)).toBe('D')
+    expect(nextDeckOf('D', 1)).toBe('A')
+    expect(nextDeckOf('A', -1)).toBe('D')
+    expect(nextDeckOf('D', -1)).toBe('C')
+  })
+
+  it('locks on [A149, A150] and refills into Deck B #1', () => {
     const history = [slotAt('A', 149).code, slotAt('A', 150).code]
-    expect(findMatches(history).filter((m) => m.deck === 'A' && m.startPosition === 149)).toHaveLength(1)
     const state = resolve(history)
     expect(state.kind).toBe('locked')
     if (state.kind !== 'locked') return
-    expect(state.match).toEqual({ deck: 'A', direction: 1, startPosition: 149, currentPosition: 150, nextPosition: 1 })
-    expect(state.next).toBe(slotAt('A', 1))
+    expect(state.match).toEqual({
+      deck: 'A',
+      direction: 1,
+      startDeck: 'A',
+      startPosition: 149,
+      currentPosition: 150,
+      nextDeck: 'B',
+      nextPosition: 1,
+    })
+    expect(state.next).toBe(slotAt('B', 1))
   })
 
-  it('a history spanning 149,150,1,2 matches with startPosition 149', () => {
-    const history = [149, 150, 1, 2].map((p) => slotAt('A', p).code)
-    const matches = findMatches(history)
-    expect(matches).toContainEqual({ deck: 'A', direction: 1, startPosition: 149, currentPosition: 2, nextPosition: 3 })
+  it('locks on [D149, D150] and refills back into Deck A #1', () => {
+    const history = [slotAt('D', 149).code, slotAt('D', 150).code, slotAt('A', 1).code]
     const state = resolve(history)
     expect(state.kind).toBe('locked')
-    if (state.kind === 'locked') expect(state.match.startPosition).toBe(149)
+    if (state.kind !== 'locked') return
+    expect(state.match).toEqual({
+      deck: 'A',
+      direction: 1,
+      startDeck: 'D',
+      startPosition: 149,
+      currentPosition: 1,
+      nextDeck: 'A',
+      nextPosition: 2,
+    })
+    expect(state.next).toBe(slotAt('A', 2))
   })
 
-  it('slotAt wraps both ways', () => {
-    expect(slotAt('A', 151)).toBe(slotAt('A', 1))
-    expect(slotAt('A', 0)).toBe(slotAt('A', 150))
-    expect(slotAt('A', -1)).toBe(slotAt('A', 149))
-    expect(slotAt('B', 1).position).toBe(1)
-    expect(slotAt('B', 150).position).toBe(150)
+  it('a history spanning A149, A150, B1, B2 transitions deck from A to B', () => {
+    const history = [slotAt('A', 149).code, slotAt('A', 150).code, slotAt('B', 1).code, slotAt('B', 2).code]
+    const matches = findMatches(history)
+    expect(matches).toContainEqual({
+      deck: 'B',
+      direction: 1,
+      startDeck: 'A',
+      startPosition: 149,
+      currentPosition: 2,
+      nextDeck: 'B',
+      nextPosition: 3,
+    })
+    const state = resolve(history)
+    expect(state.kind).toBe('locked')
+    if (state.kind === 'locked') {
+      expect(state.match.startDeck).toBe('A')
+      expect(state.match.deck).toBe('B')
+      expect(state.match.currentPosition).toBe(2)
+    }
   })
 
-  it('rareRadar from deck A #149 reports wrapped targets with correct distance', () => {
+  it('slotAt crosses deck boundaries both ways', () => {
+    expect(slotAt('A', 151)).toBe(slotAt('B', 1))
+    expect(slotAt('B', 151)).toBe(slotAt('C', 1))
+    expect(slotAt('C', 151)).toBe(slotAt('D', 1))
+    expect(slotAt('D', 151)).toBe(slotAt('A', 1))
+    expect(slotAt('A', 0)).toBe(slotAt('D', 150))
+    expect(slotAt('A', -1)).toBe(slotAt('D', 149))
+    expect(slotAt('B', 0)).toBe(slotAt('A', 150))
+  })
+
+  it('rareRadar from deck A #149 scans across refill decks with accurate distance', () => {
     const targets = rareRadar('A', 149)
     expect(targets.length).toBeGreaterThan(0)
     expect(targets.some((t) => t.wrappedAround)).toBe(true)
     for (const t of targets) {
       expect(t.distance).toBeGreaterThanOrEqual(1)
-      expect(t.distance).toBeLessThanOrEqual(N)
+      expect(t.distance).toBeLessThanOrEqual(TOTAL_SLOTS)
       expect(t.slot).toBe(slotAt('A', 149 + t.distance))
       expect(t.wrappedAround).toBe(149 + t.distance > N)
-      if (t.wrappedAround) expect(t.slot.position).toBe(149 + t.distance - N)
     }
   })
 
-  it('rareRadar returns the nearest occurrence per rarity, at most one each, in rarity order', () => {
+  it('rareRadar returns the nearest occurrence per rarity across the 600-slot refill ring', () => {
     for (const deck of DECK_IDS) {
       for (const pos of [1, 75, 149, 150]) {
         const targets = rareRadar(deck, pos)
@@ -187,7 +237,6 @@ describe('wrap-around #150 -> #1', () => {
         const order = rarities.map((r) => RADAR_RARITIES.indexOf(r))
         expect(order).toEqual([...order].sort((a, b) => a - b))
         for (const t of targets) {
-          // nothing of the same rarity is closer
           for (let d = 1; d < t.distance; d++) expect(slotAt(deck, pos + d).rarity).not.toBe(t.slot.rarity)
         }
       }
@@ -195,23 +244,36 @@ describe('wrap-around #150 -> #1', () => {
     expect(RADAR_RARITIES).toEqual(['ULTRA', 'GOLD', 'ILLUSTRATION', 'SILVER', 'BRONZE'])
   })
 
-  it('deck C has an ULTRA (Siegfried A061) and deck A has none', () => {
+  it('rareRadar finds ULTRA (Siegfried A061) directly in Deck C and via refill from Deck A/B', () => {
     const c = rareRadar('C', 1).find((t) => t.slot.rarity === 'ULTRA')
     expect(c?.slot.code).toBe('A061')
     expect(c?.slot.deck).toBe('C')
-    expect(rareRadar('A', 1).some((t) => t.slot.rarity === 'ULTRA')).toBe(false)
-    expect(rareRadar('C', 149)[0].slot.rarity).toBe('ULTRA')
+    expect(c?.wrappedAround).toBe(false)
+
+    const b = rareRadar('B', 140).find((t) => t.slot.rarity === 'ULTRA')
+    expect(b?.slot.code).toBe('A061')
+    expect(b?.slot.deck).toBe('C')
+    expect(b?.distance).toBe(10 + 57)
+    expect(b?.wrappedAround).toBe(true)
   })
 })
 
-describe('reverse machines (#150 -> #1)', () => {
-  it('locks on [A2, A1] going backwards and predicts #150', () => {
+describe('reverse machines (#150 -> #1 across refills)', () => {
+  it('locks on [A2, A1] going backwards and crosses to Deck D #150', () => {
     const history = [slotAt('A', 2).code, slotAt('A', 1).code]
     const state = resolve(history)
     expect(state.kind).toBe('locked')
     if (state.kind !== 'locked') return
-    expect(state.match).toEqual({ deck: 'A', direction: -1, startPosition: 2, currentPosition: 1, nextPosition: 150 })
-    expect(state.next).toBe(slotAt('A', 150))
+    expect(state.match).toEqual({
+      deck: 'A',
+      direction: -1,
+      startDeck: 'A',
+      startPosition: 2,
+      currentPosition: 1,
+      nextDeck: 'D',
+      nextPosition: 150,
+    })
+    expect(state.next).toBe(slotAt('D', 150))
   })
 
   it('the same cards read in the other order lock forward instead', () => {
@@ -221,8 +283,8 @@ describe('reverse machines (#150 -> #1)', () => {
     expect(reverse.kind === 'locked' && reverse.match.direction).toBe(-1)
   })
 
-  it('upcoming and rareRadar walk backwards and flag the #1 -> #150 wrap', () => {
-    expect(upcoming('C', 2, 3, -1)).toEqual([slotAt('C', 1), slotAt('C', 150), slotAt('C', 149)])
+  it('upcoming and rareRadar walk backwards across Deck C -> Deck B', () => {
+    expect(upcoming('C', 2, 3, -1)).toEqual([slotAt('C', 1), slotAt('B', 150), slotAt('B', 149)])
     for (const t of rareRadar('C', 2, -1)) {
       expect(t.slot).toBe(slotAt('C', 2 - t.distance))
       expect(t.wrappedAround).toBe(2 - t.distance < 1)
@@ -260,12 +322,11 @@ describe('nextCandidates', () => {
     const matches = findMatches(['M036'])
     expect(matches.length).toBeGreaterThan(1)
     const candidates = nextCandidates(matches)
-    expect(new Set(candidates.map((c) => c.card.code))).toEqual(new Set(matches.map((m) => slotAt(m.deck, m.nextPosition).code)))
+    expect(new Set(candidates.map((c) => c.card.code))).toEqual(new Set(matches.map((m) => slotAt(m.nextDeck, m.nextPosition).code)))
     expect(candidates.reduce((sum, c) => sum + c.slots.length, 0)).toBe(matches.length)
     for (const c of candidates) {
       for (const s of c.slots) expect(slotAt(s.deck, s.position).code).toBe(c.card.code)
     }
-    // sorted by slot count descending
     const counts = candidates.map((c) => c.slots.length)
     expect(counts).toEqual([...counts].sort((a, b) => b - a))
   })
@@ -284,9 +345,11 @@ describe('upcoming', () => {
     expect(slots.every((s) => s.deck === 'B')).toBe(true)
   })
 
-  it('wraps past 150', () => {
-    expect(upcoming('A', 149, 4).map((s) => s.position)).toEqual([150, 1, 2, 3])
-    expect(upcoming('D', 150, 2).map((s) => s.position)).toEqual([1, 2])
+  it('refills into next deck past 150 (A -> B, D -> A)', () => {
+    const ab = upcoming('A', 149, 4)
+    expect(ab.map((s) => `${s.deck}${s.position}`)).toEqual(['A150', 'B1', 'B2', 'B3'])
+    const da = upcoming('D', 150, 2)
+    expect(da.map((s) => `${s.deck}${s.position}`)).toEqual(['A1', 'A2'])
   })
 
   it('returns [] for 0', () => {
@@ -419,8 +482,7 @@ describe('Ver. 3 engine & data integrity', () => {
     expect(v3.slotAt('A', 137)).toMatchObject({ code: 'A008', name: 'Blue, the Young Shark', rarity: 'BRONZE' })
   })
 
-  it('locks accurately across all 1,200 starting points (4 decks x 150 starts x 2 directions)', () => {
-    const v3Wrap = (p: number) => ((((p - 1) % V3_N) + V3_N) % V3_N) + 1
+  it('locks accurately across all 1,200 starting points (4 decks x 150 starts x 2 directions, cross-deck refill)', () => {
     const histogram: Record<number, number> = {}
     let maxNeeded = 0
     for (const deck of v3.DECK_IDS) {
@@ -433,9 +495,18 @@ describe('Ver. 3 engine & data integrity', () => {
             const st = v3.resolve(history)
             expect(st.kind, `${deck}${start}${direction === 1 ? '+' : '-'}`).not.toBe('mismatch')
             if (st.kind === 'locked') {
-              const cur = v3Wrap(start + direction * (history.length - 1))
-              expect(st.match).toEqual({ deck, direction, startPosition: start, currentPosition: cur, nextPosition: v3Wrap(cur + direction) })
-              expect(st.next).toBe(v3.slotAt(deck, cur + direction))
+              const cur = v3.slotAt(deck, start + direction * (history.length - 1))
+              const next = v3.slotAt(deck, start + direction * history.length)
+              expect(st.match).toEqual({
+                deck: cur.deck,
+                direction,
+                startDeck: deck,
+                startPosition: start,
+                currentPosition: cur.position,
+                nextDeck: next.deck,
+                nextPosition: next.position,
+              })
+              expect(st.next).toBe(next)
               histogram[history.length] = (histogram[history.length] ?? 0) + 1
               if (history.length > maxNeeded) maxNeeded = history.length
               locked = true
@@ -450,11 +521,11 @@ describe('Ver. 3 engine & data integrity', () => {
     expect(maxNeeded).toBeLessThanOrEqual(4)
   })
 
-  it('handles Ver. 3 wrap-around (#150 -> #1 and #1 -> #150), search aliases, and Special Ops Leo (A007E)', () => {
+  it('handles Ver. 3 cross-deck refills (A#150 -> B#1 and D#1 -> C#150), aliases, and Special Ops Leo (A007E)', () => {
     const fwd = v3.resolve([v3.slotAt('A', 149).code, v3.slotAt('A', 150).code])
-    expect(fwd.kind === 'locked' && fwd.match.nextPosition).toBe(1)
+    expect(fwd.kind === 'locked' && fwd.next).toBe(v3.slotAt('B', 1))
     const rev = v3.resolve([v3.slotAt('D', 2).code, v3.slotAt('D', 1).code])
-    expect(rev.kind === 'locked' && rev.match.nextPosition).toBe(150)
+    expect(rev.kind === 'locked' && rev.next).toBe(v3.slotAt('C', 150))
 
     expect(v3.searchCards('a7e')[0].code).toBe('A007E')
     expect(v3.searchCards('a7e')[0].name).toBe('Special Ops Leo')
@@ -462,5 +533,29 @@ describe('Ver. 3 engine & data integrity', () => {
     expect(v3.searchCards('Florida Bark Scopion')[0].name).toBe('Florida Bark Scorpion')
     expect(v3.searchCards('Sprit Gaia')[0].name).toBe('Spirit of Gaia')
     expect(v3.locate('A007E')).toEqual([{ deck: 'C', position: 118 }])
+  })
+})
+
+describe('official rare card artwork mapping (rareCardArt)', () => {
+  it('resolves proxy and direct URLs for all 31 Ver. 4 rare cards and returns undefined for NORMAL', () => {
+    const v4Rares = ALL_CARDS.filter((c) => c.rarity !== 'NORMAL')
+    expect(v4Rares).toHaveLength(31)
+    for (const c of v4Rares) {
+      expect(rareCardArt('v4', c.code, c.rarity)).toBe(`/card-art/v4/${c.code.toLowerCase()}.jpg`)
+      expect(rareCardArtDirect('v4', c.code, c.rarity)).toBe(`https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/${c.code.toLowerCase()}.jpg`)
+    }
+    expect(rareCardArt('v4', 'M036', 'NORMAL')).toBeUndefined()
+  })
+
+  it('resolves all 28 Ver. 3 rare cards including shared v4 Miracles and s047e.jpg', () => {
+    const v3Rares = ENGINES.v3!.ALL_CARDS.filter((c) => c.rarity !== 'NORMAL')
+    expect(v3Rares).toHaveLength(28)
+    for (const c of v3Rares) {
+      expect(rareCardArt('v3', c.code, c.rarity)).toMatch(/^\/card-art\/v[34]\/[a-z0-9]+\.jpg$/)
+    }
+    expect(rareCardArt('v3', 'S047', 'SILVER')).toBe('/card-art/v3/s047e.jpg')
+    expect(rareCardArt('v3', 'M022', 'SILVER')).toBe('/card-art/v4/m022.jpg')
+    expect(rareCardArt('v3', 'A007E', 'GOLD')).toBe('/card-art/v3/a007e.jpg')
+    expect(rareCardArt('v3', 'A034', 'NORMAL')).toBeUndefined()
   })
 })

@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { EngineProvider, useEngine } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
-import { buzz } from '@/lib/look'
+import { RARITY, buzz } from '@/lib/look'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { Scoreboard } from '@/components/Scoreboard'
 import { CardEntry } from '@/components/CardEntry'
@@ -13,6 +12,8 @@ import { Dashboard, DeckMap, GoalSummary, HowTo } from '@/components/Dashboard'
 import { SequenceListPage } from '@/components/SequenceListPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { UnderConstruction } from '@/components/UnderConstruction'
+import { ArcadeFxOverlay3D } from '@/components/three/ArcadeFxOverlay3D'
+import { emitFx } from '@/lib/three/fxBus'
 import { isLive, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
 import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
@@ -49,17 +50,16 @@ export default function App() {
   const [page, goPage] = usePage()
 
   return (
-    <MotionConfig reducedMotion="user">
-      <EngineProvider version={version}>
-        {/* key={version} memisahkan state dan kunci localStorage antar versi tanpa saling menimpa. */}
-        <AppShell key={version} version={version} onVersion={setVersion} page={page} onPage={goPage} />
-      </EngineProvider>
-    </MotionConfig>
+    <EngineProvider version={version}>
+      <ArcadeFxOverlay3D />
+      {/* key={version} memisahkan state dan kunci localStorage antar versi tanpa saling menimpa. */}
+      <AppShell key={version} version={version} onVersion={setVersion} page={page} onPage={goPage} />
+    </EngineProvider>
   )
 }
 
 function AppShell({ version, onVersion, page, onPage }: { version: VersionId; onVersion: (v: VersionId) => void; page: Page; onPage: (p: Page) => void }) {
-  const { CARDS, resolve, isGoal } = useEngine()
+  const { CARDS, resolve, isGoal, bestPicks } = useEngine()
   const prefix = storagePrefix(version)
   const currentVersion = versionById(version)
   const live = isLive(version)
@@ -72,6 +72,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   const [manual, setManual] = useState(false)
   const [undoable, setUndoable] = useState<string[] | null>(null)
   const state = useMemo(() => resolve(history), [resolve, history])
+  const prevKindRef = useRef<TrackerState['kind']>(state.kind)
 
   useWakeLock(live && page === 'deck' && history.length > 0)
 
@@ -83,9 +84,23 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   }, [undoable])
 
   useEffect(() => {
-    if (state.kind === 'locked') buzz(40)
-    if (state.kind === 'mismatch') buzz([60, 40, 60])
-  }, [state.kind])
+    const prev = prevKindRef.current
+    prevKindRef.current = state.kind
+    if (prev === state.kind) return
+    if (state.kind === 'locked') {
+      buzz(40)
+      const [best] = bestPicks(state.match.deck, state.match.currentPosition, state.match.direction, 1)
+      emitFx({
+        type: 'lock',
+        deck: state.match.deck,
+        color: best ? RARITY[best.slot.rarity].solid : '#facc15',
+      })
+    }
+    if (state.kind === 'mismatch') {
+      buzz([60, 40, 60])
+      emitFx({ type: 'mismatch' })
+    }
+  }, [state, bestPicks])
 
   const add = (code: string) => {
     setHistory((h) => [...h, code])
@@ -104,9 +119,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   }
 
   let body: React.ReactNode
-  let viewKey: string
   if (state.kind === 'empty' || manual) {
-    viewKey = manual ? 'manual' : 'empty'
     const likely = state.kind === 'narrowing' ? new Set(state.candidates.map((c) => c.card.code)) : undefined
     body = (
       <>
@@ -118,7 +131,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
         />
         {manual ? (
           <ThumbBar>
-            <button type="button" onClick={() => setManual(false)} className="h-14 w-full rounded-xl border-2 border-ink bg-white text-sm font-black">
+            <button type="button" onClick={() => setManual(false)} className="h-14 w-full rounded-xl border-2 border-ink bg-white text-sm font-black transition-transform active:scale-95">
               Batal
             </button>
           </ThumbBar>
@@ -136,13 +149,10 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
       </>
     )
   } else if (state.kind === 'narrowing') {
-    viewKey = `narrow-${history.length}`
     body = <NarrowingView state={state} count={history.length} last={history[history.length - 1]} onPick={add} onManual={() => setManual(true)} onUndo={undo} />
   } else if (state.kind === 'locked') {
-    viewKey = 'locked'
     body = <LockedView state={state} goal={goal} onGoal={setGoal} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
   } else {
-    viewKey = 'mismatch'
     body = <MismatchView versionLabel={currentVersion.label} history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
   }
 
@@ -153,12 +163,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
         <UnderConstruction version={currentVersion} onVersion={onVersion} />
       ) : page === 'home' ? (
         <div className="flex flex-1 flex-col md:px-6 md:py-6">
-          <motion.main
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
-          >
+          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]">
             <Dashboard
               versionLabel={currentVersion.label}
               goal={goal}
@@ -167,7 +172,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
               onPage={onPage}
               startLabel={resumeLabel(state, history.length)}
             />
-          </motion.main>
+          </main>
         </div>
       ) : page === 'sequence' ? (
         <SequenceListPage versionLabel={currentVersion.label} state={state} goal={goal} onGoal={setGoal} />
@@ -178,37 +183,25 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
       ) : (
         <div className="flex flex-1 flex-col md:px-6 md:py-6">
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <motion.main
-              key={viewKey}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
-            >
+            <main className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]">
               {body}
-            </motion.main>
+            </main>
             {wide && <SidePanel versionLabel={currentVersion.label} state={state} history={history} goal={goal} onGoal={setGoal} onPage={onPage} />}
           </div>
         </div>
       )}
       {page !== 'deck' && <SiteFooter page={page} go={onPage} />}
-      <AnimatePresence>
-        {undoable && (
-          <motion.div
-            role="status"
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 24, opacity: 0 }}
-            transition={{ type: 'spring', bounce: 0.3, duration: 0.35 }}
-            className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
-          >
-            <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
-            <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink">
-              Batalkan
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {undoable && (
+        <div
+          role="status"
+          className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
+        >
+          <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
+          <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink transition-transform active:scale-95">
+            Batalkan
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -261,22 +254,19 @@ function SidePanel({
           Dari {history.length} kartu yang dicatat, ada {state.matches.length} posisi yang cocok. Satu kartu lagi biasanya cukup untuk mengunci.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {deckChances(state.matches).map(({ deck: d, chance }, i) => {
+          {deckChances(state.matches).map(({ deck: d, chance }) => {
             const pos = state.matches.filter((m) => m.deck === d).map((m) => `#${pad3(m.currentPosition)}${m.direction === -1 ? ' kebalik' : ''}`)
             return (
-              <motion.div
+              <div
                 key={d}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: pos.length ? 1 : 0.45, y: 0 }}
-                transition={{ delay: i * 0.05, duration: 0.2 }}
-                className={`rounded-xl border-2 p-3 ${pos.length ? 'border-ink bg-arena' : 'border-stone-300 bg-stone-100'}`}
+                className={`rounded-xl border-2 p-3 transition-opacity ${pos.length ? 'border-ink bg-arena opacity-100' : 'border-stone-300 bg-stone-100 opacity-45'}`}
               >
                 <div className="flex items-baseline justify-between text-sm font-black">
                   Deck {d}
                   <span className="font-mono">{percent(chance)}</span>
                 </div>
                 <div className="mt-1 font-mono text-xs font-bold leading-relaxed">{pos.length ? pos.join(', ') : 'Tidak cocok'}</div>
-              </motion.div>
+              </div>
             )
           })}
         </div>

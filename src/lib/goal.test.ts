@@ -24,15 +24,21 @@ describe('FEATURED', () => {
 })
 
 describe('bestPicks', () => {
-  it('ranks by rarity, then distance, one entry per card, following the machine direction', () => {
+  it('prioritizes remaining rare cards in the current deck by rarity then distance, then refill deck', () => {
     for (const deck of DECK_IDS) {
       for (const direction of [1, -1] as const) {
         const picks = bestPicks(deck, 75, direction, 10)
-        expect(new Set(picks.map((p) => p.slot.code)).size).toBe(picks.length)
+        expect(new Set(picks.map((p) => `${p.slot.deck}:${p.slot.code}`)).size).toBe(picks.length)
         for (const p of picks) expect(p.slot).toBe(slotAt(deck, 75 + direction * p.distance))
-        for (let i = 1; i < picks.length; i++) {
-          const a = picks[i - 1]
-          const b = picks[i]
+        // Sisa kartu di deck aktif selalu muncul sebelum kartu hasil isi ulang
+        const firstWrapped = picks.findIndex((p) => p.wrappedAround)
+        if (firstWrapped !== -1) {
+          expect(picks.slice(firstWrapped).every((p) => p.wrappedAround)).toBe(true)
+        }
+        const inDeck = firstWrapped === -1 ? picks : picks.slice(0, firstWrapped)
+        for (let i = 1; i < inDeck.length; i++) {
+          const a = inDeck[i - 1]
+          const b = inDeck[i]
           const ra = RARITY_RANK[a.slot.rarity]
           const rb = RARITY_RANK[b.slot.rarity]
           expect(ra > rb || (ra === rb && a.distance <= b.distance)).toBe(true)
@@ -51,19 +57,29 @@ describe('bestPicks', () => {
 describe('goalStatus', () => {
   it('counts coins to a chosen card in its own deck', () => {
     const s = goalStatus({ kind: 'card', code: 'A061' }, 'C', 50, 1)
-    expect(s).toMatchObject({ kind: 'hit', pick: { distance: 7 } })
+    expect(s).toMatchObject({ kind: 'hit', pick: { distance: 7, wrappedAround: false } })
   })
 
-  it('points to the other deck when the chosen card is not in this machine', () => {
-    expect(goalStatus({ kind: 'card', code: 'A061' }, 'B', 50, 1)).toEqual({ kind: 'missing', elsewhere: [{ deck: 'C', position: 57 }] })
+  it('points to the other deck and calculates refill distance when chosen card is in another deck', () => {
+    expect(goalStatus({ kind: 'card', code: 'A061' }, 'B', 50, 1)).toEqual({
+      kind: 'missing',
+      elsewhere: [{ deck: 'C', position: 57 }],
+      refill: { slot: slotAt('C', 57), distance: 157, wrappedAround: true },
+    })
   })
 
-  it('reports a missing rarity without other decks', () => {
-    expect(goalStatus({ kind: 'rarity', rarity: 'ULTRA' }, 'A', 1, 1)).toEqual({ kind: 'missing', elsewhere: [] })
+  it('finds a rarity goal across refill decks (Deck A -> B -> C)', () => {
+    expect(goalStatus({ kind: 'rarity', rarity: 'ULTRA' }, 'A', 1, 1)).toEqual({
+      kind: 'hit',
+      pick: { slot: slotAt('C', 57), distance: 356, wrappedAround: true },
+    })
   })
 
-  it('a card that just came out is a full loop away', () => {
-    expect(goalStatus({ kind: 'card', code: 'A061' }, 'C', 57, 1)).toMatchObject({ kind: 'hit', pick: { distance: 150 } })
+  it('a card that just came out is a full 600-card refill cycle away', () => {
+    expect(goalStatus({ kind: 'card', code: 'A061' }, 'C', 57, 1)).toMatchObject({
+      kind: 'hit',
+      pick: { distance: 600, wrappedAround: true },
+    })
   })
 
   it('best is the top pick', () => {

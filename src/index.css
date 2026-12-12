@@ -28,33 +28,9 @@
   }
 }
 
-/* Garis miring papan arena yang bergerak pelan; berhenti untuk pengguna yang memilih kurangi gerak. */
-.arena-stripes {
-  background-color: var(--color-arena);
-  background-image: repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.045) 0 14px, transparent 14px 28px);
-  background-size: 40px 40px;
-  animation: arena-slide 2.4s linear infinite;
-}
-@keyframes arena-slide {
-  to {
-    background-position: 40px 0;
-  }
-}
-/* Pita pembatas kuning-hitam untuk halaman versi yang belum siap. */
+/* Pita pembatas kuning-hitam statis untuk halaman versi yang belum siap. */
 .caution-tape {
   --tape: calc(28px * 1.41421);
   background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 14px, var(--color-arena) 14px 28px);
   background-size: var(--tape) var(--tape);
-  animation: tape-slide 1.2s linear infinite;
-}
-@keyframes tape-slide {
-  to {
-    background-position: var(--tape) 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .arena-stripes,
-  .caution-tape {
-    animation: none;
-  }
 }
