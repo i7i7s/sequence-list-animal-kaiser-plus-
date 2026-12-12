@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DECK_IDS, SEQUENCE_LENGTH } from '@/data/sequences'
+import { ENGINES } from '@/data'
+import * as v3Data from '@/data/v3'
 import type { DeckId, Direction } from '@/types/sequence'
 import {
   ALL_CARDS,
@@ -297,6 +299,8 @@ describe('normalizeCode', () => {
     ['m36', 'M036'],
     ['M036', 'M036'],
     ['A11pak', 'A011PAK'],
+    ['a7e', 'A007E'],
+    ['A007E', 'A007E'],
     ['s 7', 'S007'],
     ['  a061 ', 'A061'],
     ['panda', null],
@@ -372,5 +376,91 @@ describe('deckChances', () => {
     expect(percent(0.004)).toBe('<1%')
     expect(percent(0.125)).toBe('13%')
     expect(percent(1)).toBe('100%')
+  })
+})
+
+describe('Ver. 3 engine & data integrity', () => {
+  const v3 = ENGINES.v3!
+  const V3_N = v3.SEQUENCE_LENGTH
+
+  it('has 4 decks x 150 cards, sequential positions, and 81 unique cards with 1-to-1 code mapping', () => {
+    expect(v3.DECK_IDS).toEqual(['A', 'B', 'C', 'D'])
+    expect(V3_N).toBe(150)
+    expect(v3.ALL_CARDS).toHaveLength(81)
+    expect(v3Data.CARD_CATALOG).toHaveLength(81)
+    const codeName = new Map<string, string>()
+    const codeRarity = new Map<string, string>()
+    for (const d of v3.DECK_IDS) {
+      const seq = v3.DECK_SEQUENCES[d]
+      expect(seq).toHaveLength(150)
+      seq.forEach((slot, idx) => {
+        expect(slot.position).toBe(idx + 1)
+        expect(slot.code in v3.CARDS).toBe(true)
+        if (codeName.has(slot.code)) {
+          expect(codeName.get(slot.code)).toBe(slot.name)
+          expect(codeRarity.get(slot.code)).toBe(slot.rarity)
+        }
+        codeName.set(slot.code, slot.name)
+        codeRarity.set(slot.code, slot.rarity)
+      })
+    }
+  })
+
+  it('has 5 Gold featured cards, 18 Silver, 54 Bronze, and no Ultra or PAK', () => {
+    expect(v3.AVAILABLE_RARITIES).toEqual(['GOLD', 'SILVER', 'BRONZE'])
+    expect(v3.FEATURED).toHaveLength(5)
+    expect(v3.FEATURED.every((f) => f.card.rarity === 'GOLD')).toBe(true)
+    const allSlots = v3.DECK_IDS.flatMap((d) => v3.DECK_SEQUENCES[d])
+    expect(allSlots.filter((s) => s.rarity === 'GOLD')).toHaveLength(5)
+    expect(allSlots.filter((s) => s.rarity === 'SILVER')).toHaveLength(18)
+    expect(allSlots.filter((s) => s.rarity === 'BRONZE')).toHaveLength(54)
+    expect(allSlots.filter((s) => s.rarity === 'NORMAL')).toHaveLength(523)
+    expect(v3.slotAt('A', 144)).toMatchObject({ code: 'M022', name: 'Black Hole', rarity: 'SILVER' })
+    expect(v3.slotAt('A', 137)).toMatchObject({ code: 'A008', name: 'Blue, the Young Shark', rarity: 'BRONZE' })
+  })
+
+  it('locks accurately across all 1,200 starting points (4 decks x 150 starts x 2 directions)', () => {
+    const v3Wrap = (p: number) => ((((p - 1) % V3_N) + V3_N) % V3_N) + 1
+    const histogram: Record<number, number> = {}
+    let maxNeeded = 0
+    for (const deck of v3.DECK_IDS) {
+      for (const direction of DIRECTIONS) {
+        for (let start = 1; start <= V3_N; start++) {
+          const history: string[] = []
+          let locked = false
+          for (let i = 0; i < LOCK_CAP; i++) {
+            history.push(v3.slotAt(deck, start + direction * i).code)
+            const st = v3.resolve(history)
+            expect(st.kind, `${deck}${start}${direction === 1 ? '+' : '-'}`).not.toBe('mismatch')
+            if (st.kind === 'locked') {
+              const cur = v3Wrap(start + direction * (history.length - 1))
+              expect(st.match).toEqual({ deck, direction, startPosition: start, currentPosition: cur, nextPosition: v3Wrap(cur + direction) })
+              expect(st.next).toBe(v3.slotAt(deck, cur + direction))
+              histogram[history.length] = (histogram[history.length] ?? 0) + 1
+              if (history.length > maxNeeded) maxNeeded = history.length
+              locked = true
+              break
+            }
+          }
+          expect(locked, `${deck}${start}${direction}`).toBe(true)
+        }
+      }
+    }
+    console.log('V3 CARDS-TO-LOCK', JSON.stringify({ max: maxNeeded, histogram }))
+    expect(maxNeeded).toBeLessThanOrEqual(4)
+  })
+
+  it('handles Ver. 3 wrap-around (#150 -> #1 and #1 -> #150), search aliases, and Special Ops Leo (A007E)', () => {
+    const fwd = v3.resolve([v3.slotAt('A', 149).code, v3.slotAt('A', 150).code])
+    expect(fwd.kind === 'locked' && fwd.match.nextPosition).toBe(1)
+    const rev = v3.resolve([v3.slotAt('D', 2).code, v3.slotAt('D', 1).code])
+    expect(rev.kind === 'locked' && rev.match.nextPosition).toBe(150)
+
+    expect(v3.searchCards('a7e')[0].code).toBe('A007E')
+    expect(v3.searchCards('a7e')[0].name).toBe('Special Ops Leo')
+    expect(v3.searchCards('Blue Shark')[0].code).toBe('A008')
+    expect(v3.searchCards('Florida Bark Scopion')[0].name).toBe('Florida Bark Scorpion')
+    expect(v3.searchCards('Sprit Gaia')[0].name).toBe('Spirit of Gaia')
+    expect(v3.locate('A007E')).toEqual([{ deck: 'C', position: 118 }])
   })
 })

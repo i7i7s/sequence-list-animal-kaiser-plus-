@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { SEQUENCE_LENGTH } from '@/data/sequences'
-import { upcoming } from '@/lib/predictor'
+import { useEngine } from '@/lib/engine'
+import type { Engine } from '@/data'
 import { RARITY } from '@/lib/look'
 import type { DeckId, Direction, SequenceSlot } from '@/types/sequence'
-import { bestPicks, goalLabel, isGoalSlot, type Goal } from '@/lib/goal'
+import type { Goal } from '@/lib/goal'
 import { RarityTag } from './CardButton'
 
 interface Row {
@@ -17,12 +17,13 @@ type Item = ({ kind: 'rare' } & Row) | { kind: 'normals'; key: string; rows: Row
 const pad3 = (n: number) => String(n).padStart(3, '0')
 
 /** Satu putaran penuh ke depan: kartu langka berdiri sendiri, kartu biasa di antaranya digabung jadi satu kelompok. */
-function groupUpcoming(deck: DeckId, currentPosition: number, direction: Direction): Item[] {
+function groupUpcoming(engine: Engine, deck: DeckId, currentPosition: number, direction: Direction): Item[] {
   const items: Item[] = []
   let run: Extract<Item, { kind: 'normals' }> | null = null
-  // Batas putaran: maju lewat #150 ke #1, mundur lewat #1 ke #150.
-  const loopStart = direction === 1 ? 1 : SEQUENCE_LENGTH
-  upcoming(deck, currentPosition, SEQUENCE_LENGTH - 1, direction).forEach((slot, i) => {
+  const len = engine.SEQUENCE_LENGTH
+  // Batas putaran: maju lewat #N ke #1, mundur lewat #1 ke #N.
+  const loopStart = direction === 1 ? 1 : len
+  engine.upcoming(deck, currentPosition, len - 1, direction).forEach((slot, i) => {
     const distance = i + 1
     if (slot.position === loopStart) {
       run = null
@@ -44,10 +45,12 @@ function groupUpcoming(deck: DeckId, currentPosition: number, direction: Directi
 
 /** Urutan kartu ke depan. Kartu langka selalu terlihat, kartu biasa diringkas dan bisa dibuka. */
 export function UpcomingList({ deck, currentPosition, direction, goal }: { deck: DeckId; currentPosition: number; direction: Direction; goal: Goal }) {
+  const engine = useEngine()
+  const { SEQUENCE_LENGTH, bestPicks, goalLabel, isGoalSlot } = engine
   const [allOpen, setAllOpen] = useState(false)
   // Kelompok yang dibalik dari keadaan umum (terbuka saat semua ringkas, atau tertutup saat semua dibuka).
   const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set())
-  const items = groupUpcoming(deck, currentPosition, direction)
+  const items = groupUpcoming(engine, deck, currentPosition, direction)
   const bestCode = bestPicks(deck, currentPosition, direction, 1)[0]?.slot.code
   const rareCount = items.filter((i) => i.kind === 'rare').length
 
@@ -86,7 +89,7 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
           if (item.kind === 'wrap') {
             return (
               <li key={`wrap-${i}`} className="py-2 text-center text-[11px] font-black text-stone-600">
-                {direction === 1 ? 'Lewat nomor 150, mulai lagi dari nomor 1' : 'Lewat nomor 1, lanjut lagi dari nomor 150'}
+                {direction === 1 ? `Lewat nomor ${SEQUENCE_LENGTH}, mulai lagi dari nomor 1` : `Lewat nomor 1, lanjut lagi dari nomor ${SEQUENCE_LENGTH}`}
               </li>
             )
           }

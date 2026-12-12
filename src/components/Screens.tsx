@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { CARDS, percent, searchCards, upcoming, type TrackerState } from '@/lib/predictor'
+import { useEngine } from '@/lib/engine'
+import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import { CardButton, CodeBadge, RarityTag } from './CardButton'
 import { UpcomingList } from './UpcomingList'
 import { BestPicks } from './BestPicks'
-import { goalStatus, type Goal } from '@/lib/goal'
+import type { Goal } from '@/lib/goal'
 
 const ghost = 'h-14 rounded-xl border-2 border-ink bg-white text-sm font-black'
 
@@ -31,6 +32,7 @@ interface NarrowingProps {
 const FILTER_FROM = 7
 
 export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: NarrowingProps) {
+  const { searchCards } = useEngine()
   const [q, setQ] = useState('')
   const only = state.candidates.length === 1
   const query = q.trim()
@@ -116,6 +118,7 @@ interface LockedProps {
 }
 
 export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo }: LockedProps) {
+  const { CARDS, upcoming, goalStatus } = useEngine()
   const { deck, direction, currentPosition, nextPosition } = state.match
   const next = CARDS[state.next.code]
   const status = goalStatus(goal, deck, currentPosition, direction)
@@ -207,12 +210,15 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
 }
 
 interface MismatchProps {
+  versionLabel: string
   history: string[]
   onUndo: () => void
   onRestartFrom: () => void
 }
 
-export function MismatchView({ history, onUndo, onRestartFrom }: MismatchProps) {
+export function MismatchView({ versionLabel, history, onUndo, onRestartFrom }: MismatchProps) {
+  const { AVAILABLE_RARITIES } = useEngine()
+  const topLabel = AVAILABLE_RARITIES.includes('ULTRA') ? 'Ultra' : 'Gold'
   const last = history[history.length - 1]
   return (
     <>
@@ -241,8 +247,8 @@ export function MismatchView({ history, onUndo, onRestartFrom }: MismatchProps) 
           </motion.span>
           <p className="text-base font-black leading-snug">Cie, kartunya diacak pegawai Timezone.</p>
           <p className="mt-1">
-            Kalau ketukanmu sudah benar semua tapi tetap tidak cocok, berarti isi mesin ini sudah diacak dan urutan Ver. 4 tidak berlaku lagi. Kayaknya ada
-            yang takut kartu Ultra-nya diambil terus.
+            Kalau ketukanmu sudah benar semua tapi tetap tidak cocok, berarti isi mesin ini sudah diacak dan urutan {versionLabel} tidak berlaku lagi. Kayaknya ada
+            yang takut kartu {topLabel}-nya diambil terus.
           </p>
           <p className="mt-2 text-xs font-bold">Mau memastikan? Tanya petugas arena (Timezone, Amazone, atau tempat mainmu) apakah kartu di mesin ini baru diacak.</p>
         </div>

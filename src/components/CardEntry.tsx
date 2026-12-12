@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ALL_CARDS, CARDS, searchCards } from '@/lib/predictor'
+import { useEngine } from '@/lib/engine'
 import { CATEGORY } from '@/lib/look'
 import { CardButton } from './CardButton'
 
-const CODES = ALL_CARDS.map((c) => c.code)
 const LETTERS = { A: 'ANIMAL', S: 'STRONG', M: 'MIRACLE' } as const
 type Tab = 'kode' | 'nama'
 
@@ -53,9 +52,11 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
 }
 
 function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (code: string) => void }) {
+  const { ALL_CARDS, CARDS } = useEngine()
+  const codes = useMemo(() => ALL_CARDS.map((c) => c.code), [ALL_CARDS])
   const [buf, setBuf] = useState('')
-  const hits = buf ? CODES.filter((c) => c.startsWith(buf)).sort((a, b) => Number(likely.has(b)) - Number(likely.has(a))) : []
-  const can = (k: string) => k in LETTERS || (buf !== '' && CODES.some((c) => c.startsWith(buf + k)))
+  const hits = buf ? codes.filter((c) => c.startsWith(buf)).sort((a, b) => Number(likely.has(b)) - Number(likely.has(a))) : []
+  const can = (k: string) => k in LETTERS || (buf !== '' && codes.some((c) => c.startsWith(buf + k)))
   const press = (k: string) => setBuf((b) => (k in LETTERS ? k : b + k))
 
   // Di laptop, kode bisa langsung diketik: huruf, angka, Backspace, Esc, lalu Enter untuk memilih hasil teratas.
@@ -66,7 +67,7 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
       if (k === 'BACKSPACE') setBuf((b) => b.slice(0, -1))
       else if (k === 'ESCAPE') setBuf('')
       else if (k === 'ENTER' && !(e.target instanceof HTMLButtonElement) && hits[0]) onPick(hits[0])
-      else if (/^[ASM0-9]$/.test(k) && can(k)) press(k)
+      else if (/^[A-Z0-9]$/.test(k) && can(k)) press(k)
       else return
       e.preventDefault()
     }
@@ -149,8 +150,9 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
 }
 
 function NameSearch({ likely, onPick, autoFocus }: { likely: ReadonlySet<string>; onPick: (code: string) => void; autoFocus: boolean }) {
+  const { CARDS, searchCards } = useEngine()
   const [q, setQ] = useState('')
-  const results = q.trim() ? searchCards(q, likely) : [...likely].slice(0, 8).map((c) => CARDS[c])
+  const results = q.trim() ? searchCards(q, likely) : [...likely].slice(0, 8).map((c) => CARDS[c]).filter(Boolean)
 
   return (
     <div className="flex flex-1 flex-col gap-2">

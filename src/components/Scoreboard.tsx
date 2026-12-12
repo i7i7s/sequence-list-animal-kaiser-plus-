@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
-import { RADAR_RARITIES, deckChances, percent, rareRadar, type TrackerState } from '@/lib/predictor'
+import { useEngine } from '@/lib/engine'
+import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
-import { MAIN_VERSION, VERSIONS, type VersionId } from '@/lib/version'
+import { VERSIONS, isLive, type VersionId } from '@/lib/version'
 import type { Direction } from '@/types/sequence'
-import { DEFAULT_GOAL, bestPicks, goalDecks, goalLabel, goalStatus, type Goal } from '@/lib/goal'
+import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
 import { Logo } from './Logo'
 
@@ -139,7 +140,7 @@ function VersionCards({ version, onPick }: { version: VersionId; onPick: (id: Ve
 
 /** Header kuning. Carousel versi selalu ada; tab halaman dan papan pelacak hanya muncul di versi yang bisa dilacak. */
 export function Scoreboard({ version, state, history, goal, onGoal, onReset, onVersion, page, onPage }: Props) {
-  const tracking = version === MAIN_VERSION
+  const tracking = isLive(version)
   const deck = tracking && page === 'deck'
   return (
     <header className="arena-stripes border-b-2 border-ink px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:pb-5">
@@ -181,26 +182,27 @@ export function Scoreboard({ version, state, history, goal, onGoal, onReset, onV
 
 const PAGE_TABS = [
   { id: 'home', label: 'Beranda' },
-  { id: 'deck', label: 'Catat kartu' },
+  { id: 'deck', label: 'Catat' },
+  { id: 'sequence', label: 'Urutan' },
   { id: 'faq', label: 'FAQ' },
 ] as const satisfies readonly { id: Page; label: string }[]
 
-/** Tab halaman. Berupa link biasa, jadi alamat /deck bisa disimpan atau dibagikan. */
+/** Tab halaman. Berupa link biasa, jadi alamat /deck atau /urutan bisa disimpan atau dibagikan. */
 function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => void; count: number }) {
   return (
-    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1.3fr_0.8fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-96">
+    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1.15fr_1fr_0.75fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-[27rem]">
       {PAGE_TABS.map((t) => {
         const on = page === t.id
         return (
           <a
             key={t.id}
-            href={PAGE_PATH[t.id]}
+            href={PAGE_PATH[t.id] + window.location.hash}
             aria-current={on ? 'page' : undefined}
             onClick={linkClick(() => onPage(t.id))}
-            className="relative flex h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-black"
+            className="relative flex h-11 items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-black sm:text-sm"
           >
             {on && <motion.span layoutId="page-tab" className="absolute inset-0 rounded-lg bg-ink" transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }} />}
-            <span className={`relative ${on ? 'text-arena' : ''}`}>{t.label}</span>
+            <span className={`relative truncate ${on ? 'text-arena' : ''}`}>{t.label}</span>
             {t.id === 'deck' && count > 0 && (
               <span className={`relative rounded-md px-1.5 font-mono text-xs ${on ? 'bg-arena text-ink' : 'bg-ink text-arena'}`} aria-label={`${count} kartu tercatat`}>
                 {count}
@@ -215,6 +217,7 @@ function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => vo
 
 /** Peluang mesin ada di tiap deck, dari posisi yang masih cocok. */
 function DeckOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
+  const { deckChances, goalDecks } = useEngine()
   const wanted = goal.kind === 'best' ? new Set<string>() : goalDecks(goal)
   return (
     <ul className="grid grid-cols-4 gap-1.5 md:gap-3" aria-label="Peluang tiap deck">
@@ -240,10 +243,10 @@ function DeckOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'n
   )
 }
 
-const DIRECTION_TEXT = { 1: 'normal (1 → 150)', [-1]: 'kebalik (150 → 1)' } as const
-
 /** Penanda arah mesin setelah posisi terkunci. */
 function DirectionChip({ direction }: { direction: Direction }) {
+  const { SEQUENCE_LENGTH } = useEngine()
+  const text = direction === 1 ? `normal (1 → ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} → 1)`
   return (
     <motion.span
       key={direction}
@@ -251,13 +254,14 @@ function DirectionChip({ direction }: { direction: Direction }) {
       animate={{ opacity: 1, y: 0 }}
       className={`rounded-md border-2 border-ink px-1.5 py-0.5 text-[11px] font-black ${direction === 1 ? 'bg-white' : 'bg-ink text-arena'}`}
     >
-      Urutan {DIRECTION_TEXT[direction]}
+      Urutan {text}
     </motion.span>
   )
 }
 
 /** Peluang mesin ini punya kartu incaranmu, selama posisi belum terkunci. */
 function GoalOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
+  const { goalDecks, goalLabel } = useEngine()
   if (goal.kind === 'best') return null
   const decks = goalDecks(goal)
   const chance = matches.filter((m) => decks.has(m.deck)).length / matches.length
@@ -270,13 +274,15 @@ function GoalOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'n
 
 /** Arah mesin selama posisi belum terkunci: sudah pasti, atau peluang tiap arah. */
 function DirectionOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches'] }) {
+  const { SEQUENCE_LENGTH } = useEngine()
   const forward = matches.filter((m) => m.direction === 1).length
   const reverse = matches.length - forward
+  const dirText = (d: Direction) => (d === 1 ? `normal (1 → ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} → 1)`)
   return (
     <p className="text-xs font-bold md:text-sm" aria-live="polite">
       {reverse === 0 || forward === 0 ? (
         <>
-          Arah urutan: <span className="font-black">{DIRECTION_TEXT[reverse === 0 ? 1 : -1]}</span>
+          Arah urutan: <span className="font-black">{dirText(reverse === 0 ? 1 : -1)}</span>
         </>
       ) : (
         <>
@@ -310,11 +316,13 @@ function HistoryStrip({ history }: { history: string[] }) {
 }
 
 function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { kind: 'locked' }>; goal: Goal; onGoal: (g: Goal) => void }) {
+  const { SEQUENCE_LENGTH, AVAILABLE_RARITIES, rareRadar, goalStatus, bestPicks, goalLabel } = useEngine()
   const { deck, direction, currentPosition } = state.match
   const radar = rareRadar(deck, currentPosition, direction)
   const status = goalStatus(goal, deck, currentPosition, direction)
   const [best] = bestPicks(deck, currentPosition, direction, 1)
-  const wrapText = direction === 1 ? 'Lewat nomor 150, lalu mulai lagi dari nomor 1' : 'Lewat nomor 1, lalu lanjut lagi dari nomor 150'
+  const wrapText = direction === 1 ? `Lewat nomor ${SEQUENCE_LENGTH}, lalu mulai lagi dari nomor 1` : `Lewat nomor 1, lalu lanjut lagi dari nomor ${SEQUENCE_LENGTH}`
+  const choices = ['BEST', ...AVAILABLE_RARITIES] as const
 
   return (
     <div className="mt-3 space-y-3 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-6 md:gap-y-3 md:space-y-0">
@@ -329,7 +337,7 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
         </motion.span>
         <span className="flex flex-col items-end gap-1">
           <span className="font-mono text-sm font-black">
-            DECK {deck} · NOMOR {currentPosition}/150
+            DECK {deck} · NOMOR {currentPosition}/{SEQUENCE_LENGTH}
           </span>
           <DirectionChip direction={direction} />
         </span>
@@ -380,8 +388,8 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
         )}
       </div>
 
-      <div className="grid grid-cols-6 gap-1.5 md:col-start-1 md:row-start-3" role="group" aria-label="Pilih incaran">
-        {(['BEST', ...RADAR_RARITIES] as const).map((r) => {
+      <div className={`grid gap-1.5 md:col-start-1 md:row-start-3 ${choices.length <= 4 ? 'grid-cols-4' : 'grid-cols-6'}`} role="group" aria-label="Pilih incaran">
+        {choices.map((r) => {
           const d = r === 'BEST' ? best?.distance : radar.find((x) => x.slot.rarity === r)?.distance
           const on = r === 'BEST' ? goal.kind === 'best' : goal.kind === 'rarity' && goal.rarity === r
           return (
@@ -401,8 +409,8 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
         })}
       </div>
 
-      <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white md:col-start-1 md:row-start-2 md:self-center" role="progressbar" aria-label={`Posisi di Deck ${deck}`} aria-valuemin={1} aria-valuemax={150} aria-valuenow={currentPosition}>
-        <motion.div className="h-full bg-ink" initial={false} animate={{ width: `${(currentPosition / 150) * 100}%` }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }} />
+      <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white md:col-start-1 md:row-start-2 md:self-center" role="progressbar" aria-label={`Posisi di Deck ${deck}`} aria-valuemin={1} aria-valuemax={SEQUENCE_LENGTH} aria-valuenow={currentPosition}>
+        <motion.div className="h-full bg-ink" initial={false} animate={{ width: `${(currentPosition / SEQUENCE_LENGTH) * 100}%` }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }} />
       </div>
     </div>
   )

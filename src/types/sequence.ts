@@ -13,7 +13,7 @@ export type CardCategory = 'ANIMAL' | 'STRONG' | 'MIRACLE'
 export interface CardCatalogEntry {
   /** Normalized canonical card name */
   name: string
-  /** Official Bandai Namco Ver. 4 card code (e.g. A061, S043, M052) */
+  /** Official Bandai Namco card code (e.g. A061, A007E, S043, M052) */
   code: string
   /** Optional PAK code for Illustration variants (e.g. A011PAK) */
   pakCode?: string
@@ -38,7 +38,7 @@ export interface SequenceSlot {
   code: string
   /** Card category (ANIMAL / STRONG / MIRACLE) */
   category: CardCategory
-  /** Original raw text from the Goods Archive Ver. 4 PDF */
+  /** Original raw text from the source sequence list */
   rawPdfText: string
 }
 
@@ -65,4 +65,11 @@ export interface RareRadarTarget {
   distance: number
   /** Whether reaching this target crosses the loop boundary (#150 -> #1 forward, #1 -> #150 reverse) */
   wrappedAround: boolean
+}
+
+export interface SequenceData {
+  readonly SEQUENCE_LENGTH: number
+  readonly DECK_IDS: readonly DeckId[]
+  readonly CARD_CATALOG: readonly CardCatalogEntry[]
+  readonly DECK_SEQUENCES: Readonly<Record<DeckId, readonly SequenceSlot[]>>
 }

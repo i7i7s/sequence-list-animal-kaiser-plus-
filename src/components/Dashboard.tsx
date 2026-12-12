@@ -1,25 +1,30 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
-import { DECK_IDS } from '@/data/sequences'
 import { ART } from '@/lib/art'
-import { DEFAULT_GOAL, FEATURED, RARITY_RANK, goalDecks, locate, type Goal } from '@/lib/goal'
+import { useEngine } from '@/lib/engine'
+import { DEFAULT_GOAL, RARITY_RANK, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
-import { CARDS, RADAR_RARITIES, searchCards, type Card } from '@/lib/predictor'
+import type { Card } from '@/lib/predictor'
+import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
 import type { CardRarity } from '@/types/sequence'
 import { CardButton, RarityTag } from './CardButton'
 import { ThumbBar } from './Screens'
 
 interface Props {
+  versionLabel: string
   goal: Goal
   onGoal: (g: Goal) => void
   /** Pindah ke halaman catat kartu. */
   onStart: () => void
+  /** Pindah ke halaman lain (misalnya daftar urutan lengkap). */
+  onPage: (p: Page) => void
   /** Teks tombol utama, misalnya saat catatan di mesin sudah berjalan. */
   startLabel?: string
 }
 
 /** Beranda: pilih incaran (boleh dilewati), lihat hadiah utama dan isi tiap deck, lalu mulai catat kartu. */
-export function Dashboard({ goal, onGoal, onStart, startLabel = 'Mulai catat kartu' }: Props) {
+export function Dashboard({ versionLabel, goal, onGoal, onStart, onPage, startLabel = 'Mulai catat kartu' }: Props) {
+  const { FEATURED } = useEngine()
   const prizes = useRef<HTMLUListElement>(null)
   const toggleCard = (code: string) => onGoal(goal.kind === 'card' && goal.code === code ? DEFAULT_GOAL : { kind: 'card', code })
 
@@ -67,8 +72,8 @@ export function Dashboard({ goal, onGoal, onStart, startLabel = 'Mulai catat kar
 
         <div className="flex min-w-0 flex-col gap-6 md:sticky md:top-6">
           <GoalSummary goal={goal} onClear={() => onGoal(DEFAULT_GOAL)} />
-          <DeckMap goal={goal} />
-          <HowTo />
+          <DeckMap goal={goal} onPage={onPage} />
+          <HowTo versionLabel={versionLabel} />
         </div>
       </div>
 
@@ -86,12 +91,12 @@ export function Dashboard({ goal, onGoal, onStart, startLabel = 'Mulai catat kar
   )
 }
 
-const MODES: readonly ('BEST' | CardRarity)[] = ['BEST', ...RADAR_RARITIES]
-
 function GoalModes({ goal, onGoal }: { goal: Goal; onGoal: (g: Goal) => void }) {
+  const { AVAILABLE_RARITIES } = useEngine()
+  const modes: readonly ('BEST' | CardRarity)[] = ['BEST', ...AVAILABLE_RARITIES]
   return (
-    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Pilih jenis incaran">
-      {MODES.map((m) => {
+    <div className={`mt-3 grid gap-2 ${modes.length <= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}`} role="group" aria-label="Pilih jenis incaran">
+      {modes.map((m) => {
         const on = m === 'BEST' ? goal.kind === 'best' : goal.kind === 'rarity' && goal.rarity === m
         return (
           <button
@@ -205,6 +210,7 @@ const initials = (name: string) =>
     .join('')
 
 function CardSearch({ onPick }: { onPick: (code: string) => void }) {
+  const { searchCards, locate } = useEngine()
   const [q, setQ] = useState('')
   const results = q.trim() ? searchCards(q, new Set(), 4) : []
   return (
@@ -248,11 +254,12 @@ function CardSearch({ onPick }: { onPick: (code: string) => void }) {
 }
 
 export function GoalSummary({ goal, onClear }: { goal: Goal; onClear: () => void }) {
+  const { CARDS, goalDecks, locate } = useEngine()
   const decks = [...goalDecks(goal)].join(', ')
   let text: ReactNode
   if (goal.kind === 'best') {
     text = 'Incaranmu: kartu terbaik di mesin ini. Setelah 2 kartu dicatat, aplikasi tahu mesinmu Deck apa dan menunjukkan kartu terbaiknya.'
-  } else if (goal.kind === 'card') {
+  } else if (goal.kind === 'card' && CARDS[goal.code]) {
     const card = CARDS[goal.code]
     const spots = locate(goal.code)
     text = (
@@ -262,12 +269,14 @@ export function GoalSummary({ goal, onClear }: { goal: Goal; onClear: () => void
         untuk tahu mesinmu Deck apa.
       </>
     )
-  } else {
+  } else if (goal.kind === 'rarity') {
     text = (
       <>
         Incaranmu: kartu <span className="font-black">{RARITY[goal.rarity].label}</span> terdekat. Kartu ini ada di Deck {decks}.
       </>
     )
+  } else {
+    text = 'Incaranmu: kartu terbaik di mesin ini.'
   }
   return (
     <motion.section key={JSON.stringify(goal)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border-2 border-ink bg-arena p-3 text-sm font-medium leading-relaxed">
@@ -282,12 +291,17 @@ export function GoalSummary({ goal, onClear }: { goal: Goal; onClear: () => void
 }
 
 /** Hadiah utama di tiap deck. Deck yang punya incaranmu ditandai. */
-export function DeckMap({ goal }: { goal: Goal }) {
+export function DeckMap({ goal, onPage }: { goal: Goal; onPage?: (p: Page) => void }) {
+  const { DECK_IDS, SEQUENCE_LENGTH, FEATURED, goalDecks } = useEngine()
   const wanted = goal.kind === 'best' ? null : goalDecks(goal)
   return (
     <section>
-      <h3 className="font-black">Isi tiap deck</h3>
-      <p className="text-xs font-medium text-stone-700">Tiap mesin memakai salah satu deck. Kartu paling langka di tiap deck berbeda.</p>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <h3 className="font-black">Isi tiap deck</h3>
+          <p className="text-xs font-medium text-stone-700">Tiap mesin memakai salah satu deck. Kartu paling langka di tiap deck berbeda.</p>
+        </div>
+      </div>
       <ul className="mt-2 grid grid-cols-2 gap-2">
         {DECK_IDS.map((deck) => {
           const prizes = FEATURED.filter((f) => f.spots.some((s) => s.deck === deck)).sort((a, b) => RARITY_RANK[b.card.rarity] - RARITY_RANK[a.card.rarity])
@@ -313,18 +327,28 @@ export function DeckMap({ goal }: { goal: Goal }) {
           )
         })}
       </ul>
+      {onPage && (
+        <a
+          href={PAGE_PATH.sequence + window.location.hash}
+          onClick={linkClick(() => onPage('sequence'))}
+          className="mt-3 flex h-11 items-center justify-center rounded-xl border-2 border-ink bg-white px-4 text-sm font-black hover:bg-arena"
+        >
+          Lihat daftar lengkap {SEQUENCE_LENGTH} kartu per deck
+        </a>
+      )}
     </section>
   )
 }
 
-export function HowTo() {
+export function HowTo({ versionLabel }: { versionLabel: string }) {
+  const { SEQUENCE_LENGTH } = useEngine()
   return (
     <details className="rounded-xl border-2 border-ink bg-white p-3">
       <summary className="flex min-h-11 cursor-pointer items-center font-black">Cara pakai</summary>
       <ol className="mt-2 space-y-3">
         {[
           ['Catat kartu pertama', 'Ketik kode di pojok kartu (misalnya M036) atau cari namanya.'],
-          ['Catat kartu kedua', 'Pilih dari daftar kartu yang mungkin keluar. Biasanya posisi mesin langsung ketahuan, paling lama di kartu keempat. Urutan yang kebalik (150 ke 1) dikenali sendiri.'],
+          ['Catat kartu kedua', `Pilih dari daftar kartu yang mungkin keluar. Biasanya posisi mesin langsung ketahuan, paling lama di kartu keempat. Urutan yang kebalik (${SEQUENCE_LENGTH} ke 1) dikenali sendiri.`],
           ['Ikuti mesinnya', 'Lihat kartu yang akan keluar dan berapa koin lagi sampai incaranmu. Ketuk Sesuai setiap kali tebakannya benar.'],
         ].map(([title, body], i) => (
           <li key={title} className="flex gap-3">
@@ -337,7 +361,7 @@ export function HowTo() {
         ))}
       </ol>
       <p className="mt-3 border-t border-stone-200 pt-3 text-xs font-medium text-stone-600">
-        Data dari daftar urutan Ver. 4: Deck A sampai D, 150 kartu per deck. Proyek penggemar, tidak berafiliasi dengan Bandai Namco.
+        Data dari daftar urutan {versionLabel}: Deck A sampai D, {SEQUENCE_LENGTH} kartu per deck. Proyek penggemar, tidak berafiliasi dengan Bandai Namco.
       </p>
     </details>
   )

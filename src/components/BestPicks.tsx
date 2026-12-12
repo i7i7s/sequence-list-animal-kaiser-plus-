@@ -1,11 +1,13 @@
 import { motion } from 'motion/react'
-import { DEFAULT_GOAL, bestPicks, type Goal } from '@/lib/goal'
+import { useEngine } from '@/lib/engine'
+import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
 import type { DeckId, Direction } from '@/types/sequence'
 import { RarityTag } from './CardButton'
 
 /** Kartu langka terbaik di mesin ini, bisa langsung dijadikan incaran. */
 export function BestPicks({ deck, currentPosition, direction, goal, onGoal }: { deck: DeckId; currentPosition: number; direction: Direction; goal: Goal; onGoal: (g: Goal) => void }) {
+  const { bestPicks } = useEngine()
   const picks = bestPicks(deck, currentPosition, direction, 4)
   return (
     <section aria-label="Kartu terbaik di mesin ini">

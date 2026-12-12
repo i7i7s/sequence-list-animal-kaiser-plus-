@@ -1,4 +1,4 @@
-// AUTO-GENERATED & VERIFIED FROM: Goods Archive — Animal Kaiser Plus+ Sequence List (Version 4)
+// AUTO-GENERATED & VERIFIED FROM: Daftar Urutan Animal Kaiser Plus+ (Ver. 4)
 // Total Slots: 600 (4 Decks x 150 Cards) | Unique Official Ver. 4 Cards: 80 | Cleaned PDF Typos: 32
 import type { CardCatalogEntry, DeckId, SequenceSlot } from '@/types/sequence'
 

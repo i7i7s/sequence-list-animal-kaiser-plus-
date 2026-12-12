@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { CARDS, deckChances, percent, resolve, type TrackerState } from '@/lib/predictor'
+import { EngineProvider, useEngine } from '@/lib/engine'
+import { percent, type TrackerState } from '@/lib/predictor'
 import { buzz } from '@/lib/look'
-import { DEFAULT_GOAL, isGoal, type Goal } from '@/lib/goal'
+import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { Scoreboard } from '@/components/Scoreboard'
 import { CardEntry } from '@/components/CardEntry'
 import { LockedView, MismatchView, NarrowingView, ThumbBar } from '@/components/Screens'
 import { UpcomingList } from '@/components/UpcomingList'
 import { BestPicks } from '@/components/BestPicks'
 import { Dashboard, DeckMap, GoalSummary, HowTo } from '@/components/Dashboard'
+import { SequenceListPage } from '@/components/SequenceListPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { UnderConstruction } from '@/components/UnderConstruction'
-import { MAIN_VERSION, useVersion, versionById } from '@/lib/version'
+import { isLive, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
 import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
 
@@ -29,8 +31,6 @@ function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
   return [value, setValue] as const
 }
 
-const isHistory = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string' && c in CARDS)
-
 /** Lebar tablet ke atas: panel kanan tampil di halaman catat kartu. */
 function useWide() {
   const query = '(min-width: 768px)'
@@ -45,16 +45,35 @@ function useWide() {
 }
 
 export default function App() {
-  const [history, setHistory] = useStored<string[]>('ak4:history', [], isHistory)
-  const [goal, setGoal] = useStored<Goal>('ak4:goal', DEFAULT_GOAL, isGoal)
+  const [version, setVersion] = useVersion()
   const [page, goPage] = usePage()
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <EngineProvider version={version}>
+        {/* key={version} memisahkan state dan kunci localStorage antar versi tanpa saling menimpa. */}
+        <AppShell key={version} version={version} onVersion={setVersion} page={page} onPage={goPage} />
+      </EngineProvider>
+    </MotionConfig>
+  )
+}
+
+function AppShell({ version, onVersion, page, onPage }: { version: VersionId; onVersion: (v: VersionId) => void; page: Page; onPage: (p: Page) => void }) {
+  const { CARDS, resolve, isGoal } = useEngine()
+  const prefix = storagePrefix(version)
+  const currentVersion = versionById(version)
+  const live = isLive(version)
+
+  const isHistory = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string' && c in CARDS)
+
+  const [history, setHistory] = useStored<string[]>(`${prefix}:history`, [], isHistory)
+  const [goal, setGoal] = useStored<Goal>(`${prefix}:goal`, DEFAULT_GOAL, isGoal)
   const wide = useWide()
   const [manual, setManual] = useState(false)
-  const [version, setVersion] = useVersion()
   const [undoable, setUndoable] = useState<string[] | null>(null)
-  const state = useMemo(() => resolve(history), [history])
+  const state = useMemo(() => resolve(history), [resolve, history])
 
-  useWakeLock(version === MAIN_VERSION && page === 'deck' && history.length > 0)
+  useWakeLock(live && page === 'deck' && history.length > 0)
 
   // Tawaran membatalkan Ulang hilang sendiri setelah beberapa detik.
   useEffect(() => {
@@ -106,8 +125,8 @@ export default function App() {
         ) : (
           <ThumbBar>
             <a
-              href={PAGE_PATH.home}
-              onClick={linkClick(() => goPage('home'))}
+              href={PAGE_PATH.home + window.location.hash}
+              onClick={linkClick(() => onPage('home'))}
               className="flex h-14 w-full items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black md:hidden"
             >
               Ubah incaran di Beranda
@@ -124,66 +143,73 @@ export default function App() {
     body = <LockedView state={state} goal={goal} onGoal={setGoal} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
   } else {
     viewKey = 'mismatch'
-    body = <MismatchView history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
+    body = <MismatchView versionLabel={currentVersion.label} history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col bg-stone-100">
-        <Scoreboard version={version} state={state} history={history} goal={goal} onGoal={setGoal} onReset={reset} onVersion={setVersion} page={page} onPage={goPage} />
-        {version !== MAIN_VERSION ? (
-          <UnderConstruction version={versionById(version)} onVersion={setVersion} />
-        ) : page === 'home' ? (
-          <div className="flex flex-1 flex-col md:px-6 md:py-6">
+    <div className="flex min-h-dvh flex-col bg-stone-100">
+      <Scoreboard version={version} state={state} history={history} goal={goal} onGoal={setGoal} onReset={reset} onVersion={onVersion} page={page} onPage={onPage} />
+      {!live ? (
+        <UnderConstruction version={currentVersion} onVersion={onVersion} />
+      ) : page === 'home' ? (
+        <div className="flex flex-1 flex-col md:px-6 md:py-6">
+          <motion.main
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
+          >
+            <Dashboard
+              versionLabel={currentVersion.label}
+              goal={goal}
+              onGoal={setGoal}
+              onStart={() => onPage('deck')}
+              onPage={onPage}
+              startLabel={resumeLabel(state, history.length)}
+            />
+          </motion.main>
+        </div>
+      ) : page === 'sequence' ? (
+        <SequenceListPage versionLabel={currentVersion.label} state={state} goal={goal} onGoal={setGoal} />
+      ) : page === 'faq' ? (
+        <FaqPage go={onPage} />
+      ) : page === 'about' ? (
+        <AboutPage go={onPage} />
+      ) : (
+        <div className="flex flex-1 flex-col md:px-6 md:py-6">
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <motion.main
+              key={viewKey}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
+              className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
             >
-              <Dashboard goal={goal} onGoal={setGoal} onStart={() => goPage('deck')} startLabel={resumeLabel(state, history.length)} />
+              {body}
             </motion.main>
+            {wide && <SidePanel versionLabel={currentVersion.label} state={state} history={history} goal={goal} onGoal={setGoal} onPage={onPage} />}
           </div>
-        ) : page === 'faq' ? (
-          <FaqPage go={goPage} />
-        ) : page === 'about' ? (
-          <AboutPage go={goPage} />
-        ) : (
-          <div className="flex flex-1 flex-col md:px-6 md:py-6">
-            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <motion.main
-                key={viewKey}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]"
-              >
-                {body}
-              </motion.main>
-              {wide && <SidePanel state={state} history={history} goal={goal} onGoal={setGoal} onPage={goPage} />}
-            </div>
-          </div>
+        </div>
+      )}
+      {page !== 'deck' && <SiteFooter page={page} go={onPage} />}
+      <AnimatePresence>
+        {undoable && (
+          <motion.div
+            role="status"
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 24, opacity: 0 }}
+            transition={{ type: 'spring', bounce: 0.3, duration: 0.35 }}
+            className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
+          >
+            <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
+            <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink">
+              Batalkan
+            </button>
+          </motion.div>
         )}
-        {page !== 'deck' && <SiteFooter page={page} go={goPage} />}
-        <AnimatePresence>
-          {undoable && (
-            <motion.div
-              role="status"
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
-              transition={{ type: 'spring', bounce: 0.3, duration: 0.35 }}
-              className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
-            >
-              <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
-              <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink">
-                Batalkan
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+      </AnimatePresence>
+    </div>
   )
 }
 
@@ -198,7 +224,23 @@ const panel = 'hidden md:sticky md:top-6 rounded-2xl border-2 border-ink bg-whit
 const pad3 = (n: number) => String(n).padStart(3, '0')
 
 /** Panel kanan untuk tablet dan desktop. Isinya mengikuti tahap: cara pakai, posisi yang mungkin, atau urutan ke depan. */
-function SidePanel({ state, history, goal, onGoal, onPage }: { state: TrackerState; history: string[]; goal: Goal; onGoal: (g: Goal) => void; onPage: (p: Page) => void }) {
+function SidePanel({
+  versionLabel,
+  state,
+  history,
+  goal,
+  onGoal,
+  onPage,
+}: {
+  versionLabel: string
+  state: TrackerState
+  history: string[]
+  goal: Goal
+  onGoal: (g: Goal) => void
+  onPage: (p: Page) => void
+}) {
+  const { deckChances } = useEngine()
+
   if (state.kind === 'locked') {
     const { deck, direction, currentPosition } = state.match
     return (
@@ -245,11 +287,11 @@ function SidePanel({ state, history, goal, onGoal, onPage }: { state: TrackerSta
   return (
     <aside className={`${panel} space-y-5 md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
       <GoalSummary goal={goal} onClear={() => onGoal(DEFAULT_GOAL)} />
-      <a href={PAGE_PATH.home} onClick={linkClick(() => onPage('home'))} className="flex h-11 items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black">
+      <a href={PAGE_PATH.home + window.location.hash} onClick={linkClick(() => onPage('home'))} className="flex h-11 items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black">
         Ubah incaran di Beranda
       </a>
-      <DeckMap goal={goal} />
-      <HowTo />
+      <DeckMap goal={goal} onPage={onPage} />
+      <HowTo versionLabel={versionLabel} />
     </aside>
   )
 }

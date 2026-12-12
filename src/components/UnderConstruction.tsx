@@ -1,9 +1,12 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { MAIN_VERSION, versionById, type Version, type VersionId } from '@/lib/version'
+import { MAIN_VERSION, VERSIONS, versionById, type Version, type VersionId } from '@/lib/version'
 
 const REPO = 'https://github.com/i7i7s/sequence-list-animal-kaiser-plus-'
 const OFFICIAL_NEWS = 'https://bandainamco-am.co.jp/am/vg/akplus/news/'
 const MAIN_LABEL = versionById(MAIN_VERSION).label
+const LIVE_LABELS = VERSIONS.filter((v) => v.status === 'live')
+  .map((v) => v.label)
+  .join(' dan ')
 
 /** Halaman untuk versi yang belum bisa dilacak: sudah rilis tapi datanya belum ada, atau memang belum rilis. */
 export function UnderConstruction({ version, onVersion }: { version: Version; onVersion: (v: VersionId) => void }) {
@@ -22,7 +25,7 @@ export function UnderConstruction({ version, onVersion }: { version: Version; on
       }
     : {
         title: `${version.label} sedang dibangun`,
-        body: `Mesin ${version.label} mulai beroperasi sejak ${version.since}, tapi daftar urutan kartunya belum masuk ke sini. Yang sudah bisa dilacak sekarang baru ${MAIN_LABEL}.`,
+        body: `Mesin ${version.label} mulai beroperasi sejak ${version.since}, tapi daftar urutan kartunya belum masuk ke sini. Yang sudah bisa dilacak sekarang ${LIVE_LABELS}.`,
         rows: [
           [`Daftar kartu ${version.label}`, 'Belum ada'],
           ['Urutan kartu per deck', 'Belum ada'],

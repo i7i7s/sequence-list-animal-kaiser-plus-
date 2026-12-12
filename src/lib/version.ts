@@ -10,7 +10,7 @@ export type VersionStatus = 'live' | 'building' | 'upcoming'
 export const VERSIONS = [
   { id: 'v1', label: 'Ver. 1', badge: 'V1', status: 'building', since: 'Februari 2025' },
   { id: 'v2', label: 'Ver. 2', badge: 'V2', status: 'building', since: 'Juni 2025' },
-  { id: 'v3', label: 'Ver. 3', badge: 'V3', status: 'building', since: 'Desember 2025' },
+  { id: 'v3', label: 'Ver. 3', badge: 'V3', status: 'live', since: 'Desember 2025' },
   { id: 'v4', label: 'Ver. 4', badge: 'V4', status: 'live', since: 'Juni 2026' },
   { id: 'v5', label: 'Ver. 5', badge: 'V5', status: 'upcoming', since: undefined },
   { id: 'v6', label: 'Ver. 6', badge: 'V6', status: 'upcoming', since: undefined },
@@ -23,6 +23,11 @@ export type VersionId = Version['id']
 export const MAIN_VERSION: VersionId = 'v4'
 
 export const versionById = (id: VersionId): Version => VERSIONS.find((v) => v.id === id)!
+
+export const isLive = (id: VersionId): boolean => versionById(id).status === 'live'
+
+/** Awalan kunci localStorage per versi. Ver. 4 tetap 'ak4' agar catatan lama tidak hilang. */
+export const storagePrefix = (id: VersionId): string => `ak${id.slice(1)}`
 
 function readVersion(): VersionId {
   const hash = window.location.hash.slice(1).toLowerCase()

@@ -6,12 +6,12 @@
   <a href="LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/badge/lisensi-MIT-161412?style=flat-square"></a>
   <img alt="React 19" src="https://img.shields.io/badge/React-19-161412?style=flat-square&logo=react">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-161412?style=flat-square&logo=typescript">
-  <img alt="142 tes lulus" src="https://img.shields.io/badge/tes-142%20lulus-15803d?style=flat-square">
+  <img alt="148 tes lulus" src="https://img.shields.io/badge/tes-148%20lulus-15803d?style=flat-square">
 </p>
 
-# AK+ Ver. 4 Sequence Tracker
+# AK+ Sequence Tracker (Ver. 3 dan Ver. 4)
 
-Aplikasi web untuk pemain **Animal Kaiser Plus+ Ver. 4** di arena seperti Timezone atau Amazone. Catat kartu yang keluar dari mesin, lalu aplikasi ini menunjukkan:
+Aplikasi web untuk pemain **Animal Kaiser Plus+ Ver. 3 dan Ver. 4** di arena seperti Timezone atau Amazone. Catat kartu yang keluar dari mesin, lalu aplikasi ini menunjukkan:
 
 - **posisi mesin**: Deck A, B, C, atau D, dan nomor 1 sampai 150;
 - **kartu yang keluar berikutnya**;
@@ -29,10 +29,11 @@ Semua jalan di browser. Tidak perlu akun, tidak ada server, dan catatanmu tetap 
 | --- | --- |
 | `/` | Beranda: pilih kartu incaran, lihat hadiah utama dan isi tiap deck |
 | `/deck` | Catat kartu yang keluar dan ikuti urutan mesin |
+| `/urutan` | Daftar urutan lengkap 150 kartu untuk Deck A sampai D beserta ringkasan kelangkaan |
 | `/faq` | Pertanyaan yang sering ditanyakan |
 | `/tentang` | Cara kerja, sumber data, privasi, dan penafian |
 
-Pilihan versi memakai tanda pagar, misalnya `/#v2` untuk halaman Ver. 2.
+Pilihan versi memakai tanda pagar, misalnya `/#v3` untuk Ver. 3. Tanpa pagar, halaman membuka Ver. 4.
 
 ## Cara pakai
 
@@ -46,13 +47,13 @@ Kalau urutan yang dicatat tidak ada di Deck A sampai D, aplikasi menjelaskan kem
 
 Mesin tidak selalu mengeluarkan kartu dari nomor 1 ke 150. Kadang urutannya mundur, dari 150 ke 1. Aplikasi mencoba kedua arah sekaligus, jadi arah mesin ketahuan sendiri dari kartu yang dicatat.
 
-Kami menguji semua 1.200 titik awal (4 deck × 150 posisi × 2 arah):
+Kami menguji semua 1.200 titik awal di tiap versi (4 deck × 150 posisi × 2 arah):
 
-| Kartu yang perlu dicatat | Jumlah titik awal |
-| --- | --- |
-| 2 kartu | 814 (67,8%) |
-| 3 kartu | 372 (31,0%) |
-| 4 kartu | 14 (1,2%) |
+| Kartu yang perlu dicatat | Ver. 4 | Ver. 3 |
+| --- | --- | --- |
+| 2 kartu | 814 (67,8%) | 744 (62,0%) |
+| 3 kartu | 372 (31,0%) | 446 (37,2%) |
+| 4 kartu | 14 (1,2%) | 10 (0,8%) |
 
 Aplikasi sengaja **tidak pernah mengunci dengan 1 kartu**. Beberapa kartu langka, misalnya Siegfried, hanya muncul sekali di seluruh deck. Satu kartu salah ketuk bisa membuat posisi terkunci di tempat yang salah.
 
@@ -74,7 +75,7 @@ Aplikasi sengaja **tidak pernah mengunci dengan 1 kartu**. Beberapa kartu langka
 - Bisa dipasang di layar utama HP dan tetap terbuka tanpa sinyal setelah dibuka sekali.
 - Kartu incaran: pilih kartu terbaik di mesin (bawaan), satu jenis kelangkaan, atau satu kartu tertentu. Aplikasi menunjukkan deck mana yang punya kartu itu. Kalau mesinmu tidak punya, aplikasi memberi tahu deck lain yang punya dan menawarkan pilihan terbaik di mesin ini.
 - Beranda dengan kartu hadiah 3D yang miring mengikuti jari atau mouse. Gambar kartu bisa ditambah nanti lewat `src/lib/art.ts`.
-- Pilihan versi lewat kartu yang bisa digeser. Ver. 1 sampai 3 sudah rilis tapi datanya belum ada, Ver. 5 dan 6 belum rilis. Versi baru, termasuk kemungkinan seri Evolution, cukup ditambah di `src/lib/version.ts`.
+- Pilihan versi lewat kartu yang bisa digeser. Ver. 3 dan Ver. 4 sudah bisa dilacak dengan catatan tersimpan terpisah per versi. Ver. 1 dan Ver. 2 sudah rilis tapi datanya belum ada, Ver. 5 dan 6 belum rilis. Versi baru, termasuk kemungkinan seri Evolution, cukup ditambah di `src/lib/version.ts`.
 
 ## Menjalankan di komputer
 
@@ -83,7 +84,7 @@ Perlu Node.js 22 atau lebih baru.
 ```bash
 npm install
 npm run dev      # server pengembangan di http://localhost:5173
-npm test         # 142 unit test (Vitest)
+npm test         # 148 unit test (Vitest)
 npm run build    # hasil siap unggah di folder dist/
 ```
 
@@ -98,21 +99,24 @@ Proyek ini sudah punya `vercel.json` dan `netlify.toml`.
 
 ```
 src/
-  data/sequences.ts     600 slot (Deck A–D × 150) dan katalog 80 kartu beserta aliasnya
-  lib/predictor.ts      pencocokan melingkar mod 150, kandidat berikutnya, radar, pencarian
-  lib/predictor.test.ts uji semua 1.200 titik awal (dua arah), batas #150/#1, urutan tidak cocok, pencarian
+  data/sequences.ts     Ver. 4: 600 slot (Deck A–D × 150) dan katalog 80 kartu beserta aliasnya
+  data/v3.ts            Ver. 3: 600 slot (Deck A–D × 150) dan katalog 81 kartu beserta aliasnya
+  data/index.ts         daftar mesin pelacak per versi (v3 dan v4)
+  lib/engine.tsx        React Context untuk menyediakan mesin sesuai versi aktif
+  lib/predictor.ts      pabrik mesin pencocokan melingkar, kandidat berikutnya, radar, pencarian
+  lib/predictor.test.ts uji semua 1.200 titik awal (dua arah) untuk Ver. 3 dan Ver. 4
   lib/version.ts        daftar versi Animal Kaiser+, jadwal rilis, dan status datanya
   lib/wakeLock.ts       menjaga layar tetap menyala selama melacak
   lib/goal.ts           kartu incaran, kartu terbaik di mesin, dan letak kartu di tiap deck
-  lib/route.ts          alamat halaman: /, /deck, /faq, /tentang
+  lib/route.ts          alamat halaman: /, /deck, /urutan, /faq, /tentang
   lib/art.ts            tempat gambar kartu hadiah (masih kosong)
 public/sw.js            mode offline: halaman dari jaringan dulu, aset dari cache
-  components/           papan skor, papan kode dan pencarian nama, layar tiap tahap
+  components/           papan skor, papan kode, daftar urutan lengkap, layar tiap tahap
 ```
 
 ## Sumber data
 
-Urutan kartu diambil dari dokumen komunitas *Goods Archive: Animal Kaiser Plus+ Sequence List (Version 4)*. Kami memeriksa ulang datanya dan memperbaiki 32 salah ketik nama kartu agar cocok dengan kode resmi. Kalau kamu menemukan urutan yang berbeda di mesin, silakan buka *issue*.
+Daftar urutan kartu Ver. 3 (600 slot, 81 kartu unik, 36 perbaikan ejaan dan label) dan Ver. 4 (600 slot, 80 kartu unik, 32 perbaikan ejaan) sudah diperiksa ulang agar cocok dengan kode resmi. Kalau kamu menemukan urutan yang berbeda di mesin, silakan buka *issue*.
 
 ## Penafian
 

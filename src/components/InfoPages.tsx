@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
-import { MAIN_VERSION, versionById } from '@/lib/version'
 
 export const REPO = 'https://github.com/i7i7s/sequence-list-animal-kaiser-plus-'
-const MAIN_LABEL = versionById(MAIN_VERSION).label.replace(' ', ' ')
 
 type Go = (p: Page) => void
 
 /** Link antarhalaman: alamat asli untuk dibuka di tab baru, tanpa muat ulang untuk klik biasa. */
 function PageLink({ to, go, className, children }: { to: Page; go: Go; className?: string; children: ReactNode }) {
   return (
-    <a href={PAGE_PATH[to]} onClick={linkClick(() => go(to))} className={className}>
+    <a href={PAGE_PATH[to] + window.location.hash} onClick={linkClick(() => go(to))} className={className}>
       {children}
     </a>
   )
@@ -40,10 +38,14 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
   },
   {
     q: 'Apa itu Deck A, B, C, dan D?',
-    a: () => (
+    a: (go) => (
       <>
-        {MAIN_LABEL} punya 4 daftar urutan kartu. Tiap daftar berisi 150 kartu. Setiap mesin memakai salah satu daftar itu, dan kartu paling langka di tiap deck berbeda. Contohnya,
-        Siegfried (Ultra) hanya ada di Deck C.
+        Ver. 3 dan Ver. 4 masing-masing punya 4 daftar urutan kartu, dengan 150 kartu per deck. Setiap mesin memakai salah satu daftar itu, dan kartu paling langka di tiap deck berbeda.
+        Kamu bisa melihat seluruh isi tiap deck di halaman{' '}
+        <PageLink to="sequence" go={go} className={linkText}>
+          Daftar urutan
+        </PageLink>
+        .
       </>
     ),
   },
@@ -111,11 +113,11 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     a: () => <>Selama kamu mencatat kartu, aplikasi menjaga layar tetap menyala supaya tidak perlu membuka kunci HP di depan mesin. Layar kembali normal setelah kamu mengetuk Ulang.</>,
   },
   {
-    q: 'Bagaimana dengan Ver. 1 sampai 3, atau Ver. 5 dan 6?',
+    q: 'Bagaimana dengan Ver. 1 dan Ver. 2, atau Ver. 5 dan 6?',
     a: () => (
       <>
-        Ver. 1 sampai 3 sudah rilis, tapi daftar urutan kartunya belum masuk ke sini. Ver. 5 dan 6 belum rilis. Ketuk tombol versi di bagian atas untuk melihat kabarnya. Kalau kamu
-        punya daftar urutan versi lain, kirim lewat{' '}
+        Ver. 3 dan Ver. 4 sudah bisa dilacak. Ver. 1 dan Ver. 2 sudah rilis, tapi daftar urutan kartunya belum masuk ke sini. Ver. 5 dan 6 belum rilis. Ketuk tombol versi di bagian atas
+        untuk berpindah versi atau melihat kabarnya. Kalau kamu punya daftar urutan versi lain, kirim lewat{' '}
         <a href={`${REPO}/issues/new`} target="_blank" rel="noreferrer" className={linkText}>
           GitHub
         </a>
@@ -176,7 +178,7 @@ export function FaqPage({ go }: { go: Go }) {
 
 export function AboutPage({ go }: { go: Go }) {
   return (
-    <InfoShell title="Tentang aplikasi ini" lead={`Pelacak urutan kartu Animal Kaiser Plus+ ${MAIN_LABEL}, dibuat oleh penggemar untuk pemain di arena seperti Timezone.`}>
+    <InfoShell title="Tentang aplikasi ini" lead="Pelacak urutan kartu Animal Kaiser Plus+ (Ver. 3 dan Ver. 4), dibuat untuk pemain di arena seperti Timezone.">
       <div className="flex flex-col gap-6 text-[15px] font-medium leading-relaxed text-stone-800">
         <section>
           <h2 className="text-lg font-black text-ink">Cara kerjanya</h2>
@@ -188,26 +190,50 @@ export function AboutPage({ go }: { go: Go }) {
 
         <section>
           <h2 className="text-lg font-black text-ink">Seberapa cepat posisi ketahuan</h2>
-          <p className="mt-1">Kami menguji semua 1.200 kemungkinan titik awal (4 deck, 150 posisi, 2 arah):</p>
-          <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <p className="mt-1">Kami menguji semua 1.200 kemungkinan titik awal di tiap versi (4 deck, 150 posisi, 2 arah):</p>
+          <div className="mt-3 space-y-3">
             {[
-              ['2 kartu', '68%'],
-              ['3 kartu', '31%'],
-              ['4 kartu', '1%'],
-            ].map(([n, pct]) => (
-              <li key={n} className="rounded-xl border-2 border-ink bg-arena p-3">
-                <span className="block font-mono text-2xl font-black text-ink">{pct}</span>
-                <span className="block text-xs font-bold text-ink">cukup {n}</span>
-              </li>
+              {
+                label: 'Ver. 4',
+                rows: [
+                  ['2 kartu', '68%'],
+                  ['3 kartu', '31%'],
+                  ['4 kartu', '1%'],
+                ],
+              },
+              {
+                label: 'Ver. 3',
+                rows: [
+                  ['2 kartu', '62%'],
+                  ['3 kartu', '37%'],
+                  ['4 kartu', '1%'],
+                ],
+              },
+            ].map(({ label, rows }) => (
+              <div key={label}>
+                <div className="mb-1.5 text-xs font-black text-stone-600">{label}</div>
+                <ul className="grid grid-cols-3 gap-2 text-center">
+                  {rows.map(([n, pct]) => (
+                    <li key={n} className="rounded-xl border-2 border-ink bg-arena p-3">
+                      <span className="block font-mono text-2xl font-black text-ink">{pct}</span>
+                      <span className="block text-xs font-bold text-ink">cukup {n}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
 
         <section>
           <h2 className="text-lg font-black text-ink">Sumber data</h2>
           <p className="mt-1">
-            Urutan kartu diambil dari dokumen komunitas <span className="font-bold">Goods Archive: Animal Kaiser Plus+ Sequence List (Version 4)</span>. Datanya sudah diperiksa ulang
-            dan 32 salah ketik nama kartu sudah diperbaiki. Kalau urutan di mesin berbeda dengan aplikasi, tolong kabari kami.
+            Daftar urutan Ver. 3 (600 kartu, 81 kartu unik) dan Ver. 4 (600 kartu, 80 kartu unik) sudah diperiksa ulang dan salah ketik nama kartunya sudah diperbaiki agar cocok dengan
+            kode resmi. Kamu bisa melihat seluruh daftarnya di halaman{' '}
+            <PageLink to="sequence" go={go} className={linkText}>
+              Daftar urutan
+            </PageLink>
+            . Kalau urutan di mesin berbeda dengan aplikasi, tolong kabari kami.
           </p>
         </section>
 
@@ -249,6 +275,7 @@ export function AboutPage({ go }: { go: Go }) {
 const FOOTER_LINKS = [
   { to: 'home', label: 'Beranda' },
   { to: 'deck', label: 'Catat kartu' },
+  { to: 'sequence', label: 'Daftar urutan' },
   { to: 'faq', label: 'FAQ' },
   { to: 'about', label: 'Tentang' },
 ] as const satisfies readonly { to: Page; label: string }[]
@@ -273,7 +300,7 @@ export function SiteFooter({ page, go }: { page: Page; go: Go }) {
             GitHub
           </a>
         </nav>
-        <p className="max-w-md text-xs font-medium leading-relaxed">Proyek penggemar, tidak berafiliasi dengan Bandai Namco. Data urutan dari Goods Archive.</p>
+        <p className="max-w-md text-xs font-medium leading-relaxed">Proyek penggemar, tidak berafiliasi dengan Bandai Namco.</p>
       </div>
     </footer>
   )

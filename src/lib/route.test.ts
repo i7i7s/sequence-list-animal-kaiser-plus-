@@ -9,6 +9,7 @@ describe('pageFromPath', () => {
   it('ignores trailing slashes and letter case', () => {
     expect(pageFromPath('/deck/')).toBe('deck')
     expect(pageFromPath('/DECK')).toBe('deck')
+    expect(pageFromPath('/Urutan/')).toBe('sequence')
     expect(pageFromPath('/Tentang/')).toBe('about')
   })
 
