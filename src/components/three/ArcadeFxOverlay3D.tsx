@@ -104,13 +104,13 @@ export function ArcadeFxOverlay3D() {
           mesh.position.set(spread * 0.8, -3.1, (Math.random() - 0.5) * 1.4)
           addParticle({
             mesh,
-            vel: new THREE.Vector3(spread * 1.5 + (Math.random() - 0.5) * 1.2, 6.2 + Math.random() * 2.6, (Math.random() - 0.5) * 1.5),
-            spin: new THREE.Vector3(8 + Math.random() * 6, 12 + Math.random() * 8, (Math.random() - 0.5) * 5),
-            gravity: 13.5,
+            vel: new THREE.Vector3(spread * 1.2 + (Math.random() - 0.5) * 0.9, 5.2 + Math.random() * 2.1, (Math.random() - 0.5) * 1.2),
+            spin: new THREE.Vector3(5.5 + Math.random() * 4, 8.5 + Math.random() * 5, (Math.random() - 0.5) * 3.5),
+            gravity: 9.2,
             age: 0,
-            maxAge: 0.85 + Math.random() * 0.25,
+            maxAge: 1.15 + Math.random() * 0.3,
             mode: 'coin',
-            initialScale: 0.78 + Math.random() * 0.26,
+            initialScale: 0.78 + Math.random() * 0.24,
           })
         }
       } else if (event.type === 'lock') {
@@ -125,11 +125,11 @@ export function ArcadeFxOverlay3D() {
           mesh.position.set(0, 0.2, 0.4 - r * 0.4)
           addParticle({
             mesh,
-            vel: new THREE.Vector3(0, 0, 0.4),
-            spin: new THREE.Vector3(0.4, r === 0 ? 1.2 : -1.2, 1.5),
+            vel: new THREE.Vector3(0, 0, 0.3),
+            spin: new THREE.Vector3(0.3, r === 0 ? 0.9 : -0.9, 1.0),
             gravity: 0,
-            age: r * -0.08,
-            maxAge: 0.9,
+            age: r * -0.14,
+            maxAge: 1.35,
             mode: 'ring',
             initialScale: 0.45,
           })
@@ -150,13 +150,13 @@ export function ArcadeFxOverlay3D() {
           mesh.position.set(0, 0.2, 0.2)
           addParticle({
             mesh,
-            vel: new THREE.Vector3(Math.cos(angle) * speed, Math.sin(angle) * speed + 1.8, (Math.random() - 0.5) * 3),
-            spin: new THREE.Vector3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12),
-            gravity: 8.5,
+            vel: new THREE.Vector3(Math.cos(angle) * speed * 0.72, Math.sin(angle) * speed * 0.72 + 1.4, (Math.random() - 0.5) * 2.2),
+            spin: new THREE.Vector3((Math.random() - 0.5) * 7.5, (Math.random() - 0.5) * 7.5, (Math.random() - 0.5) * 7.5),
+            gravity: 4.8,
             age: 0,
-            maxAge: 0.95 + Math.random() * 0.35,
+            maxAge: 1.35 + Math.random() * 0.45,
             mode: 'shard',
-            initialScale: 0.65 + Math.random() * 0.7,
+            initialScale: 0.65 + Math.random() * 0.65,
           })
         }
       } else if (event.type === 'refill') {

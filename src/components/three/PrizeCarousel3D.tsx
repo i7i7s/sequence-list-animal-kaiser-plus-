@@ -198,7 +198,11 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
 
     const len = items.length
     let smoothIndex = activeRef.current
+    let indexVel = 0
+    let smoothHoverX = 0
+    let smoothHoverY = 0
     const flipAngles = items.map(() => 0)
+    const flipVels = items.map(() => 0)
 
     const shortestDelta = (idx: number, center: number) => {
       let d = idx - center
@@ -208,10 +212,23 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
     }
 
     const layoutCards = (time: number, dt: number) => {
+      // Fisika pegas teredam kritis untuk geser kartu yang terasa mulus dan berbobot
       let diff = activeRef.current - smoothIndex
       while (diff > len / 2) diff -= len
       while (diff < -len / 2) diff += len
-      smoothIndex += diff * (reduced ? 1 : Math.min(1, dt * 8.5))
+      if (reduced) {
+        smoothIndex = activeRef.current
+        indexVel = 0
+      } else {
+        const stiffness = 68
+        const damping = 15.5
+        indexVel += (diff * stiffness - indexVel * damping) * dt
+        smoothIndex += indexVel * dt
+      }
+
+      const hoverDecay = 1 - Math.exp(-6.5 * dt)
+      smoothHoverX = THREE.MathUtils.lerp(smoothHoverX, hoverX, hoverDecay)
+      smoothHoverY = THREE.MathUtils.lerp(smoothHoverY, hoverY, hoverDecay)
 
       for (let i = 0; i < len; i++) {
         const d = shortestDelta(i, smoothIndex)
@@ -221,19 +238,31 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
         const isSelected = selectedRef.current === items[i].card.code
 
         const targetFlip = i === activeRef.current && flippedRef.current ? Math.PI : 0
-        flipAngles[i] = reduced ? targetFlip : THREE.MathUtils.lerp(flipAngles[i], targetFlip, Math.min(1, dt * 9))
+        if (reduced) {
+          flipAngles[i] = targetFlip
+          flipVels[i] = 0
+        } else {
+          const fStiff = 52
+          const fDamp = 12.8
+          flipVels[i] += ((targetFlip - flipAngles[i]) * fStiff - flipVels[i] * fDamp) * dt
+          flipAngles[i] += flipVels[i] * dt
+        }
+
+        // Angkat kartu sedikit di udara saat sedang membalik 180 derajat
+        const flipArcY = Math.sin(Math.min(Math.PI, Math.max(0, flipAngles[i]))) * 0.24
+        const flipPushZ = Math.sin(Math.min(Math.PI, Math.max(0, flipAngles[i]))) * 0.28
 
         handle.selectMesh.visible = isSelected
         const x = d * 2.18
-        const z = isCenter ? 0.72 - absD * 0.9 : -0.45 - absD * 0.78
-        const floatY = reduced ? 0 : Math.sin(time * 2.1 + i * 0.9) * (isCenter ? 0.09 : 0.04)
+        const z = (isCenter ? 0.72 - absD * 0.9 : -0.45 - absD * 0.78) + flipPushZ
+        const floatY = (reduced ? 0 : Math.sin(time * 1.45 + i * 0.9) * (isCenter ? 0.08 : 0.035)) + flipArcY
         const scale = isCenter ? 1.1 - absD * 0.14 : Math.max(0.68, 0.92 - absD * 0.1)
 
         handle.group.position.set(x, floatY, z)
         handle.group.scale.setScalar(scale)
 
-        const rotY = -d * 0.44 + flipAngles[i] + (isCenter && !reduced ? hoverX * 0.28 + Math.sin(time * 1.1) * 0.08 : 0)
-        const rotX = isCenter && !reduced ? hoverY * 0.16 : 0
+        const rotY = -d * 0.44 + flipAngles[i] + (isCenter && !reduced ? smoothHoverX * 0.24 + Math.sin(time * 0.75) * 0.065 : 0)
+        const rotX = isCenter && !reduced ? smoothHoverY * 0.14 : 0
         handle.group.rotation.set(rotX, rotY, 0)
         handle.group.visible = absD < 3.4
       }
@@ -380,9 +409,8 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
               playSfx('coin-plus')
               emitFx({ type: 'coin', color: r.solid })
             }}
-            className={`h-11 shrink-0 rounded-xl border-2 border-ink px-4 text-xs font-black transition-transform active:scale-95 ${
-              isPicked ? 'bg-ink text-arena' : 'bg-arena text-ink'
-            }`}
+            className={`h-11 shrink-0 rounded-xl border-2 border-ink px-4 text-xs font-black transition-transform active:scale-95 ${isPicked ? 'bg-ink text-arena' : 'bg-arena text-ink'
+              }`}
           >
             {isPicked ? 'Sedang diincar ★' : 'Incar kartu ini'}
           </button>
@@ -404,9 +432,8 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
                   playSfx('card-flip')
                   setActive(i)
                 }}
-                className={`h-9 shrink-0 rounded-lg border-2 px-2.5 text-xs font-black transition-colors ${
-                  on ? 'border-ink bg-ink text-arena' : targeted ? 'border-ink bg-arena text-ink' : 'border-stone-300 bg-stone-50 text-stone-700 hover:border-ink'
-                }`}
+                className={`h-9 shrink-0 rounded-lg border-2 px-2.5 text-xs font-black transition-colors ${on ? 'border-ink bg-ink text-arena' : targeted ? 'border-ink bg-arena text-ink' : 'border-stone-300 bg-stone-50 text-stone-700 hover:border-ink'
+                  }`}
               >
                 {targeted ? '★ ' : ''}
                 {f.card.name}

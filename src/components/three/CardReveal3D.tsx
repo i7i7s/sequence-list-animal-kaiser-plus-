@@ -124,15 +124,15 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
     const dummy = new THREE.Object3D()
     for (let i = 0; i < SHARD_COUNT; i++) {
       const angle = (i / SHARD_COUNT) * Math.PI * 2 + Math.random() * 0.4
-      const speed = 1.6 + Math.random() * 2.8
+      const speed = 1.1 + Math.random() * 1.9
       shards.push({
         pos: new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, -0.2),
-        vel: new THREE.Vector3(Math.cos(angle) * speed, Math.sin(angle) * speed + 1.1, (Math.random() - 0.5) * 2.2),
+        vel: new THREE.Vector3(Math.cos(angle) * speed, Math.sin(angle) * speed + 0.85, (Math.random() - 0.5) * 1.6),
         rot: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6),
-        spin: new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9),
-        scale: 0.55 + Math.random() * 0.85,
+        spin: new THREE.Vector3((Math.random() - 0.5) * 5.5, (Math.random() - 0.5) * 5.5, (Math.random() - 0.5) * 5.5),
+        scale: 0.5 + Math.random() * 0.75,
         life: 0,
-        maxLife: 1.0 + Math.random() * 0.75,
+        maxLife: 1.65 + Math.random() * 0.95,
       })
     }
 
@@ -231,55 +231,57 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
       const dt = Math.min(clock.getDelta(), 0.05)
       elapsed += dt
 
-      // Fase kemunculan dramatis (0..1.15 detik): naik dari bawah sambil berputar 2 putaran penuh
-      const introT = Math.min(elapsed / 1.15, 1)
-      const easeOut = 1 - Math.pow(1 - introT, 3)
-      const introSpin = (1 - easeOut) * Math.PI * 4
-      const introRise = (1 - easeOut) * -1.45
-      const introScale = 0.58 + easeOut * 0.42
+      // Fase kemunculan megah & tidak terburu-buru (0..1.9 detik): 1 putaran 360° penuh dengan perlambatan halus
+      const introT = Math.min(elapsed / 1.9, 1)
+      const easeOut = 1 - Math.pow(1 - introT, 5)
+      const introSpin = (1 - easeOut) * Math.PI * 2
+      const introRise = (1 - easeOut) * -1.25
+      const introScale = 0.68 + easeOut * 0.32
 
       if (!dragging) {
-        dragRotY *= Math.pow(0.06, dt)
-        dragRotX *= Math.pow(0.06, dt)
+        dragRotY *= Math.exp(-2.8 * dt)
+        dragRotX *= Math.exp(-2.8 * dt)
       }
 
-      const idleRotY = Math.sin(elapsed * 1.15) * 0.24
-      const idleRotX = Math.cos(elapsed * 0.9) * 0.07
+      const idleRotY = Math.sin(elapsed * 0.78) * 0.2
+      const idleRotX = Math.cos(elapsed * 0.62) * 0.055
       const desiredY = introSpin + idleRotY + dragRotY + hoverX
       const desiredX = idleRotX + dragRotX + hoverY
 
-      targetRotY = THREE.MathUtils.lerp(targetRotY, desiredY, Math.min(1, dt * 9))
-      targetRotX = THREE.MathUtils.lerp(targetRotX, desiredX, Math.min(1, dt * 9))
+      const follow = 1 - Math.exp(-6.5 * dt)
+      targetRotY = THREE.MathUtils.lerp(targetRotY, desiredY, follow)
+      targetRotX = THREE.MathUtils.lerp(targetRotX, desiredX, follow)
 
-      cardHandle.group.rotation.set(targetRotX, targetRotY, Math.sin(elapsed * 1.1) * 0.025)
-      cardHandle.group.position.y = introRise + Math.sin(elapsed * 2.1) * 0.08
+      cardHandle.group.rotation.set(targetRotX, targetRotY, Math.sin(elapsed * 0.75) * 0.02)
+      cardHandle.group.position.y = introRise + Math.sin(elapsed * 1.45) * 0.07
       cardHandle.group.scale.setScalar(introScale)
 
-      // Animasi cincin aura berdenyut
-      const ringPulse = 0.96 + Math.sin(elapsed * 2.4) * 0.05
-      auraRing.scale.setScalar(introT < 1 ? 0.4 + easeOut * 0.65 : ringPulse)
-      auraRing.rotation.z = elapsed * 0.55
-      auraRing.rotation.x = Math.sin(elapsed * 0.9) * 0.22
-      outerRing.rotation.z = -elapsed * 0.35
-      outerRing.rotation.y = Math.cos(elapsed * 0.7) * 0.28
+      // Animasi cincin aura berdenyut tenang
+      const ringPulse = 0.97 + Math.sin(elapsed * 1.65) * 0.04
+      auraRing.scale.setScalar(introT < 1 ? 0.45 + easeOut * 0.55 : ringPulse)
+      auraRing.rotation.z = elapsed * 0.34
+      auraRing.rotation.x = Math.sin(elapsed * 0.6) * 0.18
+      outerRing.rotation.z = -elapsed * 0.22
+      outerRing.rotation.y = Math.cos(elapsed * 0.5) * 0.22
 
-      // Cahaya kilau foil bergerak melintasi permukaan kartu
-      sheenLight.position.x = Math.sin(elapsed * 1.6) * 2.8
-      sheenLight.position.y = Math.cos(elapsed * 1.2) * 1.9
+      // Cahaya kilau foil meluncur perlahan di permukaan kartu
+      sheenLight.position.x = Math.sin(elapsed * 1.05) * 2.8
+      sheenLight.position.y = Math.cos(elapsed * 0.8) * 1.8
 
-      // Update partikel foil yang meledak lalu menghilang
+      // Update partikel foil melayang ringan
       let anyShardAlive = false
       for (let i = 0; i < SHARD_COUNT; i++) {
         const s = shards[i]
         s.life += dt
         if (s.life < s.maxLife) {
           anyShardAlive = true
-          s.vel.y -= 3.2 * dt
+          s.vel.y -= 1.45 * dt
+          s.vel.multiplyScalar(Math.exp(-0.45 * dt))
           s.pos.addScaledVector(s.vel, dt)
           s.rot.x += s.spin.x * dt
           s.rot.y += s.spin.y * dt
           s.rot.z += s.spin.z * dt
-          const fade = 1 - s.life / s.maxLife
+          const fade = Math.pow(1 - s.life / s.maxLife, 1.4)
           dummy.position.copy(s.pos)
           dummy.rotation.copy(s.rot)
           dummy.scale.setScalar(s.scale * fade)
