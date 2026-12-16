@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DECK_IDS } from '@/data/sequences'
-import { slotAt } from './predictor'
+import { advanceSlot, slotAt } from './predictor'
 import { FEATURED, RARITY_RANK, bestPicks, goalDecks, goalStatus, isGoal, locate } from './goal'
 
 describe('locate', () => {
@@ -29,7 +29,7 @@ describe('bestPicks', () => {
       for (const direction of [1, -1] as const) {
         const picks = bestPicks(deck, 75, direction, 10)
         expect(new Set(picks.map((p) => `${p.slot.deck}:${p.slot.code}`)).size).toBe(picks.length)
-        for (const p of picks) expect(p.slot).toBe(slotAt(deck, 75 + direction * p.distance))
+        for (const p of picks) expect(p.slot).toBe(advanceSlot(deck, 75, direction, p.distance))
         // Sisa kartu di deck aktif selalu muncul sebelum kartu hasil isi ulang
         const firstWrapped = picks.findIndex((p) => p.wrappedAround)
         if (firstWrapped !== -1) {

@@ -10,6 +10,7 @@ import {
   MIN_CARDS_TO_LOCK,
   DIRECTIONS,
   RADAR_RARITIES,
+  advanceSlot,
   deckChances,
   findMatches,
   nextCandidates,
@@ -48,7 +49,7 @@ function simulate(deck: DeckId, start: number, direction: Direction): LockResult
   const key = `${deck}${start}${direction === 1 ? '+' : '-'}`
   const history: string[] = []
   for (let i = 0; i < LOCK_CAP; i++) {
-    history.push(slotAt(deck, start + direction * i).code)
+    history.push(advanceSlot(deck, start, direction, i).code)
     const state = resolve(history)
     if (state.kind === 'mismatch') return { key, deck, start, direction, needed: null, sawMismatch: true }
     if (state.kind === 'locked') return { key, deck, start, direction, needed: history.length, sawMismatch: false }
@@ -81,11 +82,11 @@ describe('lock accuracy over every starting point (600-slot refill cycle A -> B 
     const ambiguous = new Set(AMBIGUOUS_STARTS)
     for (const r of results) {
       if (ambiguous.has(r.key)) continue
-      const history = Array.from({ length: r.needed as number }, (_, i) => slotAt(r.deck, r.start + r.direction * i).code)
+      const history = Array.from({ length: r.needed as number }, (_, i) => advanceSlot(r.deck, r.start, r.direction, i).code)
       const state = resolve(history)
       if (state.kind !== 'locked') throw new Error(`${r.key} did not lock`)
-      const curSlot = slotAt(r.deck, r.start + r.direction * (history.length - 1))
-      const nextSlot = slotAt(r.deck, r.start + r.direction * history.length)
+      const curSlot = advanceSlot(r.deck, r.start, r.direction, history.length - 1)
+      const nextSlot = advanceSlot(r.deck, r.start, r.direction, history.length)
       expect(state.match, r.key).toEqual({
         deck: curSlot.deck,
         direction: r.direction,
@@ -141,13 +142,11 @@ describe('a single card never locks', () => {
 })
 
 describe('cross-deck refill cycle (Deck A -> B -> C -> D -> A)', () => {
-  it('nextDeckOf cycles forward and backward across decks', () => {
-    expect(nextDeckOf('A', 1)).toBe('B')
-    expect(nextDeckOf('B', 1)).toBe('C')
-    expect(nextDeckOf('C', 1)).toBe('D')
-    expect(nextDeckOf('D', 1)).toBe('A')
-    expect(nextDeckOf('A', -1)).toBe('D')
-    expect(nextDeckOf('D', -1)).toBe('C')
+  it('nextDeckOf always cycles A -> B -> C -> D -> A', () => {
+    expect(nextDeckOf('A')).toBe('B')
+    expect(nextDeckOf('B')).toBe('C')
+    expect(nextDeckOf('C')).toBe('D')
+    expect(nextDeckOf('D')).toBe('A')
   })
 
   it('locks on [A149, A150] and refills into Deck B #1', () => {
@@ -258,8 +257,8 @@ describe('cross-deck refill cycle (Deck A -> B -> C -> D -> A)', () => {
   })
 })
 
-describe('reverse machines (#150 -> #1 across refills)', () => {
-  it('locks on [A2, A1] going backwards and crosses to Deck D #150', () => {
+describe('reverse machines (#150 -> #1) still refill A -> B -> C -> D -> A', () => {
+  it('locks on [A2, A1] going backwards and refills into Deck B #150', () => {
     const history = [slotAt('A', 2).code, slotAt('A', 1).code]
     const state = resolve(history)
     expect(state.kind).toBe('locked')
@@ -270,10 +269,10 @@ describe('reverse machines (#150 -> #1 across refills)', () => {
       startDeck: 'A',
       startPosition: 2,
       currentPosition: 1,
-      nextDeck: 'D',
+      nextDeck: 'B',
       nextPosition: 150,
     })
-    expect(state.next).toBe(slotAt('D', 150))
+    expect(state.next).toBe(slotAt('B', 150))
   })
 
   it('the same cards read in the other order lock forward instead', () => {
@@ -283,12 +282,12 @@ describe('reverse machines (#150 -> #1 across refills)', () => {
     expect(reverse.kind === 'locked' && reverse.match.direction).toBe(-1)
   })
 
-  it('upcoming and rareRadar walk backwards across Deck C -> Deck B', () => {
-    expect(upcoming('C', 2, 3, -1)).toEqual([slotAt('C', 1), slotAt('B', 150), slotAt('B', 149)])
+  it('upcoming and rareRadar walk backwards inside a deck and refill forward to Deck D from C', () => {
+    expect(upcoming('C', 2, 3, -1)).toEqual([slotAt('C', 1), slotAt('D', 150), slotAt('D', 149)])
     for (const t of rareRadar('C', 2, -1)) {
-      expect(t.slot).toBe(slotAt('C', 2 - t.distance))
+      expect(t.slot).toBe(advanceSlot('C', 2, -1, t.distance))
       expect(t.wrappedAround).toBe(2 - t.distance < 1)
-      for (let d = 1; d < t.distance; d++) expect(slotAt('C', 2 - d).rarity).not.toBe(t.slot.rarity)
+      for (let d = 1; d < t.distance; d++) expect(advanceSlot('C', 2, -1, d).rarity).not.toBe(t.slot.rarity)
     }
   })
 })
@@ -491,12 +490,12 @@ describe('Ver. 3 engine & data integrity', () => {
           const history: string[] = []
           let locked = false
           for (let i = 0; i < LOCK_CAP; i++) {
-            history.push(v3.slotAt(deck, start + direction * i).code)
+            history.push(v3.advanceSlot(deck, start, direction, i).code)
             const st = v3.resolve(history)
             expect(st.kind, `${deck}${start}${direction === 1 ? '+' : '-'}`).not.toBe('mismatch')
             if (st.kind === 'locked') {
-              const cur = v3.slotAt(deck, start + direction * (history.length - 1))
-              const next = v3.slotAt(deck, start + direction * history.length)
+              const cur = v3.advanceSlot(deck, start, direction, history.length - 1)
+              const next = v3.advanceSlot(deck, start, direction, history.length)
               expect(st.match).toEqual({
                 deck: cur.deck,
                 direction,
@@ -521,11 +520,11 @@ describe('Ver. 3 engine & data integrity', () => {
     expect(maxNeeded).toBeLessThanOrEqual(4)
   })
 
-  it('handles Ver. 3 cross-deck refills (A#150 -> B#1 and D#1 -> C#150), aliases, and Special Ops Leo (A007E)', () => {
+  it('handles Ver. 3 cross-deck refills (A#150 -> B#1 and reverse D#1 -> A#150), aliases, and Special Ops Leo (A007E)', () => {
     const fwd = v3.resolve([v3.slotAt('A', 149).code, v3.slotAt('A', 150).code])
     expect(fwd.kind === 'locked' && fwd.next).toBe(v3.slotAt('B', 1))
     const rev = v3.resolve([v3.slotAt('D', 2).code, v3.slotAt('D', 1).code])
-    expect(rev.kind === 'locked' && rev.next).toBe(v3.slotAt('C', 150))
+    expect(rev.kind === 'locked' && rev.next).toBe(v3.slotAt('A', 150))
 
     expect(v3.searchCards('a7e')[0].code).toBe('A007E')
     expect(v3.searchCards('a7e')[0].name).toBe('Special Ops Leo')

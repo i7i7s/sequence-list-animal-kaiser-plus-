@@ -36,7 +36,7 @@ export type GoalStatus =
 
 /** Pabrik logika kartu incaran untuk satu mesin versi tertentu. */
 export function createGoalEngine(predictor: PredictorEngine) {
-  const { SEQUENCE_LENGTH, TOTAL_SLOTS, DECK_IDS, CARDS, slotAt } = predictor
+  const { SEQUENCE_LENGTH, TOTAL_SLOTS, DECK_IDS, CARDS, advanceSlot, slotAt } = predictor
 
   function isGoal(v: unknown): v is Goal {
     if (typeof v !== 'object' || v === null) return false
@@ -69,7 +69,7 @@ export function createGoalEngine(predictor: PredictorEngine) {
     const out: Pick[] = []
     for (let distance = 1; distance <= steps; distance++) {
       const raw = currentPosition + direction * distance
-      const slot = slotAt(deck, raw)
+      const slot = advanceSlot(deck, currentPosition, direction, distance)
       const key = `${slot.deck}:${slot.code}`
       if (seen.has(key)) continue
       seen.add(key)
@@ -108,8 +108,7 @@ export function createGoalEngine(predictor: PredictorEngine) {
     // Cari lintas siklus isi ulang penuh (Deck A -> B -> C -> D -> A, 600 kartu).
     let refill: Pick | undefined
     for (let distance = remainingInDeck + 1; distance <= TOTAL_SLOTS; distance++) {
-      const raw = currentPosition + direction * distance
-      const slot = slotAt(deck, raw)
+      const slot = advanceSlot(deck, currentPosition, direction, distance)
       if (match(slot)) {
         refill = { slot, distance, wrappedAround: true }
         break

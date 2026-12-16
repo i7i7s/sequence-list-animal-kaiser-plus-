@@ -55,7 +55,7 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
   const items = groupUpcoming(engine, deck, currentPosition, direction)
   const bestCode = bestPicks(deck, currentPosition, direction, 1)[0]?.slot.code
   const rareCount = items.filter((i) => i.kind === 'rare').length
-  const nextDeck = nextDeckOf(deck, direction)
+  const nextDeck = nextDeckOf(deck)
 
   const flip = (key: string) =>
     setFlipped((s) => {

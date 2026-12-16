@@ -106,15 +106,30 @@ export function createPredictor(data: SequenceData) {
   const presentRarities = new Set(ALL_CARDS.map((c) => c.rarity))
   const AVAILABLE_RARITIES: readonly CardRarity[] = RADAR_RARITIES.filter((r) => presentRarities.has(r))
 
-  /** Deck berikutnya saat isi ulang (maju: A -> B -> C -> D -> A, mundur: A -> D -> C -> B -> A). */
-  function nextDeckOf(deck: DeckId, direction: Direction = 1): DeckId {
+  /** Deck berikutnya saat isi ulang selalu berurutan maju: A -> B -> C -> D -> A (baik arah normal maupun kebalik). */
+  function nextDeckOf(deck: DeckId): DeckId {
     const idx = deckIndex.get(deck) ?? 0
-    return DECK_IDS[(idx + direction + DECK_IDS.length) % DECK_IDS.length]
+    return DECK_IDS[(idx + 1) % DECK_IDS.length]
   }
 
   /**
-   * Posisi 1-based mengikuti siklus isi ulang antar deck (Deck A #150 -> Deck B #1 -> ... -> Deck D #150 -> Deck A #1).
-   * Posisi < 1 berjalan mundur ke deck sebelumnya (Deck A #1 mundur -> Deck D #150).
+   * Maju `steps` langkah dari `(deck, position)` searah mesin (`1` = 1..150, `-1` = 150..1).
+   * Saat satu deck habis (#150 pada arah normal, atau #1 pada arah kebalik), isi ulang selalu lanjut ke deck berikutnya: A -> B -> C -> D -> A.
+   */
+  function advanceSlot(deck: DeckId, position: number, direction: Direction, steps: number): SequenceSlot {
+    const startDeckIdx = deckIndex.get(deck) ?? 0
+    const offsetInDeck = direction === 1 ? position - 1 : N - position
+    const total = offsetInDeck + steps
+    const deckOffset = Math.floor(total / N)
+    const posInDeck = ((total % N) + N) % N
+    const targetDeck = DECK_IDS[(((startDeckIdx + deckOffset) % DECK_IDS.length) + DECK_IDS.length) % DECK_IDS.length]
+    const targetPos = direction === 1 ? posInDeck + 1 : N - posInDeck
+    return DECK_SEQUENCES[targetDeck][targetPos - 1]
+  }
+
+  /**
+   * Posisi 1-based mengikuti siklus isi ulang maju (Deck A #150 -> Deck B #1 -> ... -> Deck D #150 -> Deck A #1).
+   * Untuk pergerakan searah mesin (termasuk arah kebalik `150 -> 1` yang tetap lanjut ke deck berikutnya), gunakan `advanceSlot`.
    */
   function slotAt(deck: DeckId, position: number): SequenceSlot {
     const base = (deckIndex.get(deck) ?? 0) * N
@@ -133,9 +148,9 @@ export function createPredictor(data: SequenceData) {
     for (const startDeck of DECK_IDS) {
       for (const direction of DIRECTIONS) {
         for (let start = 1; start <= N; start++) {
-          if (history.every((code, i) => slotAt(startDeck, start + direction * i).code === code)) {
-            const cur = slotAt(startDeck, start + direction * (history.length - 1))
-            const next = slotAt(startDeck, start + direction * history.length)
+          if (history.every((code, i) => advanceSlot(startDeck, start, direction, i).code === code)) {
+            const cur = advanceSlot(startDeck, start, direction, history.length - 1)
+            const next = advanceSlot(startDeck, start, direction, history.length)
             out.push({
               deck: cur.deck,
               direction,
@@ -193,10 +208,10 @@ export function createPredictor(data: SequenceData) {
   function rareRadar(deck: DeckId, currentPosition: number, direction: Direction = 1): RareRadarTarget[] {
     const found = new Map<CardRarity, RareRadarTarget>()
     for (let distance = 1; distance <= TOTAL_SLOTS; distance++) {
-      const raw = currentPosition + direction * distance
-      const slot = slotAt(deck, raw)
+      const slot = advanceSlot(deck, currentPosition, direction, distance)
+      const wrappedAround = direction === 1 ? currentPosition + distance > N : currentPosition - distance < 1
       if (slot.rarity !== 'NORMAL' && !found.has(slot.rarity)) {
-        found.set(slot.rarity, { slot, distance, wrappedAround: raw > N || raw < 1 })
+        found.set(slot.rarity, { slot, distance, wrappedAround })
       }
       if (found.size === AVAILABLE_RARITIES.length) break
     }
@@ -205,7 +220,7 @@ export function createPredictor(data: SequenceData) {
 
   /** Kartu-kartu setelah `currentPosition`, searah mesin, termasuk lanjut ke deck berikutnya saat isi ulang. */
   function upcoming(deck: DeckId, currentPosition: number, count: number, direction: Direction = 1): SequenceSlot[] {
-    return Array.from({ length: count }, (_, i) => slotAt(deck, currentPosition + direction * (i + 1)))
+    return Array.from({ length: count }, (_, i) => advanceSlot(deck, currentPosition, direction, i + 1))
   }
 
   /** Cari kartu. Kode di `prefer` (misalnya kandidat berikutnya) ditaruh paling atas. */
@@ -226,6 +241,7 @@ export function createPredictor(data: SequenceData) {
     CARDS,
     ALL_CARDS,
     nextDeckOf,
+    advanceSlot,
     slotAt,
     findMatches,
     nextCandidates,
@@ -246,6 +262,7 @@ export const {
   CARDS,
   ALL_CARDS,
   nextDeckOf,
+  advanceSlot,
   slotAt,
   findMatches,
   nextCandidates,
