@@ -31,6 +31,7 @@ Semua jalan di browser. Tidak perlu akun, tidak ada server, dan catatanmu tetap 
 | `/` | Beranda: pilih kartu incaran, jelajahi panggung hadiah utama 3D dan isi tiap deck |
 | `/deck` | Catat kartu yang keluar, lihat kartu terbaik 3D saat terkunci, dan ikuti urutan mesin |
 | `/urutan` | Daftar urutan lengkap 150 kartu untuk Deck A sampai D, tabel 4 deck yang bisa digeser di HP, dan pratinjau 3D kartu langka |
+| `/koleksi` | Tandai kartu yang sudah kamu punya per versi (Ver. 4: 84 kartu, Ver. 3: 81 kartu, sesuai daftar resmi Bandai Namco) dan lihat berapa kartu lagi untuk melengkapinya |
 | `/faq` | Pertanyaan yang sering ditanyakan |
 | `/tentang` | Cara kerja, sumber data, privasi, dan penafian |
 

@@ -195,13 +195,14 @@ const PAGE_TABS = [
   { id: 'home', label: 'Beranda' },
   { id: 'deck', label: 'Catat' },
   { id: 'sequence', label: 'Urutan' },
+  { id: 'collection', label: 'Koleksi' },
   { id: 'faq', label: 'FAQ' },
 ] as const satisfies readonly { id: Page; label: string }[]
 
 /** Tab halaman. Berupa link biasa, jadi alamat /deck atau /urutan bisa disimpan atau dibagikan. */
 function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => void; count: number }) {
   return (
-    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1.15fr_1fr_0.75fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-[27rem]">
+    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1fr_1fr_1fr_0.7fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-[33rem]">
       {PAGE_TABS.map((t) => {
         const on = page === t.id
         return (

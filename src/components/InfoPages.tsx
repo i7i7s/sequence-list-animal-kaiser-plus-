@@ -74,6 +74,20 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     ),
   },
   {
+    q: 'Bagaimana cara mencatat kartu yang sudah aku punya?',
+    a: (go) => (
+      <>
+        Buka halaman{' '}
+        <PageLink to="collection" go={go} className={linkText}>
+          Koleksi
+        </PageLink>
+        , lalu ketuk kartu yang sudah kamu punya. Daftarnya mengikuti daftar kartu resmi Bandai Namco: Ver. 4 berisi 84 kartu dan Ver. 3 berisi 81 kartu. Aplikasi
+        menghitung berapa kartu lagi untuk melengkapi satu versi, dan kartu yang belum kamu punya diberi letaknya di daftar urutan. Tanda koleksi disimpan terpisah per versi,
+        hanya di browsermu.
+      </>
+    ),
+  },
+  {
     q: 'Tebakan kartunya salah. Harus bagaimana?',
     a: () => (
       <>
@@ -273,6 +287,7 @@ const FOOTER_LINKS = [
   { to: 'home', label: 'Beranda' },
   { to: 'deck', label: 'Catat kartu' },
   { to: 'sequence', label: 'Daftar urutan' },
+  { to: 'collection', label: 'Koleksi' },
   { to: 'faq', label: 'FAQ' },
   { to: 'about', label: 'Tentang' },
 ] as const satisfies readonly { to: Page; label: string }[]

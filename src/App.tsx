@@ -10,6 +10,7 @@ import { UpcomingList } from '@/components/UpcomingList'
 import { BestPicks } from '@/components/BestPicks'
 import { Dashboard, DeckMap, GoalSummary, HowTo } from '@/components/Dashboard'
 import { SequenceListPage } from '@/components/SequenceListPage'
+import { CollectionPage } from '@/components/CollectionPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { UnderConstruction } from '@/components/UnderConstruction'
 import { ArcadeFxOverlay3D } from '@/components/three/ArcadeFxOverlay3D'
@@ -209,6 +210,8 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
         </div>
       ) : page === 'sequence' ? (
         <SequenceListPage versionLabel={currentVersion.label} state={state} goal={goal} onGoal={setGoal} />
+      ) : page === 'collection' ? (
+        <CollectionPage versionLabel={currentVersion.label} />
       ) : page === 'faq' ? (
         <FaqPage go={onPage} />
       ) : page === 'about' ? (

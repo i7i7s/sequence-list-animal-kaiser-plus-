@@ -1,12 +1,12 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 
 /**
- * Halaman aplikasi: beranda (dashboard), catat kartu, daftar urutan lengkap, FAQ, dan tentang.
+ * Halaman aplikasi: beranda (dashboard), catat kartu, daftar urutan lengkap, koleksi, FAQ, dan tentang.
  * Versi tetap memakai #v1, #v2, dan seterusnya. Alamat yang tidak dikenal kembali ke beranda.
  */
-export type Page = 'home' | 'deck' | 'sequence' | 'faq' | 'about'
+export type Page = 'home' | 'deck' | 'sequence' | 'collection' | 'faq' | 'about'
 
-export const PAGE_PATH: Record<Page, string> = { home: '/', deck: '/deck', sequence: '/urutan', faq: '/faq', about: '/tentang' }
+export const PAGE_PATH: Record<Page, string> = { home: '/', deck: '/deck', sequence: '/urutan', collection: '/koleksi', faq: '/faq', about: '/tentang' }
 
 export function pageFromPath(path: string): Page {
   const clean = path.toLowerCase().replace(/\/+$/, '') || '/'
