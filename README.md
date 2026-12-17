@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Animal Kaiser Plus+ Velvet Crimson Console: pelacak urutan mesin 4x150, log lapangan Ver. 5 Singapura, binder koleksi 1.664 kartu 20 versi, dan rekomendasi deck turnamen G-T-P" width="100%">
+  <img src="docs/banner-velvet-crimson.svg" alt="Animal Kaiser Plus+ Velvet Crimson Console: pelacak urutan mesin 4x150, log lapangan Ver. 5 Singapura, binder koleksi 1.664 kartu 20 versi, dan rekomendasi deck turnamen G-T-P" width="100%">
 </p>
 
 <p align="center">
@@ -30,11 +30,11 @@ Semua fitur berjalan langsung di browser tanpa akun dan tanpa server eksternal. 
 
 | Mode gelap (bawaan ruang arkade) | Mode terang (area mal terang dan rumah) |
 | --- | --- |
-| <img src="docs/screenshot-desktop.png" alt="Beranda Velvet Crimson Console dalam Mode Gelap menampilkan kartu pop-out A061 Siegfried, kapsul trio sinergi G-T-P, kartu hadiah utama, cincin progres binder 34 dari 84 kartu, dok kiri, dan rel 20 versi di kanan" width="480"> | <img src="docs/screenshot-light.png" alt="Beranda Velvet Crimson Console dalam Mode Terang dengan cangkang gading bersih, banner merah kaisar, dan kontras teks tinggi untuk ruangan terang" width="480"> |
+| <img src="docs/screenshot-velvet-dark.png" alt="Beranda Velvet Crimson Console dalam Mode Gelap menampilkan kartu pop-out A061 Siegfried, kapsul trio sinergi G-T-P, kartu hadiah utama, cincin progres binder 34 dari 84 kartu, dok kiri, dan rel 20 versi di kanan" width="480"> | <img src="docs/screenshot-light.png" alt="Beranda Velvet Crimson Console dalam Mode Terang dengan cangkang gading bersih, banner merah kaisar, dan kontras teks tinggi untuk ruangan terang" width="480"> |
 
 | Pelacak terkunci satu tangan di HP (`390x844`) | Pencatat lapangan AK+ Ver. 5 Singapura (`/deck#v5`) |
 | --- | --- |
-| <p align="center"><img src="docs/screenshot-mobile.png" alt="Tampilan ponsel saat posisi mesin terkunci di Deck C nomor 54 dengan sisa 3 koin menuju Ultra Rare Siegfried dan navigasi jempol di bagian bawah layar" width="250"></p> | <img src="docs/screenshot-fieldlog.png" alt="Mode Catat Tanpa Sequence untuk AK+ Ver. 5 Singapura dengan rekaman kartu keluar di Mesin A, jarak koin sejak Ultra Scorch, dan rantai urutan komunitas" width="540"> |
+| <p align="center"><img src="docs/screenshot-velvet-mobile.png" alt="Tampilan ponsel saat posisi mesin terkunci di Deck C nomor 54 dengan sisa 3 koin menuju Ultra Rare Siegfried dan navigasi jempol di bagian bawah layar" width="250"></p> | <img src="docs/screenshot-fieldlog.png" alt="Mode Catat Tanpa Sequence untuk AK+ Ver. 5 Singapura dengan rekaman kartu keluar di Mesin A, jarak koin sejak Ultra Scorch, dan rantai urutan komunitas" width="540"> |
 
 ### Rekomendasi deck turnamen G-T-P dan binder koleksi 20 versi
 

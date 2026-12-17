@@ -1,7 +1,7 @@
 // Service worker: aplikasi tetap bisa dibuka saat sinyal di mal hilang.
 // Halaman: ambil dari jaringan dulu supaya versi baru langsung terpakai, cadangan dari cache saat offline.
 // Aset (nama file berisi hash): ambil dari cache dulu, simpan saat pertama kali diambil.
-const CACHE = 'ak-tracker-v5'
+const CACHE = 'ak-velvet-crimson-v6'
 const SHELL = [
   '/',
   '/favicon.png',
