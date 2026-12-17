@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   BookMarked,
   CircleHelp,
+  Expand,
   Home,
   Moon,
   Plus,
   ScanLine,
   Search,
+  Shrink,
   Sun,
   Swords,
   TableProperties,
@@ -16,6 +18,7 @@ import {
 } from 'lucide-react'
 import { catalogFor, useOwnedCards } from '@/lib/collection'
 import { useEngine } from '@/lib/engine'
+import { useFullscreen } from '@/lib/fullscreen'
 import type { Goal } from '@/lib/goal'
 import type { TrackerState } from '@/lib/predictor'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
@@ -162,10 +165,10 @@ const BUTTON_GUIDE_ITEMS: readonly {
     desc: 'Warnanya sama dengan ikon di kartu asli: G (Guts) oranye, T (Tech) hijau, P (Power) kuning. Multi, Heavy, dan Speed adalah tipe kartu. Efek Miracle aktif kalau tipe Miracle sama dengan tipe hewan.',
   },
   {
-    badge: 'Cari / Gelap-Terang / Suara',
+    badge: 'Cari / Layar Penuh (F)',
     badgeStyle: 'bg-[#461A1F] text-[#FFF5F5] border border-[#B8626B]',
-    title: 'Tombol Alat di Pojok Kanan Atas',
-    desc: '"Cari" untuk mencari kode atau nama kartu seketika, "Gelap/Terang" untuk mengganti warna layar sesuai cahaya ruangan, dan ikon speaker untuk menyalakan atau mematikan suara efek.',
+    title: 'Tombol Alat & Mode Layar Penuh di Pojok Kanan Atas',
+    desc: '"Cari" untuk mencari kode atau nama kartu seketika, "Gelap/Terang" untuk mengganti tema warna, "Layar Penuh (F)" untuk membuka konsol memenuhi layar, dan ikon speaker untuk efek suara.',
   },
 ]
 
@@ -199,6 +202,7 @@ export function VelvetConsoleLayout({
   const toggleTheme = externalToggleTheme ?? internalTheme.toggleTheme
 
   const [soundOn, toggleSound] = useSoundEnabled()
+  const { isFullscreen, toggleFullscreen } = useFullscreen({ enableShortcut: true })
   const currentVersion: VersionInfo = versionById(version)
   const hasSeq = hasSequenceData(version)
   const { owned } = useOwnedCards(version)
@@ -317,13 +321,13 @@ export function VelvetConsoleLayout({
   const hash = getHashSuffix()
 
   return (
-    <div className="min-h-dvh bg-[var(--vc-backdrop)] px-2 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-2 sm:px-3.5 sm:pt-3.5 lg:p-5">
-      <div className="vc-console-shell mx-auto flex w-full max-w-[1440px] flex-col rounded-[28px] p-2.5 sm:p-3.5 lg:min-h-[calc(100dvh-2.5rem)] lg:rounded-[34px] lg:p-4">
+    <div className="min-h-dvh w-full bg-[var(--vc-shell-deep)] pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className="vc-console-shell flex min-h-dvh w-full flex-col p-2.5 sm:p-3.5 lg:p-4">
         <div className="flex flex-1 flex-col gap-3.5 lg:grid lg:grid-cols-[92px_minmax(0,1fr)_80px] lg:gap-4">
           {/* KOLOM KIRI (92px Desktop): Dok Menu Bernomor dengan Teks Jelas */}
           <aside
             aria-label="Navigasi konsol utama"
-            className="vc-dock-surface hidden rounded-[22px] px-1.5 py-3 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-4.5rem)] lg:flex-col lg:items-center lg:justify-between"
+            className="vc-dock-surface hidden rounded-[22px] px-1.5 py-3 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:items-center lg:justify-between"
           >
             <a
               href={PAGE_PATH.home + hash}
@@ -575,6 +579,22 @@ export function VelvetConsoleLayout({
 
                   <button
                     type="button"
+                    aria-pressed={isFullscreen}
+                    aria-label={isFullscreen ? 'Keluar layar penuh' : 'Masuk layar penuh'}
+                    title={isFullscreen ? 'Keluar layar penuh (Esc / F)' : 'Layar penuh (F)'}
+                    onClick={toggleFullscreen}
+                    className={`flex min-h-11 items-center gap-1.5 rounded-[11px] border px-2.5 text-xs font-extrabold transition-transform active:scale-95 ${
+                      isFullscreen
+                        ? 'border-[var(--vc-gold)] bg-[var(--vc-cream)] text-[var(--vc-cream-ink)]'
+                        : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
+                    }`}
+                  >
+                    {isFullscreen ? <Shrink className="size-4" aria-hidden="true" /> : <Expand className="size-4 text-[var(--vc-gold)]" aria-hidden="true" />}
+                    <span className="hidden xl:inline">{isFullscreen ? 'Keluar' : 'Layar Penuh'}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     aria-pressed={soundOn}
                     aria-label={soundOn ? 'Matikan efek suara' : 'Nyalakan efek suara'}
                     title={soundOn ? 'Suara efek aktif (klik untuk bisukan)' : 'Suara efek mati (klik untuk nyalakan)'}
@@ -624,7 +644,7 @@ export function VelvetConsoleLayout({
                 </ul>
               </nav>
 
-              {/* Pemilih Era & 20 Versi Berurutan (V1 -> V2 -> V3 -> V4 -> V5 SG -> V6) */}
+              {/* Pemilih Era & 21 Versi Berurutan (V1 -> V2 -> V3 -> V4 -> V5 SG -> V6) */}
               <div
                 id="vc-version-picker-bar"
                 className={`mt-2.5 border-t border-[var(--vc-border)]/60 pt-2.5 ${versionsBarOpen ? 'block' : 'block lg:hidden'}`}
@@ -703,10 +723,10 @@ export function VelvetConsoleLayout({
             {footer}
           </div>
 
-          {/* KOLOM KANAN (80px Desktop): Rel Kapsul Vertikal 20 Versi Berurutan (V1 -> V6, C1 -> C6, E1 -> E8) */}
+          {/* KOLOM KANAN (80px Desktop): Rel Kapsul Vertikal 21 Versi Berurutan (V1 -> V6, C1 -> C6, E1 -> E8 DX) */}
           <aside
-            aria-label="Pemilih 20 versi Animal Kaiser berurutan"
-            className="vc-dock-surface hidden rounded-[22px] p-1.5 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-4.5rem)] lg:flex-col lg:gap-2 lg:overflow-y-auto [scrollbar-width:thin]"
+            aria-label="Pemilih 21 versi Animal Kaiser berurutan"
+            className="vc-dock-surface hidden rounded-[22px] p-1.5 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:gap-2 lg:overflow-y-auto [scrollbar-width:thin]"
           >
             {ERAS.map((era) => {
               const list = versionsByEra(era)
@@ -761,7 +781,7 @@ export function VelvetConsoleLayout({
         aria-label="Navigasi jempol bawah berurutan"
         className="vc-dock-surface fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--vc-border-strong)] px-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 shadow-2xl sm:hidden"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-6 gap-1">
+        <ul className="grid w-full grid-cols-6 gap-1">
           {NAV_ITEMS.map(({ id, shortLabel, Icon }) => {
             const active = isNavActive(id)
             return (

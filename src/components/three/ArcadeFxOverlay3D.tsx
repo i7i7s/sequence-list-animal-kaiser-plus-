@@ -1,82 +1,55 @@
 import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
-import { subscribeFx, useReducedMotionPref, type ArcadeFxEvent } from '@/lib/three/fxBus'
+import { useSettings } from '@/lib/settings'
+import { subscribeFx, type ArcadeFxEvent } from '@/lib/three/fxBus'
 
-interface Particle {
-  mesh: THREE.Mesh
-  vel: THREE.Vector3
-  spin: THREE.Vector3
+interface Particle2D {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  size: number
+  rot: number
+  vRot: number
   gravity: number
   age: number
   maxAge: number
+  color: string
   mode: 'coin' | 'shard' | 'ring'
-  initialScale: number
 }
 
 /**
- * Lapisan efek 3D Three.js global bernuansa Emas Kaisar & Velvet Crimson.
- * Tidak menjalankan loop animasi saat diam (0 beban GPU) dan aktif seketika saat ada interaksi.
+ * Lapisan efek visual Canvas 2D ringan tanpa konteks WebGL permanen.
+ * Loop animasi berjalan hanya saat partikel aktif dan berhenti otomatis ketika selesai atau preferensi gerak dikurangi.
  */
 export function ArcadeFxOverlay3D() {
-  const hostRef = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotionPref()
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const { effectiveReducedMotion, effectiveGraphicsQuality } = useSettings()
+  const disabled = effectiveReducedMotion || effectiveGraphicsQuality === 'low'
 
   useEffect(() => {
-    const host = hostRef.current
-    if (!host || reduced) return
+    const canvas = canvasRef.current
+    if (!canvas || disabled) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
-    let renderer: THREE.WebGLRenderer
-    try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' })
-    } catch {
-      return
-    }
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.domElement.style.width = '100%'
-    renderer.domElement.style.height = '100%'
-    renderer.domElement.style.display = 'block'
-    host.innerHTML = ''
-    host.appendChild(renderer.domElement)
-
-    const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 40)
-    camera.position.set(0, 0, 10)
-
-    scene.add(new THREE.AmbientLight(0xfff5f5, 1.35))
-    const key = new THREE.DirectionalLight(0xfff3d1, 2.0)
-    key.position.set(3, 6, 8)
-    scene.add(key)
-
-    const goldRim = new THREE.PointLight(0xf59e0b, 10, 22)
-    goldRim.position.set(-4, 2, 5)
-    scene.add(goldRim)
-
-    const crimsonRim = new THREE.PointLight(0xe11d48, 8.5, 20)
-    crimsonRim.position.set(4, -2, 5)
-    scene.add(crimsonRim)
-
-    const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 20)
-    coinGeo.rotateX(Math.PI / 2)
-    const shardGeo = new THREE.OctahedronGeometry(0.18, 0)
-    const ringGeo = new THREE.TorusGeometry(0.8, 0.055, 12, 56)
-
-    const active: Particle[] = []
+    const active: Particle2D[] = []
     let raf = 0
     let lastTime = 0
+    let width = window.innerWidth || 360
+    let height = window.innerHeight || 640
 
     const resize = () => {
-      const w = window.innerWidth || 360
-      const h = window.innerHeight || 640
-      camera.aspect = w / h
-      camera.updateProjectionMatrix()
-      renderer.setSize(w, h, false)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth || 360
+      height = window.innerHeight || 640
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     resize()
     window.addEventListener('resize', resize)
 
-    const addParticle = (p: Particle) => {
-      scene.add(p.mesh)
+    const push = (p: Particle2D) => {
       active.push(p)
       if (!raf) {
         lastTime = performance.now()
@@ -86,163 +59,127 @@ export function ArcadeFxOverlay3D() {
 
     const spawn = (event: ArcadeFxEvent) => {
       if (document.hidden) return
+      const cx = width * 0.5
+      const cy = height * 0.52
 
       if (event.type === 'coin') {
         const tint = event.color ?? '#f59e0b'
-        const count = 6
-        for (let i = 0; i < count; i++) {
-          const mat = new THREE.MeshStandardMaterial({
-            color: i % 2 === 0 ? 0xf59e0b : new THREE.Color(tint),
-            emissive: 0xd97706,
-            emissiveIntensity: 0.36,
-            metalness: 0.85,
-            roughness: 0.2,
-            transparent: true,
-            opacity: 1,
-          })
-          const mesh = new THREE.Mesh(coinGeo, mat)
-          const spread = (i - (count - 1) / 2) * 0.72
-          mesh.position.set(spread * 0.8, -3.1, (Math.random() - 0.5) * 1.4)
-          addParticle({
-            mesh,
-            vel: new THREE.Vector3(spread * 1.2 + (Math.random() - 0.5) * 0.9, 5.2 + Math.random() * 2.1, (Math.random() - 0.5) * 1.2),
-            spin: new THREE.Vector3(5.5 + Math.random() * 4, 8.5 + Math.random() * 5, (Math.random() - 0.5) * 3.5),
-            gravity: 9.2,
+        for (let i = 0; i < 6; i++) {
+          const offset = (i - 2.5) * 34
+          push({
+            x: cx + offset,
+            y: height * 0.78,
+            vx: offset * 1.4 + (Math.random() - 0.5) * 70,
+            vy: -360 - Math.random() * 140,
+            size: 13 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 10,
+            gravity: 680,
             age: 0,
-            maxAge: 1.15 + Math.random() * 0.3,
+            maxAge: 0.9 + Math.random() * 0.25,
+            color: i % 2 === 0 ? '#f59e0b' : tint,
             mode: 'coin',
-            initialScale: 0.78 + Math.random() * 0.24,
           })
         }
       } else if (event.type === 'lock') {
-        const accent = new THREE.Color(event.color)
+        const accent = event.color || '#f59e0b'
         for (let r = 0; r < 2; r++) {
-          const mat = new THREE.MeshBasicMaterial({
-            color: r === 0 ? 0xf59e0b : accent,
-            transparent: true,
-            opacity: 0.9,
-          })
-          const mesh = new THREE.Mesh(ringGeo, mat)
-          mesh.position.set(0, 0.2, 0.4 - r * 0.4)
-          addParticle({
-            mesh,
-            vel: new THREE.Vector3(0, 0, 0.3),
-            spin: new THREE.Vector3(0.3, r === 0 ? 0.9 : -0.9, 1.0),
+          push({
+            x: cx,
+            y: cy,
+            vx: 0,
+            vy: 0,
+            size: 28,
+            rot: 0,
+            vRot: 0,
             gravity: 0,
-            age: r * -0.14,
-            maxAge: 1.35,
+            age: -r * 0.12,
+            maxAge: 0.85,
+            color: r === 0 ? '#f59e0b' : accent,
             mode: 'ring',
-            initialScale: 0.45,
           })
         }
-        for (let i = 0; i < 28; i++) {
-          const angle = (i / 28) * Math.PI * 2 + Math.random() * 0.25
-          const speed = 3.2 + Math.random() * 4.5
-          const mat = new THREE.MeshStandardMaterial({
-            color: i % 3 === 0 ? 0xf59e0b : i % 3 === 1 ? accent : 0xfff3d1,
-            emissive: accent,
-            emissiveIntensity: 0.36,
-            metalness: 0.85,
-            roughness: 0.2,
-            transparent: true,
-            opacity: 1,
-          })
-          const mesh = new THREE.Mesh(shardGeo, mat)
-          mesh.position.set(0, 0.2, 0.2)
-          addParticle({
-            mesh,
-            vel: new THREE.Vector3(Math.cos(angle) * speed * 0.72, Math.sin(angle) * speed * 0.72 + 1.4, (Math.random() - 0.5) * 2.2),
-            spin: new THREE.Vector3((Math.random() - 0.5) * 7.5, (Math.random() - 0.5) * 7.5, (Math.random() - 0.5) * 7.5),
-            gravity: 4.8,
+        for (let i = 0; i < 20; i++) {
+          const ang = (i / 20) * Math.PI * 2 + Math.random() * 0.2
+          const spd = 160 + Math.random() * 220
+          push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90,
+            size: 7 + Math.random() * 6,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 12,
+            gravity: 340,
             age: 0,
-            maxAge: 1.35 + Math.random() * 0.45,
+            maxAge: 1.05 + Math.random() * 0.3,
+            color: i % 3 === 0 ? '#f59e0b' : i % 3 === 1 ? accent : '#fff3d1',
             mode: 'shard',
-            initialScale: 0.65 + Math.random() * 0.65,
           })
         }
       } else if (event.type === 'refill') {
-        for (let i = 0; i < 16; i++) {
-          const mat = new THREE.MeshStandardMaterial({
-            color: i % 2 === 0 ? 0xf59e0b : 0xe11d48,
-            emissive: 0xd97706,
-            emissiveIntensity: 0.32,
-            metalness: 0.8,
-            roughness: 0.25,
-            transparent: true,
-            opacity: 1,
-          })
-          const mesh = new THREE.Mesh(coinGeo, mat)
-          mesh.position.set(-5.2 + i * 0.68, 3.2, (Math.random() - 0.5) * 1.2)
-          addParticle({
-            mesh,
-            vel: new THREE.Vector3(2.2, -3.2 - Math.random() * 1.8, 0),
-            spin: new THREE.Vector3(6, 10, 4),
-            gravity: 6.5,
-            age: -i * 0.025,
-            maxAge: 0.95,
+        for (let i = 0; i < 12; i++) {
+          push({
+            x: width * 0.18 + (i / 11) * (width * 0.64),
+            y: height * 0.18,
+            vx: 85 + (Math.random() - 0.5) * 40,
+            vy: 140 + Math.random() * 120,
+            size: 11,
+            rot: Math.random() * Math.PI,
+            vRot: 8,
+            gravity: 420,
+            age: -i * 0.02,
+            maxAge: 0.85,
+            color: i % 2 === 0 ? '#f59e0b' : '#dc4c4c',
             mode: 'coin',
-            initialScale: 0.6,
           })
         }
       } else if (event.type === 'pick') {
-        const mat = new THREE.MeshBasicMaterial({
-          color: event.color ? new THREE.Color(event.color) : 0xf59e0b,
-          transparent: true,
-          opacity: 0.72,
-        })
-        const mesh = new THREE.Mesh(ringGeo, mat)
-        mesh.position.set(0, -0.3, 0)
-        addParticle({
-          mesh,
-          vel: new THREE.Vector3(0, 0.6, 0),
-          spin: new THREE.Vector3(0.2, 1.4, 0.8),
+        push({
+          x: cx,
+          y: cy,
+          vx: 0,
+          vy: 0,
+          size: 20,
+          rot: 0,
+          vRot: 0,
           gravity: 0,
           age: 0,
-          maxAge: 0.42,
+          maxAge: 0.38,
+          color: event.color ?? '#f59e0b',
           mode: 'ring',
-          initialScale: 0.35,
         })
       } else if (event.type === 'mismatch') {
-        for (let i = 0; i < 20; i++) {
-          const mat = new THREE.MeshStandardMaterial({
-            color: i % 2 === 0 ? 0xe11d48 : 0x361317,
-            emissive: 0x991b1b,
-            emissiveIntensity: 0.3,
-            metalness: 0.5,
-            roughness: 0.35,
-            transparent: true,
-            opacity: 1,
-          })
-          const mesh = new THREE.Mesh(shardGeo, mat)
-          mesh.position.set((Math.random() - 0.5) * 4.5, 1.8 + Math.random() * 1.5, (Math.random() - 0.5) * 1.2)
-          addParticle({
-            mesh,
-            vel: new THREE.Vector3((Math.random() - 0.5) * 4.2, -1.5 - Math.random() * 2.5, (Math.random() - 0.5) * 2),
-            spin: new THREE.Vector3(10 * (Math.random() - 0.5), 10 * (Math.random() - 0.5), 10 * (Math.random() - 0.5)),
-            gravity: 11,
+        for (let i = 0; i < 14; i++) {
+          push({
+            x: cx + (Math.random() - 0.5) * 220,
+            y: cy * 0.65 + Math.random() * 60,
+            vx: (Math.random() - 0.5) * 180,
+            vy: 80 + Math.random() * 160,
+            size: 8 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 12,
+            gravity: 560,
             age: 0,
-            maxAge: 0.95 + Math.random() * 0.25,
+            maxAge: 0.8,
+            color: i % 2 === 0 ? '#dc4c4c' : '#843e46',
             mode: 'shard',
-            initialScale: 0.9 + Math.random() * 0.5,
           })
         }
       } else if (event.type === 'page') {
-        const mat = new THREE.MeshBasicMaterial({
-          color: 0xf87171,
-          transparent: true,
-          opacity: 0.52,
-        })
-        const mesh = new THREE.Mesh(ringGeo, mat)
-        mesh.position.set(0, 0.8, 0)
-        addParticle({
-          mesh,
-          vel: new THREE.Vector3(0, -0.4, 0),
-          spin: new THREE.Vector3(0.9, 0.4, 0.6),
+        push({
+          x: cx,
+          y: height * 0.4,
+          vx: 0,
+          vy: 0,
+          size: 26,
+          rot: 0,
+          vRot: 0,
           gravity: 0,
           age: 0,
-          maxAge: 0.36,
+          maxAge: 0.32,
+          color: '#f59e0b',
           mode: 'ring',
-          initialScale: 0.65,
         })
       }
     }
@@ -250,66 +187,71 @@ export function ArcadeFxOverlay3D() {
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05)
       lastTime = now
+      ctx.clearRect(0, 0, width, height)
 
       for (let i = active.length - 1; i >= 0; i--) {
         const p = active[i]
         p.age += dt
-        if (p.age < 0) {
-          p.mesh.visible = false
-          continue
-        }
-        p.mesh.visible = true
+        if (p.age < 0) continue
         const t = p.age / p.maxAge
         if (t >= 1) {
-          scene.remove(p.mesh)
-          ;(p.mesh.material as THREE.Material).dispose()
           active.splice(i, 1)
           continue
         }
-        p.vel.y -= p.gravity * dt
-        p.mesh.position.addScaledVector(p.vel, dt)
-        p.mesh.rotation.x += p.spin.x * dt
-        p.mesh.rotation.y += p.spin.y * dt
-        p.mesh.rotation.z += p.spin.z * dt
 
-        const mat = p.mesh.material as THREE.MeshBasicMaterial | THREE.MeshStandardMaterial
+        p.vy += p.gravity * dt
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.rot += p.vRot * dt
+
+        const alpha = p.mode === 'ring' ? (1 - t) * 0.72 : t > 0.65 ? (1 - t) / 0.35 : 1
+        ctx.save()
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+
         if (p.mode === 'ring') {
           const ease = 1 - Math.pow(1 - t, 3)
-          p.mesh.scale.setScalar(p.initialScale + ease * 4.8)
-          mat.opacity = (1 - t) * 0.85
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.size + ease * 150, 0, Math.PI * 2)
+          ctx.strokeStyle = p.color
+          ctx.lineWidth = Math.max(1.5, 4 * (1 - t))
+          ctx.stroke()
+        } else if (p.mode === 'coin') {
+          ctx.translate(p.x, p.y)
+          ctx.rotate(p.rot * 0.25)
+          const squashX = 0.4 + Math.abs(Math.cos(p.rot)) * 0.6
+          ctx.scale(squashX, 1)
+          ctx.beginPath()
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2)
+          ctx.fillStyle = p.color
+          ctx.fill()
+          ctx.lineWidth = 2
+          ctx.strokeStyle = '#fff3d1'
+          ctx.stroke()
         } else {
-          p.mesh.scale.setScalar(p.initialScale * (1 - t * 0.35))
-          mat.opacity = t > 0.65 ? (1 - t) / 0.35 : 1
+          ctx.translate(p.x, p.y)
+          ctx.rotate(p.rot)
+          ctx.fillStyle = p.color
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
         }
+        ctx.restore()
       }
-
-      renderer.render(scene, camera)
 
       if (active.length > 0) {
         raf = requestAnimationFrame(tick)
       } else {
         raf = 0
-        renderer.clear()
+        ctx.clearRect(0, 0, width, height)
       }
     }
 
     const unsub = subscribeFx(spawn)
-
     return () => {
       unsub()
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
-      active.forEach((p) => {
-        scene.remove(p.mesh)
-        ;(p.mesh.material as THREE.Material).dispose()
-      })
-      coinGeo.dispose()
-      shardGeo.dispose()
-      ringGeo.dispose()
-      renderer.dispose()
     }
-  }, [reduced])
+  }, [disabled])
 
-  if (reduced) return null
-  return <div ref={hostRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" />
+  if (disabled) return null
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 h-full w-full" />
 }

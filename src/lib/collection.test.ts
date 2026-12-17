@@ -14,18 +14,35 @@ import {
 } from './collection'
 
 describe('multi-era official catalog', () => {
-  it('has exact Bandai counts for AK+ v1..v4 and rich rosters across all 20 versions', () => {
-    expect(catalogFor('v1')).toHaveLength(78)
-    expect(catalogFor('v2')).toHaveLength(79)
-    expect(catalogFor('v3')).toHaveLength(81)
-    expect(catalogFor('v4')).toHaveLength(84)
-    expect(catalogFor('v5').length).toBeGreaterThanOrEqual(80)
-    expect(catalogFor('v6').length).toBeGreaterThanOrEqual(80)
+  it('has exact verified Bandai counts across all 21 versions', () => {
+    const expectedCounts: Record<string, number> = {
+      v1: 78,
+      v2: 79,
+      v3: 81,
+      v4: 84,
+      v5: 77,
+      v6: 80,
+      c1: 78,
+      c2: 79,
+      c3: 81,
+      c4: 80,
+      c5: 77,
+      c6: 80,
+      e1: 83,
+      e2: 81,
+      e3: 79,
+      e4: 80,
+      e5: 82,
+      e6: 82,
+      e7: 86,
+      e8: 86,
+      e8dx: 83,
+    }
 
-    expect(VERSIONS).toHaveLength(20)
+    expect(VERSIONS).toHaveLength(21)
     for (const v of VERSIONS) {
       const cards = catalogFor(v.id)
-      expect(cards.length, `version ${v.id} should not be empty`).toBeGreaterThanOrEqual(70)
+      expect(cards.length, `version ${v.id} exact count`).toBe(expectedCounts[v.id])
       const codes = cards.map((c) => c.code)
       expect(new Set(codes).size, `unique codes in ${v.id}`).toBe(codes.length)
       expect(cards.some((c) => c.category === 'ANIMAL'), `${v.id} animals`).toBe(true)
@@ -34,27 +51,91 @@ describe('multi-era official catalog', () => {
     }
   })
 
-  it('includes iconic Classic, Evolution, and AK+ Ver. 5 SG fighters and miracles', () => {
+  it('enforces exact verified rosters and excludes wrong-version fighters in V5, V6, Klasik, and Evolution', () => {
     const hasCard = (ver: Parameters<typeof catalogFor>[0], targetName: string) =>
       catalogFor(ver).some((c) => sameName(c.name) === sameName(targetName))
+    const byCode = (ver: Parameters<typeof catalogFor>[0], code: string) =>
+      catalogFor(ver).find((c) => c.code === code)
 
+    // AK+ Ver. 5 SG & Klasik Ver. 5 (Scorch Ultra; NO Atlas / Siegfried / Special Ops Leo; Lion is A001)
+    for (const v of ['v5', 'c5'] as const) {
+      expect(hasCard(v, 'Scorch')).toBe(true)
+      expect(hasCard(v, 'Vrede')).toBe(true)
+      expect(hasCard(v, 'King Cobra')).toBe(true)
+      expect(byCode(v, 'A001')?.name).toBe('Lion')
+      expect(hasCard(v, 'Atlas')).toBe(false)
+      expect(hasCard(v, 'Siegfried')).toBe(false)
+      expect(hasCard(v, 'Special Ops Leo')).toBe(false)
+    }
+
+    // AK+ Ver. 6 & Klasik Ver. 6 (Atlas Ultra; NO Siegfried / Scorch / Master Leo / Death Scorch)
+    for (const v of ['v6', 'c6'] as const) {
+      expect(hasCard(v, 'Atlas')).toBe(true)
+      expect(hasCard(v, 'Yokozuna')).toBe(true)
+      expect(hasCard(v, 'Vrede')).toBe(true)
+      expect(hasCard(v, 'Red Scorpion')).toBe(true)
+      expect(hasCard(v, 'Siegfried')).toBe(false)
+      expect(hasCard(v, 'Scorch')).toBe(false)
+      expect(hasCard(v, 'Master Leo')).toBe(false)
+      expect(hasCard(v, 'Death Scorch')).toBe(false)
+    }
+
+    // Klasik Ver. 1 & Evolution 1-5 spot checks
     expect(hasCard('c1', 'Lion')).toBe(true)
-    expect(hasCard('c5', 'Siegfried')).toBe(true)
-    expect(hasCard('c5', 'Scorch')).toBe(true)
-    expect(hasCard('c6', 'Master Leo')).toBe(true)
-    expect(hasCard('c6', 'Death Scorch')).toBe(true)
-    expect(hasCard('c6', 'Atlas')).toBe(true)
+    expect(hasCard('c3', 'Florida Bark Scorpion')).toBe(true)
     expect(hasCard('e1', 'Galleon')).toBe(true)
     expect(hasCard('e2', 'Master Blue')).toBe(true)
+    expect(hasCard('e2', 'Bateleur')).toBe(false)
     expect(hasCard('e3', 'Kaiser Coral')).toBe(true)
     expect(hasCard('e4', 'Mecha Lion')).toBe(true)
+    expect(byCode('e4', 'A157E')?.name).toBe('Regulus, Scorch Jr.')
     expect(hasCard('e5', 'Joker')).toBe(true)
-    expect(hasCard('e5', 'Forbidden Power')).toBe(true)
-    expect(hasCard('e7', 'Galleon')).toBe(true)
-    expect(hasCard('e8', 'Armageddon Vertus')).toBe(true)
-    expect(hasCard('e8', 'Mecha Shark')).toBe(true)
-    expect(hasCard('v5', 'Atlas')).toBe(true)
-    expect(hasCard('v5', 'Siegfried')).toBe(true)
+    expect(byCode('e5', 'A157E')?.name).toBe('Regulus, Scorch Jr.')
+    expect(byCode('e5', 'S124E')).toMatchObject({ name: 'Forbidden Power', rarity: 'GOLD' })
+    expect(byCode('e5', 'M139E')).toMatchObject({ name: 'Alien Egg Gold', rarity: 'GOLD' })
+    expect(hasCard('e5', 'Anaconda')).toBe(false)
+
+    // Evolution 6
+    expect(byCode('e6', 'A166E')?.name).toBe('Emperor Vertus')
+    expect(byCode('e6', 'A167E')?.name).toBe('Master Apollo')
+    for (const vs of ['VS01', 'VS02', 'VS03', 'VS04', 'VS05', 'VS06', 'VS07']) {
+      expect(byCode('e6', vs)).toBeDefined()
+    }
+    expect(byCode('e6', 'S133E')).toMatchObject({ name: 'Destructive Desire', rarity: 'GOLD' })
+    expect(byCode('e6', 'M148E')).toMatchObject({ name: 'Alien Egg Gold', rarity: 'GOLD' })
+    expect(hasCard('e6', 'Mecha Lion-Elite')).toBe(false)
+
+    // Evolution 7
+    expect(byCode('e7', 'A176E')?.name).toBe('Armageddon Vertus')
+    expect(byCode('e7', 'A196E')?.name).toBe('Admiral Eraser')
+    for (const kr of ['A177E', 'A178E', 'A179E', 'A180E', 'A181E', 'A182E', 'A183E']) {
+      expect(byCode('e7', kr)).toBeDefined()
+    }
+    expect(byCode('e7', 'S136E')?.name).toBe('Kaiser Fighters')
+    expect(byCode('e7', 'M155E')?.name).toBe('Alien Vault')
+    expect(hasCard('e7', 'Galleon')).toBe(false)
+    expect(hasCard('e7', 'Master Blue')).toBe(false)
+    expect(hasCard('e7', 'Master Icarus')).toBe(false)
+    expect(hasCard('e7', 'Master Jumbo')).toBe(false)
+
+    // Evolution 8
+    for (const top of ['A176E', 'A160E', 'A159E', 'A135E', 'A108E', 'A096E', 'A177E', 'A178E', 'A179E', 'A180E', 'A181E', 'A182E', 'A183E']) {
+      expect(byCode('e8', top)).toBeDefined()
+    }
+    expect(byCode('e8', 'VS08')).toBeUndefined()
+    expect(hasCard('e8', 'Siegfried')).toBe(false)
+
+    // Evolution 8 DX
+    for (let i = 8; i <= 20; i++) {
+      expect(byCode('e8dx', `VS${String(i).padStart(2, '0')}`)).toBeDefined()
+    }
+    for (const vs of ['VS02', 'VS03', 'VS04']) {
+      expect(byCode('e8dx', vs)).toBeDefined()
+    }
+    expect(byCode('e8dx', 'S136E')?.name).toBe('Kaiser Fighters')
+    expect(byCode('e8dx', 'M155E')?.name).toBe('Alien Vault')
+    expect(hasCard('e8dx', 'Armageddon Vertus')).toBe(false)
+    expect(hasCard('e8dx', 'Siegfried')).toBe(false)
   })
 
   it('maps every Ver. 3 and Ver. 4 catalog card to a card the machine dispenses', () => {

@@ -62,7 +62,7 @@ export function TopBar({
           <span className="min-w-0 leading-none">
             <span className="block truncate text-sm font-extrabold text-[var(--vc-text)] md:text-base">{current.label}</span>
             <span className="mt-0.5 block truncate text-[10px] font-bold text-[var(--vc-text-muted)]">
-              {open ? 'Pilih dari 20 versi' : STATUS_TEXT[current.status]}
+              {open ? 'Pilih dari 21 versi' : STATUS_TEXT[current.status]}
             </span>
           </span>
           <span className={`text-sm font-black leading-none text-[var(--vc-text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true">

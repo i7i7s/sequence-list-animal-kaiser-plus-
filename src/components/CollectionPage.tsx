@@ -50,7 +50,7 @@ interface Row {
 const RARITY_OPTIONS: readonly CardRarity[] = ['NORMAL', 'BRONZE', 'SILVER', 'ILLUSTRATION', 'GOLD', 'ULTRA']
 
 /**
- * Binder Koleksi Kartu Bergambar untuk seluruh 20 versi (AK+ Ver. 1-6 termasuk V5 SG, Klasik V1-V6, Evo 1-8 DX).
+ * Binder Koleksi Kartu Bergambar untuk seluruh 21 versi (AK+ Ver. 1-6 termasuk V5 SG, Klasik V1-V6, Evo 1-8 DX).
  * Menampilkan gambar kartu penuh, cincin MultiPetalRing, saringan kepemilikan & kategori, serta panel Tambah Kartu Baru.
  */
 export function CollectionPage({

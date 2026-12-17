@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { resolveCardArt } from '@/lib/art'
 import { useVersionId } from '@/lib/engine'
 import type { Card } from '@/lib/predictor'
@@ -45,6 +45,10 @@ export function CardArt({
   const version = useVersionId()
   const { primary, fallback } = resolveCardArt({ code: card.code, name: card.name }, version)
   const [stage, setStage] = useState<'primary' | 'fallback' | 'hidden'>('primary')
+
+  useEffect(() => {
+    setStage('primary')
+  }, [version, card.code])
 
   if ((!primary && !fallback) || stage === 'hidden') return null
   const src = stage === 'primary' ? (primary ?? fallback) : fallback

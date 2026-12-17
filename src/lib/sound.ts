@@ -87,6 +87,9 @@ export function playSfx(name: SfxName) {
   }
 }
 
+let pendingIntroPromise: Promise<boolean> | null = null
+let introAttemptToken = 0
+
 /**
  * Putar audio intro Arena 3D dari detik `offsetSeconds`.
  * Mengembalikan `true` jika browser mengizinkan pemutaran, atau `false` jika butuh ketukan user.
@@ -94,27 +97,49 @@ export function playSfx(name: SfxName) {
 export async function playIntroAudio(offsetSeconds = 0): Promise<boolean> {
   if (!enabled || typeof Audio === 'undefined') return false
   stopIntroAudio()
-  try {
-    const audio = new Audio(INTRO_URL)
-    audio.volume = INTRO_VOLUME
-    audio.preload = 'auto'
-    if (offsetSeconds > 0.05) {
-      audio.currentTime = offsetSeconds
+  const token = ++introAttemptToken
+  const run = (async () => {
+    try {
+      const audio = new Audio(INTRO_URL)
+      audio.volume = INTRO_VOLUME
+      audio.preload = 'auto'
+      if (offsetSeconds > 0.05) {
+        if (audio.readyState >= 1) {
+          audio.currentTime = offsetSeconds
+        } else {
+          audio.addEventListener(
+            'loadedmetadata',
+            () => {
+              try {
+                audio.currentTime = offsetSeconds
+              } catch {
+                // Abaikan jika gagal seek
+              }
+            },
+            { once: true },
+          )
+        }
+      }
+      introAudio = audio
+      await audio.play()
+      return true
+    } catch {
+      stopIntroAudio()
+      return false
+    } finally {
+      if (introAttemptToken === token) pendingIntroPromise = null
     }
-    introAudio = audio
-    await audio.play()
-    return true
-  } catch {
-    stopIntroAudio()
-    return false
-  }
+  })()
+  pendingIntroPromise = run
+  return run
 }
 
 export function isIntroAudioPlaying(): boolean {
-  return Boolean(introAudio && !introAudio.paused && !introAudio.ended)
+  return Boolean(pendingIntroPromise || (introAudio && !introAudio.paused && !introAudio.ended))
 }
 
 export function stopIntroAudio() {
+  pendingIntroPromise = null
   if (!introAudio) return
   try {
     introAudio.pause()

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { OFFICIAL_CATALOG } from '@/data/catalog'
 import { resolveCardArt } from '@/lib/art'
 import { RARITY } from '@/lib/look'
@@ -114,6 +114,9 @@ function CategoryCrestSvg({
 }) {
   const stage = CATEGORY_STAGE[category]
   const isRare = rarity !== 'NORMAL'
+  const uid = useId().replace(/:/g, '')
+  const bgId = `ak-bg-${category}-${uid}`
+  const sheenId = `ak-holo-sheen-${uid}`
 
   return (
     <svg
@@ -122,12 +125,12 @@ function CategoryCrestSvg({
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`ak-bg-${category}`} x1="0" y1="0" x2="0.85" y2="1">
+        <linearGradient id={bgId} x1="0" y1="0" x2="0.85" y2="1">
           <stop offset="0%" stopColor={stage.topGrad} />
           <stop offset="56%" stopColor={stage.midGrad} />
           <stop offset="100%" stopColor="#1C080B" />
         </linearGradient>
-        <linearGradient id="ak-holo-sheen" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FFF3D1" stopOpacity="0" />
           <stop offset="46%" stopColor="#FFF3D1" stopOpacity={isRare ? '0.18' : '0.06'} />
           <stop offset="54%" stopColor="#F59E0B" stopOpacity={isRare ? '0.14' : '0.04'} />
@@ -135,7 +138,7 @@ function CategoryCrestSvg({
         </linearGradient>
       </defs>
 
-      <rect width="140" height="200" fill={`url(#ak-bg-${category})`} />
+      <rect width="140" height="200" fill={`url(#${bgId})`} />
 
       {/* Bingkai ukir tipis ala kartu arkade fisik */}
       <rect
@@ -255,7 +258,7 @@ function CategoryCrestSvg({
       )}
 
       {/* Kilau foil diagonal halus pada kartu langka */}
-      <rect width="140" height="200" fill="url(#ak-holo-sheen)" />
+      <rect width="140" height="200" fill={`url(#${sheenId})`} />
     </svg>
   )
 }

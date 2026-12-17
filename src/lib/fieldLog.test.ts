@@ -32,11 +32,12 @@ function createMemoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('fieldLog non-sequence drop logger engine', () => {
-  it('memetakan kunci penyimpanan per versi dengan benar (ak5:field-log, ak1:field-log, ake8:field-log)', () => {
+  it('memetakan kunci penyimpanan per versi dengan benar (ak5:field-log, ak1:field-log, ake8:field-log, ake8dx:field-log)', () => {
     expect(fieldLogStorageKey('v5')).toBe('ak5:field-log')
     expect(fieldLogStorageKey('v1')).toBe('ak1:field-log')
     expect(fieldLogStorageKey('c6')).toBe('akc6:field-log')
     expect(fieldLogStorageKey('e8')).toBe('ake8:field-log')
+    expect(fieldLogStorageKey('e8dx')).toBe('ake8dx:field-log')
     expect(ownedStorageKey('v5')).toBe('ak5:owned')
     expect(MACHINE_SLOTS).toEqual(['A', 'B', 'C', 'D'])
   })

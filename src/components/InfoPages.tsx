@@ -21,7 +21,7 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     q: 'Konsol Animal Kaiser ini mencakup versi apa saja?',
     a: () => (
       <>
-        Konsol ini mendukung <strong>20 versi lintas 3 era</strong>: seri terbaru <strong>Animal Kaiser Plus+ (Ver. 1 sampai Ver. 6, termasuk Ver. 5 Singapura)</strong>, era
+        Konsol ini mendukung <strong>21 versi lintas 3 era</strong>: seri terbaru <strong>Animal Kaiser Plus+ (Ver. 1 sampai Ver. 6, termasuk Ver. 5 Singapura)</strong>, era
         orisinal <strong>Animal Kaiser Klasik (Ver. 1 sampai Ver. 6)</strong>, serta <strong>Animal Kaiser Evolution (Evo 1 sampai Evolution 8 DX)</strong>. Kamu dapat
         berpindah versi kapan saja lewat rel kapsul di sisi kanan layar desktop atau pemilih era di bagian atas layar ponsel.
       </>
@@ -130,7 +130,7 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
 
 function InfoShell({ title, eyebrow, lead, children }: { title: string; eyebrow: string; lead: ReactNode; children: ReactNode }) {
   return (
-    <main className="vc-card-surface mx-auto w-full max-w-4xl flex-1 rounded-[24px] p-5 sm:p-8">
+    <main className="vc-card-surface w-full flex-1 rounded-[24px] p-5 sm:p-8">
       <span className="font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--vc-gold)]">{eyebrow}</span>
       <h1 className="vc-font-display mt-1 text-2xl font-extrabold leading-tight text-[var(--vc-text)] sm:text-3xl">{title}</h1>
       <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--vc-text-muted)] sm:text-base">{lead}</p>
@@ -143,7 +143,7 @@ export function FaqPage({ go }: { go: Go }) {
   return (
     <InfoShell
       eyebrow="Panduan & Pertanyaan Umum"
-      title="Panduan Mesin, Koleksi 20 Versi, dan Strategi G-T-P"
+      title="Panduan Mesin, Koleksi 21 Versi, dan Strategi G-T-P"
       lead={
         <>
           Punya catatan urutan baru dari lapangan atau pertanyaan teknis lainnya?{' '}
@@ -183,7 +183,7 @@ export function AboutPage({ go }: { go: Go }) {
     <InfoShell
       eyebrow="Informasi Proyek"
       title="Tentang Velvet Crimson Colosseum Console"
-      lead="Konsol pelacak urutan kartu, binder koleksi 20 versi (Animal Kaiser Plus+ Ver. 1 sampai Evolution 8 DX), dan laboratorium perakit deck G-T-P untuk komunitas pemain."
+      lead="Konsol pelacak urutan kartu, binder koleksi 21 versi (Animal Kaiser Plus+ Ver. 1 sampai Evolution 8 DX), dan laboratorium perakit deck G-T-P untuk komunitas pemain."
     >
       <div className="flex flex-col gap-6 text-sm font-medium leading-relaxed text-[var(--vc-text-muted)] sm:text-[15px]">
         <section>
@@ -193,7 +193,7 @@ export function AboutPage({ go }: { go: Go }) {
             600 kartu (Deck A -&gt; B -&gt; C -&gt; D -&gt; A) di kedua arah sampai posisi mesin terkunci akurat.
           </p>
           <p className="mt-1.5">
-            2. <strong className="text-[var(--vc-text)]">Binder Koleksi 20 Versi &amp; Log Lapangan:</strong> Mengelola koleksi dari AK+ Ver. 1-6 (termasuk Ver. 5 Singapura),
+            2. <strong className="text-[var(--vc-text)]">Binder Koleksi 21 Versi &amp; Log Lapangan:</strong> Mengelola koleksi dari AK+ Ver. 1-6 (termasuk Ver. 5 Singapura),
             Klasik Ver. 1-6, hingga Evolution 1-8 DX lengkap dengan pencatat kartu keluar tanpa sequence untuk pemetaan komunitas di arena.
           </p>
           <p className="mt-1.5">

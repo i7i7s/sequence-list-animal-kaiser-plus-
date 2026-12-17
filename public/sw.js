@@ -1,17 +1,12 @@
 // Service worker: aplikasi tetap bisa dibuka saat sinyal di mal hilang.
 // Halaman: ambil dari jaringan dulu supaya versi baru langsung terpakai, cadangan dari cache saat offline.
-// Aset (nama file berisi hash): ambil dari cache dulu, simpan saat pertama kali diambil.
-const CACHE = 'ak-velvet-crimson-v7'
+// Aset statis ringan disimpan saat install; aset media besar dicache sesuai pemakaian agar pembaruan cepat.
+const CACHE = 'ak-velvet-crimson-v8'
 const SHELL = [
   '/',
   '/favicon.png',
   '/logo.png',
   '/art/card-back.jpg',
-  '/audio/intro-arena.mp3',
-  '/audio/deck-lock.mp3',
-  '/audio/card-flip.mp3',
-  '/audio/coin-plus.mp3',
-  '/audio/mismatch.mp3',
   '/manifest.webmanifest',
   '/icon-192.png',
 ]

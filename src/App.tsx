@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { EngineProvider, useEngine } from '@/lib/engine'
+import { readFieldLog } from '@/lib/fieldLog'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY, buzz } from '@/lib/look'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
@@ -16,13 +17,17 @@ import { SequenceListPage } from '@/components/SequenceListPage'
 import { CollectionPage } from '@/components/CollectionPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
 import { ArcadeFxOverlay3D } from '@/components/three/ArcadeFxOverlay3D'
-import { ArenaIntro3D } from '@/components/three/ArenaIntro3D'
+import { hasSeenIntro, markIntroSeen, useSettings } from '@/lib/settings'
 import { playIntroAudio, playSfx } from '@/lib/sound'
-import { emitFx, prefersReducedMotion } from '@/lib/three/fxBus'
+import { emitFx } from '@/lib/three/fxBus'
 import { useThemeMode, type ThemeMode } from '@/lib/theme'
 import { hasSequenceData, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
 import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
+
+const LazyArenaIntro3D = lazy(() =>
+  import('@/components/three/ArenaIntro3D').then((m) => ({ default: m.ArenaIntro3D })),
+)
 
 /** State yang bertahan saat halaman dimuat ulang, supaya catatan di mesin tidak hilang. */
 function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
@@ -34,7 +39,13 @@ function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
       return init
     }
   })
-  useEffect(() => localStorage.setItem(key, JSON.stringify(value)), [key, value])
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // Abaikan pada mode privat ketat
+    }
+  }, [key, value])
   return [value, setValue] as const
 }
 
@@ -91,9 +102,15 @@ function AppShell({
   onToggleTheme: () => void
 }) {
   const { CARDS, FEATURED, resolve, isGoal, bestPicks } = useEngine()
+  const { effectiveReducedMotion } = useSettings()
   const prefix = storagePrefix(version)
   const currentVersion = versionById(version)
   const hasSeq = hasSequenceData(version)
+  const fieldLogCount = useMemo(() => {
+    if (hasSeq) return 0
+    const fl = readFieldLog(version)
+    return fl.machines[fl.activeMachine].length
+  }, [hasSeq, version, page])
 
   const isHistory = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string' && c in CARDS)
 
@@ -103,9 +120,9 @@ function AppShell({
   const [manual, setManual] = useState(false)
   const [undoable, setUndoable] = useState<string[] | null>(null)
   const [introOpen, setIntroOpen] = useState(() => {
-    if (!hasSeq || page !== 'home' || prefersReducedMotion()) return false
+    if (!hasSeq || page !== 'home' || effectiveReducedMotion) return false
     try {
-      if (sessionStorage.getItem(INTRO_SEEN_KEY) === '1') return false
+      if (hasSeenIntro() || sessionStorage.getItem(INTRO_SEEN_KEY) === '1') return false
       const saved: unknown = JSON.parse(localStorage.getItem(`${prefix}:history`) ?? '[]')
       if (Array.isArray(saved) && saved.length > 0) return false
     } catch {
@@ -118,6 +135,7 @@ function AppShell({
 
   const finishIntro = () => {
     setIntroOpen(false)
+    markIntroSeen()
     try {
       sessionStorage.setItem(INTRO_SEEN_KEY, '1')
     } catch {
@@ -217,7 +235,9 @@ function AppShell({
   return (
     <>
       {introOpen && hasSeq && page === 'home' && (
-        <ArenaIntro3D version={version} versionLabel={currentVersion.label} items={FEATURED} onDone={finishIntro} />
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-[#190608]" />}>
+          <LazyArenaIntro3D version={version} versionLabel={currentVersion.label} items={FEATURED} onDone={finishIntro} />
+        </Suspense>
       )}
 
       <VelvetConsoleLayout
@@ -230,6 +250,7 @@ function AppShell({
         goal={goal}
         onGoal={setGoal}
         onReset={reset}
+        fieldLogCount={fieldLogCount}
         theme={theme}
         onToggleTheme={onToggleTheme}
         footer={page !== 'deck' ? <SiteFooter page={page} go={onPage} /> : undefined}
@@ -242,6 +263,7 @@ function AppShell({
             onStart={() => onPage('deck')}
             onPage={onPage}
             state={state}
+            introActive={introOpen}
             startLabel={resumeLabel(hasSeq, state, history.length)}
             onReplayIntro={
               hasSeq

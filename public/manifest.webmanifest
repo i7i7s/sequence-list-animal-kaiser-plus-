@@ -1,13 +1,12 @@
 {
   "name": "Animal Kaiser Plus+ Velvet Crimson Console",
   "short_name": "AK+ Console",
-  "description": "Pelacak urutan mesin 4x150, log lapangan Ver. 5 Singapura, binder koleksi 20 versi (Ver. 1 hingga Evo 8 DX), dan Rekomendasi Deck G-T-P.",
+  "description": "Pelacak urutan mesin 4x150, log lapangan Ver. 5 Singapura, binder koleksi 21 versi (Ver. 1 hingga Evo 8 DX), dan Rekomendasi Deck G-T-P.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f4d5d7",
+  "background_color": "#361317",
   "theme_color": "#361317",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -86,7 +86,7 @@ describe('recommendedDecks database & anti-slop integrity', () => {
     expect(deck('champ-siegfried-all-t-burst').animal.effectLabel).toContain('STR 8000 / HP 7000')
   })
 
-  it('menyediakan featuredDeckForVersion untuk seluruh 20 versi dari AK+ V1 hingga Evolution 8 DX', () => {
+  it('menyediakan featuredDeckForVersion untuk seluruh 21 versi dari AK+ V1 hingga Evolution 8 DX', () => {
     for (const v of VERSIONS) {
       const deck = featuredDeckForVersion(v.id)
       expect(deck.animal.category).toBe('ANIMAL')

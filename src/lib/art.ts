@@ -192,7 +192,7 @@ export interface ResolvedCardArt {
 }
 
 /**
- * Menentukan URL gambar kartu asli terbaik lintas seluruh 20 versi (AK+ v1..v6, Klasik c1..c6, Evolution e1..e8).
+ * Menentukan URL gambar kartu asli terbaik lintas seluruh 21 versi (AK+ v1..v6, Klasik c1..c6, Evolution e1..e8, e8dx).
  * Urutan prioritas:
  * 1. Pindaian resmi Bandai Namco (via artVersion/artCode yang valid, kode langsung v1..v4, atau pencocokan nama).
  * 2. Pindaian kartu asli arsip Wiki (externalImageUrl langsung maupun pencocokan nama bos Klasik/Evolution).

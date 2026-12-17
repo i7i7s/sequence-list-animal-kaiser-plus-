@@ -301,7 +301,7 @@ export function FieldLoggerView({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-5 px-3 py-4 sm:px-5 md:py-6">
+    <div className="flex w-full min-w-0 flex-1 flex-col gap-5 px-2 py-2 sm:px-3 md:py-4">
       {/* Kepala Mode Catat Tanpa Sequence */}
       <section
         aria-label={`Pencatat urutan lapangan ${displayLabel}`}

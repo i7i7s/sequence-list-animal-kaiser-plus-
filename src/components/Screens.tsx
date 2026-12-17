@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useEngine, useVersionId } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
@@ -8,7 +8,10 @@ import { emitFx } from '@/lib/three/fxBus'
 import { CardArt, CardButton, CodeBadge, RarityTag } from './CardButton'
 import { UpcomingList } from './UpcomingList'
 import { BestPicks } from './BestPicks'
-import { CardReveal3D } from './three/CardReveal3D'
+
+const LazyCardReveal3D = lazy(() =>
+  import('./three/CardReveal3D').then((m) => ({ default: m.CardReveal3D })),
+)
 
 const ghost =
   'min-h-14 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] text-sm font-extrabold text-[var(--vc-text)] transition-transform hover:border-[var(--vc-gold)] active:scale-95'
@@ -181,13 +184,21 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
             </div>
 
             <div className="p-3">
-              <CardReveal3D
-                version={version}
-                card={shownPick.slot}
-                revealKey={`${version}-${deck}-${shownPick.slot.code}`}
-                heightClass="h-64 sm:h-72"
-                compact
-              />
+              <Suspense
+                fallback={
+                  <div className="vc-shimmer flex h-64 w-full items-center justify-center rounded-[18px] border border-[var(--vc-border)] text-xs font-extrabold text-[var(--vc-text-muted)] sm:h-72">
+                    Menyiapkan kartu 3D...
+                  </div>
+                }
+              >
+                <LazyCardReveal3D
+                  version={version}
+                  card={shownPick.slot}
+                  revealKey={`${version}-${deck}-${shownPick.slot.code}`}
+                  heightClass="h-64 sm:h-72"
+                  compact
+                />
+              </Suspense>
 
               <div className="mt-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">

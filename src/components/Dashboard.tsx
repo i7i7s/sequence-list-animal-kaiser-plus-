@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Check, Play, Swords } from 'lucide-react'
 import {
   GTP_TAXONOMY,
@@ -21,7 +21,14 @@ import { hasSequenceData, versionById, type VersionInfo } from '@/lib/version'
 import type { CardCategory, CardRarity } from '@/types/sequence'
 import { CardArt, CardButton, RarityTag } from './CardButton'
 import { MultiPetalRing } from './MultiPetalRing'
-import { PrizeCarousel3D, type FeaturedPrize } from './three/PrizeCarousel3D'
+import type { FeaturedPrize } from './three/PrizeCarousel3D'
+
+const LazyPrizeCarousel3D = lazy(() =>
+  import('./three/PrizeCarousel3D').then((m) => ({ default: m.PrizeCarousel3D })),
+)
+const LazyImmersiveStageModal = lazy(() =>
+  import('./three/ImmersiveStageModal').then((m) => ({ default: m.ImmersiveStageModal })),
+)
 
 export interface TrioCardItem {
   code: string
@@ -55,6 +62,8 @@ interface Props {
   startLabel?: string
   /** Putar ulang intro sinematik arena 3D. */
   onReplayIntro?: () => void
+  /** Menahan pemasangan kanvas 3D kedua selama intro 3D sedang tampil penuh. */
+  introActive?: boolean
   /** Status pelacak saat ini bila disuplai dari induk. */
   state?: TrackerState
   /** Trio rekomendasi kustom opsional; bila kosong memakai trio unggulan per versi. */
@@ -140,6 +149,7 @@ export function Dashboard({
   onPage,
   startLabel,
   onReplayIntro,
+  introActive = false,
   state,
   trio,
 }: Props) {
@@ -263,6 +273,20 @@ export function Dashboard({
       fallbackUrl: art.direct,
     }
   }, [hasSeq, goal, CARDS, FEATURED, version, defaultDeck])
+
+  const initialStageIdx = useMemo(() => {
+    if (goal.kind !== 'card') return 0
+    const found = showcasePrizes.findIndex((p) => p.card.code === goal.code)
+    return found >= 0 ? found : 0
+  }, [goal, showcasePrizes])
+
+  const [activeStageIdx, setActiveStageIdx] = useState(initialStageIdx)
+  const [immersiveOpen, setImmersiveOpen] = useState(false)
+  const immersiveTriggerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    setActiveStageIdx(initialStageIdx)
+  }, [version, initialStageIdx])
 
   const lockedStatus = useMemo(() => {
     if (!hasSeq || !state || state.kind !== 'locked') return null
@@ -590,14 +614,49 @@ export function Dashboard({
                 </p>
               </div>
             </div>
-            <PrizeCarousel3D
-              version={version}
-              items={showcasePrizes}
-              selectedCode={hasSeq && goal.kind === 'card' ? goal.code : null}
-              onSelect={toggleCard}
-              onReplayIntro={hasSeq ? onReplayIntro : undefined}
-            />
+            {introActive ? (
+              <div className="vc-card-surface flex h-60 items-center justify-center rounded-[22px] bg-[#160507] text-xs font-extrabold text-[#fff3d1] sm:h-72 lg:h-[360px]">
+                Memutar intro arena 3D...
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="vc-card-surface vc-shimmer flex h-60 items-center justify-center rounded-[22px] text-xs font-extrabold text-[var(--vc-text-muted)] sm:h-72 lg:h-[360px]">
+                    Menyiapkan panggung kartu 3D...
+                  </div>
+                }
+              >
+                <LazyPrizeCarousel3D
+                  version={version}
+                  items={showcasePrizes}
+                  selectedCode={hasSeq && goal.kind === 'card' ? goal.code : null}
+                  activeIndex={activeStageIdx}
+                  onActiveChange={(_, idx) => setActiveStageIdx(idx)}
+                  onSelect={toggleCard}
+                  onReplayIntro={hasSeq ? onReplayIntro : undefined}
+                  onOpenImmersive={() => setImmersiveOpen(true)}
+                  showFooterCardInfo
+                />
+              </Suspense>
+            )}
           </section>
+
+          {immersiveOpen && showcasePrizes.length > 0 && (
+            <Suspense fallback={null}>
+              <LazyImmersiveStageModal
+                open={immersiveOpen}
+                version={version}
+                versionLabel={versionLabel}
+                items={showcasePrizes}
+                activeIndex={activeStageIdx}
+                selectedCode={hasSeq && goal.kind === 'card' ? goal.code : null}
+                onIndexChange={setActiveStageIdx}
+                onSelectTarget={toggleCard}
+                onClose={() => setImmersiveOpen(false)}
+                returnFocusTo={immersiveTriggerRef.current}
+              />
+            </Suspense>
+          )}
 
           {hasSeq && (
             <section className="vc-card-surface rounded-[22px] p-4 sm:p-5">

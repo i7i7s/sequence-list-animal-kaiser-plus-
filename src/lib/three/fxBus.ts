@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { readSettings, resolveEffectiveReducedMotion, useSettings } from '@/lib/settings'
 import type { DeckId } from '@/types/sequence'
 
 export type ArcadeFxEvent =
@@ -23,18 +24,14 @@ export function subscribeFx(fn: Listener): () => void {
 }
 
 export function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return resolveEffectiveReducedMotion(readSettings().reducedMotion)
 }
 
 export function useReducedMotionPref(): boolean {
-  const [reduced, setReduced] = useState(prefersReducedMotion)
+  const { effectiveReducedMotion } = useSettings()
+  const [reduced, setReduced] = useState(effectiveReducedMotion)
   useEffect(() => {
-    if (!window.matchMedia) return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(mq.matches)
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
+    setReduced(effectiveReducedMotion)
+  }, [effectiveReducedMotion])
   return reduced
 }

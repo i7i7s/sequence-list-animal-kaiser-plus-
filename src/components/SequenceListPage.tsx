@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useEngine, useVersionId } from '@/lib/engine'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { RARITY } from '@/lib/look'
@@ -9,7 +9,10 @@ import { emitFx } from '@/lib/three/fxBus'
 import { hasSequenceData, versionById, type VersionId } from '@/lib/version'
 import type { CardRarity, DeckId, SequenceSlot } from '@/types/sequence'
 import { CardArt, RarityTag } from './CardButton'
-import { CardReveal3D } from './three/CardReveal3D'
+
+const LazyCardReveal3D = lazy(() =>
+  import('./three/CardReveal3D').then((m) => ({ default: m.CardReveal3D })),
+)
 
 type RarityFilter = 'ALL' | 'RARE' | CardRarity
 
@@ -519,12 +522,20 @@ export function SequenceListPage({ versionLabel, state, goal, onGoal, onVersion,
               </button>
             </div>
             <div className="p-3.5">
-              <CardReveal3D
-                version={version}
-                card={previewSlot}
-                revealKey={`${version}-${previewSlot.deck}-${previewSlot.position}-${previewSlot.code}`}
-                heightClass="h-72"
-              />
+              <Suspense
+                fallback={
+                  <div className="vc-shimmer flex h-72 w-full items-center justify-center rounded-[18px] border border-[var(--vc-border)] text-xs font-extrabold text-[var(--vc-text-muted)]">
+                    Menyiapkan kartu 3D...
+                  </div>
+                }
+              >
+                <LazyCardReveal3D
+                  version={version}
+                  card={previewSlot}
+                  revealKey={`${version}-${previewSlot.deck}-${previewSlot.position}-${previewSlot.code}`}
+                  heightClass="h-72"
+                />
+              </Suspense>
               <div className="mt-3.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
