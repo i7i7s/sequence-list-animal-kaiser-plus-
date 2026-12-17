@@ -608,9 +608,9 @@ export function FieldLoggerView({
                     }}
                   >
                     <option value="">Otomatis / Tidak disetel</option>
-                    <option value="G">G (Guts / Hijau)</option>
-                    <option value="T">T (Tech / Biru)</option>
-                    <option value="P">P (Power / Merah)</option>
+                    <option value="G">G (Guts, ikon oranye)</option>
+                    <option value="T">T (Tech, ikon hijau)</option>
+                    <option value="P">P (Power, ikon kuning)</option>
                   </select>
                 </div>
 

@@ -59,7 +59,7 @@ const pad3 = (n: number) => String(n).padStart(3, '0')
 const TAB_ORDER: readonly { id: TabId; label: string; count?: number }[] = [
   {
     id: 'champion',
-    label: 'Juara Turnamen',
+    label: 'Meta Juara',
     count: RECOMMENDED_DECKS.filter((d) => d.group === 'champion').length,
   },
   {
@@ -69,7 +69,7 @@ const TAB_ORDER: readonly { id: TabId; label: string; count?: number }[] = [
   },
   {
     id: 'cross',
-    label: 'Lintas Versi (V1-Evo 8)',
+    label: 'Lintas Versi (AK+ V1-V4)',
     count: RECOMMENDED_DECKS.filter((d) => d.group === 'cross').length,
   },
   {
@@ -375,12 +375,12 @@ export function RecommendedDecksPage({
             </div>
 
             <h1 className="vc-font-display text-2xl font-extrabold leading-tight sm:text-3xl md:text-4xl">
-              Rekomendasi Deck G-T-P &amp; Meta Juara Turnamen
+              Rekomendasi deck dengan statistik kartu asli
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed opacity-95 sm:text-base">
-              Pilih racikan 3 kartu siap tanding dari juara turnamen Asia, 12 paket resmi Bandai
-              Namco, hingga kombinasi lintas versi V1 sampai Evolution 8 DX dan Ver. 5 Singapura.
+              Setiap deck berisi 1 Animal, 1 Strong, dan 1 Miracle. Level G-T-P, aura, dan tipe kartu diambil dari kartu cetak
+              resmi Bandai Namco. Efek Miracle aktif kalau tipe Miracle sama dengan tipe hewan.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">

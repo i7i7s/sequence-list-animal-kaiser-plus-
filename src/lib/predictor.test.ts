@@ -553,7 +553,7 @@ describe('official rare card artwork mapping (rareCardArt)', () => {
       expect(rareCardArt('v3', c.code, c.rarity)).toMatch(/^\/card-art\/v[34]\/[a-z0-9]+\.jpg$/)
     }
     expect(rareCardArt('v3', 'S047', 'SILVER')).toBe('/card-art/v3/s047e.jpg')
-    expect(rareCardArt('v3', 'M022', 'SILVER')).toBe('/card-art/v4/m022.jpg')
+    expect(rareCardArt('v3', 'M022', 'SILVER')).toBe('/card-art/v3/m046.jpg')
     expect(rareCardArt('v3', 'A007E', 'GOLD')).toBe('/card-art/v3/a007e.jpg')
     expect(rareCardArt('v3', 'A034', 'NORMAL')).toBeUndefined()
   })

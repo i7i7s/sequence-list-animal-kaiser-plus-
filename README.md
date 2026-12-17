@@ -26,6 +26,16 @@ Semua fitur berjalan langsung di browser tanpa akun dan tanpa server eksternal. 
 
 ## Pratinjau konsol Velvet Crimson
 
+### Tampilan terbaru: menu bernomor, cara pakai di Beranda, dan gambar kartu asli
+
+| Beranda dengan kartu cara pakai bernomor 1 sampai 6 | Rekomendasi deck dengan statistik kartu cetak asli |
+| --- | --- |
+| <img src="docs/screenshot-v3-home.png" alt="Beranda dengan kartu cara pakai bernomor 1 sampai 6 di bagian atas, menu samping bernomor, dan kartu Siegfried" width="480"> | <img src="docs/screenshot-v3-decks.png" alt="Halaman rekomendasi deck dengan gambar kartu asli dan level G, T, P yang sama dengan kartu cetak" width="480"> |
+
+| Tabel 150 kartu lengkap dengan gambar setiap kartu | Ponsel 390 piksel, mode terang |
+| --- | --- |
+| <img src="docs/screenshot-v3-sequence.png" alt="Tabel urutan 150 kartu Deck A sampai D, setiap baris menampilkan gambar kartu termasuk kartu Normal" width="480"> | <p align="center"><img src="docs/screenshot-v3-mobile-light.png" alt="Beranda di ponsel dalam mode terang dengan menu jempol bernomor" width="250"></p> |
+
 ### Mode gelap, mode terang, dan tampilan satu tangan di ponsel
 
 | Mode gelap (bawaan ruang arkade) | Mode terang (area mal terang dan rumah) |
@@ -60,7 +70,7 @@ Gunakan dok kiri di desktop atau bilah navigasi bawah di ponsel untuk berpindah 
 | --- | --- |
 | `/` | **Beranda konsol**: banner kartu incaran pop-out, kapsul trio sinergi G-T-P unggulan, deret hadiah utama + panggung 3D Three.js, serta cincin kelopak progres binder. |
 | `/deck` | **Catat Mesin**: pelacak posisi `4x150` untuk `AK+ Ver. 3` dan `Ver. 4`, atau **Mode Catat Tanpa Sequence (Field Logger)** untuk `Ver. 5 Singapura` dan 17 versi lainnya. |
-| `/rekomendasi` | **Deck Juara dan Lab G-T-P**: 32 racikan kartu siap tanding (10 Juara Turnamen Asia, 12 Resmi Bandai Namco, 10 Lintas Versi) serta meja perakit deck sendiri. |
+| `/rekomendasi` | **Deck Juara dan Lab G-T-P**: 32 racikan kartu siap tanding (10 Meta Juara, 12 Resmi Bandai Namco, 10 Lintas Versi AK+) serta meja perakit deck sendiri. |
 | `/koleksi` | **Binder Koleksi**: daftar kartu bergambar untuk 20 versi, saringan kartu yang belum dimiliki, rincian per kelangkaan, dan formulir tambah kartu temuan lapangan. |
 | `/urutan` | **Tabel 150 Slot**: peta lengkap 600 slot (`Deck A` sampai `Deck D` masing-masing 150 kartu) beserta penanda posisi terkunci dan pratinjau kartu langka 3D. |
 | `/faq` | **Panduan**: tanya jawab cara kerja urutan mesin, arti siklus isi ulang, serta rumus dasar G-T-P dan 3 tipe kartu Miracle. |
@@ -103,15 +113,12 @@ Untuk versi yang tabel urutan `4x150`-nya belum tersedia, seperti **AK+ Ver. 5 S
 
 Halaman `/rekomendasi` menggabungkan taksonomi pertarungan resmi Animal Kaiser dengan isi binder koleksimu:
 
-- **Keselarasan segitiga G-T-P**:
-  - **G (`Guts` / Hijau)**: fokus serangan pukulan dan daya tahan kombo konsisten.
-  - **T (`Tech` / Biru)**: fokus serangan teknik berkecepatan tinggi dan penguasaan slot biru.
-  - **P (`Power` / Merah)**: fokus daya rusak tunggal terbesar untuk menumbangkan lawan berdarah tebal.
-- **3 tipe kartu Miracle**:
-  - **`Multi`**: peluang pemicu efek paling stabil sepanjang pertandingan.
-  - **`Heavy`**: ledakan kerusakan besar untuk membalikkan keadaan dalam satu giliran.
-  - **`Speed`**: kendali putaran slot dan momentum serangan cepat.
-- **32 deck terkurasi + Lab G-T-P**: jelajahi **10 kombo Juara Turnamen** (Jepang, Singapura, Malaysia, Indonesia), **12 paket resmi Bandai Namco**, dan **10 kombo Lintas Versi (`Ver. 1` sampai `Evo 8 DX`)**. Di tab **Racik Sendiri (Lab G-T-P)**, pilih 1 kartu Animal, 1 Strong, dan 1 Miracle untuk menghitung skor sinergi (`0` sampai `100`), melihat kartu mana yang sudah ada di bindermu, atau menekan tombol incar untuk langsung melacak kartu yang kurang di mesin `Ver. 3` maupun `Ver. 4`.
+- **G-T-P sesuai ikon di kartu asli**:
+  - **G (`Guts Attack`, ikon oranye)**, **T (`Tech Attack`, ikon hijau)**, **P (`Power Attack`, ikon kuning)**.
+  - Jurus khas hewan ditandai bingkai kuning. Pilih Strong Card yang level-nya paling tinggi di slot itu.
+- **3 tipe kartu (Multi, Heavy, Speed)**: tercetak di pojok kanan bawah kartu Animal dan kartu Miracle. Efek Miracle aktif kalau tipe Miracle sama dengan tipe hewan.
+- **Data dari kartu cetak**: level G-T-P, aura Strong Card, tipe Match, dan efek Miracle Ver. 1 sampai Ver. 4 dibaca langsung dari 322 pindaian resmi Bandai Namco (`src/data/verifiedStats.ts`). Gambar kartu disimpan di `public/card-art/` supaya tetap tampil walau situs Bandai lambat.
+- **32 deck terkurasi + Lab G-T-P**: **12 paket resmi Bandai Namco** (sama persis dengan halaman rekomendasi deck resmi), **10 racikan juara dan meta**, dan **10 kombo Lintas Versi**. Deck era Evolution memakai kartu era Evolution saja, karena kartu lama tidak terbaca di mesin AK+. Di tab **Racik Sendiri (Lab G-T-P)**, pilih 1 kartu Animal, 1 Strong, dan 1 Miracle untuk menghitung skor sinergi (`0` sampai `100`), melihat kartu mana yang sudah ada di bindermu, atau menekan tombol incar untuk langsung melacak kartu yang kurang di mesin `Ver. 3` maupun `Ver. 4`.
 
 ## Sistem desain Velvet Crimson (`DESIGN.md`)
 

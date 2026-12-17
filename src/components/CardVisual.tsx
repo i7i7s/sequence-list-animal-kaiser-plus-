@@ -49,9 +49,9 @@ const RARITY_FOIL_BG: Readonly<Record<CardRarity, string>> = {
 const GTP_BADGE_STYLE: Readonly<
   Record<'G' | 'T' | 'P', { bg: string; border: string; text: string }>
 > = {
-  G: { bg: '#065F46', border: '#34D399', text: '#ECFDF5' },
-  T: { bg: '#075985', border: '#38BDF8', text: '#F0F9FF' },
-  P: { bg: '#991B1B', border: '#FCA5A5', text: '#FEF2F2' },
+  G: { bg: '#9A3412', border: '#FB923C', text: '#FFF7ED' },
+  T: { bg: '#166534', border: '#4ADE80', text: '#F0FDF4' },
+  P: { bg: '#854D0E', border: '#FACC15', text: '#FEFCE8' },
 }
 
 const MIRACLE_BADGE_STYLE: Readonly<

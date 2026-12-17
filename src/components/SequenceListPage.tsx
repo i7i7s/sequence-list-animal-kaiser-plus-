@@ -171,12 +171,8 @@ export function SequenceListPage({ versionLabel, state, goal, onGoal, onVersion,
   }
 
   const onSlotTap = (slot: SequenceSlot) => {
-    if (slot.rarity !== 'NORMAL') {
-      playSfx('card-flip')
-      setPreviewSlot(slot)
-    } else {
-      toggleCardGoal(slot.code, slot.rarity)
-    }
+    playSfx('card-flip')
+    setPreviewSlot(slot)
   }
 
   return (

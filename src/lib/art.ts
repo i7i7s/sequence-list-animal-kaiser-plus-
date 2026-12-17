@@ -7,13 +7,14 @@ const PROXY_BASE = '/card-art'
 
 export type BandaiArtVersion = 'v1' | 'v2' | 'v3' | 'v4'
 
-/** Kartu Miracle kode urutan Ver. 3 yang file gambarnya berada di folder v4 pada situs resmi Bandai Namco. */
-const V3_SHARED_IN_V4 = new Set(['M001', 'M017', 'M018', 'M022'])
-
-/** Pemetaan kode urutan Ver. 3 ke file gambar cetakan resmi Bandai Namco. */
+/** Pemetaan 6 kode urutan Ver. 3 ke file gambar cetakan resmi Ver. 3 Bandai Namco. */
 const V3_CUSTOM_FILE: Readonly<Record<string, string>> = {
   S047: 'v3/s047e.jpg',
   M013: 'v3/m037.jpg',
+  M001: 'v3/m047.jpg',
+  M017: 'v3/m048.jpg',
+  M018: 'v3/m049.jpg',
+  M022: 'v3/m046.jpg',
 }
 
 /** Padanan nama karakter lintas bahasa dan variasi ejaan komunitas ke nama kanonis katalog. */
@@ -104,9 +105,8 @@ const EXTERNAL_URL_BY_NAME: ReadonlyMap<string, string> = (() => {
 
 function bandaiRelForKnownCode(ver: BandaiArtVersion, upperCode: string): string | undefined {
   if (!upperCode) return undefined
-  if (ver === 'v3') {
-    if (V3_CUSTOM_FILE[upperCode]) return V3_CUSTOM_FILE[upperCode]
-    if (V3_SHARED_IN_V4.has(upperCode)) return `v4/${upperCode.toLowerCase()}.jpg`
+  if (ver === 'v3' && V3_CUSTOM_FILE[upperCode]) {
+    return V3_CUSTOM_FILE[upperCode]
   }
   if (BANDAI_CODES_BY_VER[ver].has(upperCode)) {
     return `${ver}/${upperCode.toLowerCase()}.jpg`
@@ -116,9 +116,8 @@ function bandaiRelForKnownCode(ver: BandaiArtVersion, upperCode: string): string
 
 function bandaiRelForExplicitTarget(ver: BandaiArtVersion, upperCode: string): string | undefined {
   if (!upperCode) return undefined
-  if (ver === 'v3') {
-    if (V3_CUSTOM_FILE[upperCode]) return V3_CUSTOM_FILE[upperCode]
-    if (V3_SHARED_IN_V4.has(upperCode)) return `v4/${upperCode.toLowerCase()}.jpg`
+  if (ver === 'v3' && V3_CUSTOM_FILE[upperCode]) {
+    return V3_CUSTOM_FILE[upperCode]
   }
   return `${ver}/${upperCode.toLowerCase()}.jpg`
 }
@@ -127,7 +126,10 @@ function bandaiCanonicalNameFor(ver: BandaiArtVersion, upperCode: string): strin
   if (ver === 'v3') {
     if (upperCode === 'S047') return BANDAI_NAME_BY_VER_CODE.v3.get('S047E')
     if (upperCode === 'M013') return BANDAI_NAME_BY_VER_CODE.v3.get('M037')
-    if (V3_SHARED_IN_V4.has(upperCode)) return BANDAI_NAME_BY_VER_CODE.v4.get(upperCode)
+    if (upperCode === 'M001') return BANDAI_NAME_BY_VER_CODE.v3.get('M047')
+    if (upperCode === 'M017') return BANDAI_NAME_BY_VER_CODE.v3.get('M048')
+    if (upperCode === 'M018') return BANDAI_NAME_BY_VER_CODE.v3.get('M049')
+    if (upperCode === 'M022') return BANDAI_NAME_BY_VER_CODE.v3.get('M046')
   }
   return BANDAI_NAME_BY_VER_CODE[ver].get(upperCode)
 }
@@ -152,8 +154,7 @@ export function rareCardArtPath(version: VersionId, code: string, rarity: CardRa
   }
   if (version === 'v3') {
     if (V3_CUSTOM_FILE[key]) return V3_CUSTOM_FILE[key]
-    const folder = V3_SHARED_IN_V4.has(key) ? 'v4' : 'v3'
-    return `${folder}/${key.toLowerCase()}.jpg`
+    return `v3/${key.toLowerCase()}.jpg`
   }
   if (version === 'v1' || version === 'v2') {
     return BANDAI_CODES_BY_VER[version].has(key) ? `${version}/${key.toLowerCase()}.jpg` : undefined
@@ -217,7 +218,8 @@ export function resolveCardArt(card: CardArtInput, version?: VersionId): Resolve
   if (card.artVersion && isBandaiVersion(card.artVersion)) {
     const targetCode = (card.artCode ?? codeKey).trim().toUpperCase()
     const targetName = bandaiCanonicalNameFor(card.artVersion, targetCode)
-    const nameMatches = !canonicalInputName || !targetName || canonicalInputName === targetName
+    // Kode yang tidak ada di daftar Bandai versi itu tidak boleh diarahkan ke situs Bandai (gambarnya tidak ada).
+    const nameMatches = Boolean(targetName) && (!canonicalInputName || canonicalInputName === targetName)
     if (nameMatches) {
       const rel = bandaiRelForExplicitTarget(card.artVersion, targetCode)
       if (rel) return toBandaiUrls(rel)

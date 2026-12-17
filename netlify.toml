@@ -6,10 +6,11 @@
   NODE_VERSION = "22"
 
 [[redirects]]
+  # File lokal di public/card-art dipakai lebih dulu; proxy Bandai hanya untuk gambar yang belum ada.
   from = "/card-art/*"
   to = "https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/:splat"
   status = 200
-  force = true
+  force = false
 
 [[redirects]]
   from = "/*"

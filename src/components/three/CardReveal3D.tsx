@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { rareCardArt, rareCardArtDirect } from '@/lib/art'
+import { rareCardArt, rareCardArtDirect, resolveCardArt } from '@/lib/art'
 import { RARITY } from '@/lib/look'
 import type { Card } from '@/lib/predictor'
 import type { VersionId } from '@/lib/version'
@@ -32,8 +32,9 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
   const reduced = useReducedMotionPref()
   const [webglFailed, setWebglFailed] = useState(false)
 
-  const proxyUrl = rareCardArt(version, card.code, card.rarity)
-  const directUrl = rareCardArtDirect(version, card.code, card.rarity)
+  const resolved = resolveCardArt({ code: card.code, name: card.name }, version)
+  const proxyUrl = rareCardArt(version, card.code, card.rarity) ?? resolved.primary
+  const directUrl = rareCardArtDirect(version, card.code, card.rarity) ?? resolved.fallback
   const rarityInfo = RARITY[card.rarity]
 
   useEffect(() => {

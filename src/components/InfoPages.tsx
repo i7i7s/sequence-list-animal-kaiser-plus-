@@ -61,13 +61,11 @@ const FAQ: readonly { q: string; a: (go: Go) => ReactNode }[] = [
     q: 'Apa aturan merakit deck turnamen G-T-P dan tipe Miracle (Multi, Heavy, Speed)?',
     a: (go) => (
       <>
-        Satu deck terdiri dari <strong>1 Animal Card + 1 Strong Card + 1 Miracle Card</strong>. Jurus hewan terbagi atas tiga poros: <strong>G (Guts / Hijau)</strong> untuk
-        ketahanan dan darah tebal, <strong>T (Tech / Biru)</strong> untuk kecepatan dan efek jurus spesial, serta <strong>P (Power / Merah)</strong> untuk daya rusak murni.
-        Pasangkan poros utama hewanmu dengan Strong Card searah dan tipe Miracle yang selaras:
+        Satu deck terdiri dari <strong>1 Animal Card + 1 Strong Card + 1 Miracle Card</strong>. Setiap hewan punya tiga serangan: <strong>G (Guts Attack, ikon oranye)</strong>,{' '}
+        <strong>T (Tech Attack, ikon hijau)</strong>, dan <strong>P (Power Attack, ikon kuning)</strong>. Jurus khas hewan ditandai bingkai kuning di kartunya.
         <span className="mt-2 block">
-          • <strong>Guts + Miracle Multi</strong> (konsistensi, All Doubling, atau Survivor)
-          <br />• <strong>Power + Miracle Heavy</strong> (hantaman meteor/gravitasi berdaya hancur tinggi)
-          <br />• <strong>Tech + Miracle Speed</strong> (kontrol putaran slot instan seperti All T)
+          • Pilih Strong Card yang level-nya paling tinggi di slot jurus khas hewanmu, misalnya T Lv.5 untuk Siegfried.
+          <br />• Samakan tipe Miracle (Multi, Heavy, atau Speed) dengan tipe hewan di pojok kanan bawah kartu. Kalau sama, efek Miracle aktif.
         </span>
         <span className="mt-2 block">
           Jelajahi racikan juara turnamen, kombinasi resmi Bandai, dan uji deck buatanmu sendiri di{' '}

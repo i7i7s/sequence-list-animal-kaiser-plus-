@@ -126,7 +126,7 @@ describe('multi-era official catalog', () => {
 
     // Kode urutan khusus Ver. 3
     expect(resolveCardArt({ code: 'S047' }, 'v3').primary).toBe('/card-art/v3/s047e.jpg')
-    expect(resolveCardArt({ code: 'M022' }, 'v3').primary).toBe('/card-art/v4/m022.jpg')
+    expect(resolveCardArt({ code: 'M022' }, 'v3').primary).toBe('/card-art/v3/m046.jpg')
     expect(resolveCardArt({ code: 'M013' }, 'v3').primary).toBe('/card-art/v3/m037.jpg')
 
     // Pencocokan nama lintas era ke pindaian resmi Bandai Namco (termasuk alias Zeke -> Siegfried)

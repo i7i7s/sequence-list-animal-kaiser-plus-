@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { rareCardArt, rareCardArtDirect } from '@/lib/art'
-import { catalogArt } from '@/lib/collection'
+import { resolveCardArt } from '@/lib/art'
 import { useVersionId } from '@/lib/engine'
 import type { Card } from '@/lib/predictor'
 import { CATEGORY, RARITY } from '@/lib/look'
@@ -31,8 +30,8 @@ export function RarityTag({ rarity }: { rarity: CardRarity }) {
 }
 
 /**
- * Thumbnail gambar resmi kartu.
- * Mencoba jalur proxy same-origin (/card-art/...) lebih dulu, cadangan URL resmi Bandai Namco, lalu sembunyi rapi jika offline.
+ * Thumbnail gambar resmi kartu dari server Bandai Namco (mendukung semua kartu termasuk NORMAL).
+ * Mencoba jalur proxy same-origin (/card-art/...) lebih dulu, cadangan URL langsung Bandai Namco, lalu sembunyi rapi bila luring.
  */
 export function CardArt({
   card,
@@ -44,16 +43,11 @@ export function CardArt({
   eager?: boolean
 }) {
   const version = useVersionId()
-  const rarePrimary = rareCardArt(version, card.code, card.rarity)
-  const rareFallback = rareCardArtDirect(version, card.code, card.rarity)
-  const catArt = catalogArt(version, card.code)
-
-  const primary = rarePrimary ?? (card.rarity !== 'NORMAL' ? catArt.proxy : undefined)
-  const fallback = rareFallback ?? (card.rarity !== 'NORMAL' ? catArt.direct : undefined)
+  const { primary, fallback } = resolveCardArt({ code: card.code, name: card.name }, version)
   const [stage, setStage] = useState<'primary' | 'fallback' | 'hidden'>('primary')
 
-  if (!primary || stage === 'hidden') return null
-  const src = stage === 'primary' ? primary : fallback
+  if ((!primary && !fallback) || stage === 'hidden') return null
+  const src = stage === 'primary' ? (primary ?? fallback) : fallback
   if (!src) return null
 
   return (
@@ -66,7 +60,7 @@ export function CardArt({
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setStage((s) => (s === 'primary' && fallback ? 'fallback' : 'hidden'))}
+      onError={() => setStage((s) => (s === 'primary' && fallback && fallback !== primary ? 'fallback' : 'hidden'))}
       className={`shrink-0 bg-[#230a0d] ${className}`}
     />
   )

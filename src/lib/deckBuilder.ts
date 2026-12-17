@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ENGINES } from '@/data'
 import { OFFICIAL_CATALOG, type CatalogCard } from '@/data/catalog'
+import { animalStat, miracleStat, strongStat } from '@/data/verifiedStats'
 import {
   RECOMMENDED_DECKS,
   type ArtVersionId,
@@ -224,7 +225,7 @@ function inferMiracleProfile(name: string): { miracleType: MiracleType; gtp: Gtp
     lower.includes('watermelon')
   ) {
     const effect = lower.includes('approaching sun')
-      ? 'Survivor (Bangkit Saat HP 0)'
+      ? 'Resurrection (bangkit lagi saat kalah)'
       : lower.includes('meteor shower')
         ? 'All Doubling (Pengganda Slot)'
         : lower.includes('alien egg h')
@@ -347,11 +348,18 @@ export function catalogCardToLabCard(card: CatalogCard, version: VersionId): Lab
       ? { artVersion: extra.artVersion, artCode: extra.artCode }
       : resolveArtSource(version, card.code, card.name)
   const rarity = extra.rarity ?? inferRarityFromEngines(version, card.code, card.name)
+  // Statistik cetak asli hanya dipakai bila gambar acuan memang kartu yang sama.
+  const artIsSameCard =
+    sameName((OFFICIAL_CATALOG[art.artVersion] ?? []).find((c) => c.code === art.artCode)?.name ?? '').replace(/pak$/, '') ===
+    sameName(card.name.replace(/\(pak\)/gi, ''))
+  const statCode = artIsSameCard ? art.artCode : ''
 
   if (card.category === 'ANIMAL') {
     const inferred = inferAnimalGtp(card.name)
-    const gtp = extra.gtp ?? inferred.gtp
-    const miracleType = extra.miracleType ?? inferred.miracle
+    const st = animalStat(statCode)
+    const gtp = st?.gtp ?? extra.gtp ?? inferred.gtp
+    const miracleType = st?.match ?? extra.miracleType ?? inferred.miracle
+    const effectLabel = st ? (st.move ? `${st.move} (jurus ${st.gtp}), STR ${st.str} / HP ${st.hp}` : `STR ${st.str} / HP ${st.hp}`) : inferred.effect
     return {
       uid: `${version}:${card.code}`,
       code: card.code,
@@ -364,17 +372,20 @@ export function catalogCardToLabCard(card: CatalogCard, version: VersionId): Lab
       rarity,
       gtp,
       miracleType,
-      effectLabel: inferred.effect,
+      effectLabel,
     }
   }
 
   if (card.category === 'STRONG') {
-    const profile = STRONG_PROFILE_BY_NAME[sameName(card.name)] ?? {
-      gtp: extra.gtp ?? 'G',
-      effect: 'Penguat Parameter G-T-P',
-      boost: { g: 3, t: 3, p: 3 },
-    }
-    const gtp = extra.gtp ?? profile.gtp
+    const verified = strongStat(statCode)
+    const profile = verified
+      ? { gtp: verified.gtp, effect: verified.aura ?? 'Tanpa aura', boost: { g: verified.g, t: verified.t, p: verified.p } }
+      : STRONG_PROFILE_BY_NAME[sameName(card.name)] ?? {
+          gtp: extra.gtp ?? 'G',
+          effect: 'Penguat Parameter G-T-P',
+          boost: { g: 3, t: 3, p: 3 },
+        }
+    const gtp = verified?.gtp ?? extra.gtp ?? profile.gtp
     return {
       uid: `${version}:${card.code}`,
       code: card.code,
@@ -392,7 +403,8 @@ export function catalogCardToLabCard(card: CatalogCard, version: VersionId): Lab
   }
 
   const miracleProfile = inferMiracleProfile(card.name)
-  const miracleType = extra.miracleType ?? miracleProfile.miracleType
+  const verifiedMiracle = artIsSameCard ? miracleStat(art.artVersion, art.artCode) : undefined
+  const miracleType = verifiedMiracle?.match ?? extra.miracleType ?? miracleProfile.miracleType
   return {
     uid: `${version}:${card.code}`,
     code: card.code,
@@ -405,7 +417,7 @@ export function catalogCardToLabCard(card: CatalogCard, version: VersionId): Lab
     rarity,
     gtp: extra.gtp ?? miracleProfile.gtp,
     miracleType,
-    effectLabel: miracleProfile.effect,
+    effectLabel: verifiedMiracle ? `${verifiedMiracle.effect}, Miracle ${verifiedMiracle.power}` : miracleProfile.effect,
   }
 }
 
@@ -517,7 +529,8 @@ export function evaluateDeckSynergy(
   miracle: DeckCardSlot,
 ): SynergyEvaluation {
   const focusGtp: GtpType = animal.gtp ?? inferAnimalGtp(animal.name).gtp
-  const expectedMiracle = idealMiracleForGtp(focusGtp)
+  // Efek Miracle aktif saat tipe Match Miracle sama dengan tipe hewan (Multi, Heavy, atau Speed).
+  const expectedMiracle = animal.miracleType ?? idealMiracleForGtp(focusGtp)
   const strongGtp: GtpType = strong.gtp ?? 'G'
   const actualMiracle: MiracleType = miracle.miracleType ?? inferMiracleProfile(miracle.name).miracleType
 
@@ -538,14 +551,11 @@ export function evaluateDeckSynergy(
 
   let miraclePoints = 10
   if (actualMiracle === expectedMiracle) miraclePoints = 30
-  else if (animal.miracleType && actualMiracle === animal.miracleType) miraclePoints = 28
-  else if (actualMiracle === 'Multi') miraclePoints = 18
+  else if (actualMiracle === idealMiracleForGtp(focusGtp)) miraclePoints = 18
 
   const score = Math.min(100, Math.max(0, 40 + strongPoints + miraclePoints))
   const gtpMatch = strongGtp === focusGtp || boostForFocus >= 4
-  const miracleMatch =
-    actualMiracle === expectedMiracle ||
-    Boolean(animal.miracleType && actualMiracle === animal.miracleType)
+  const miracleMatch = actualMiracle === expectedMiracle
 
   const tier: SynergyTier =
     score >= 90
@@ -572,11 +582,11 @@ export function evaluateDeckSynergy(
 
   if (miracleMatch) {
     tips.push(
-      `${miracle.name} (${actualMiracle}) selaras dengan karakter ${animal.name} untuk memicu efek penuh.`,
+      `${miracle.name} (${actualMiracle}) sama tipenya dengan ${animal.name}, jadi efek Miracle aktif.`,
     )
   } else {
     tips.push(
-      `Aturan emas menyarankan Miracle tipe ${expectedMiracle} untuk hewan ${focusGtp} agar kontrol slot lebih tajam.`,
+      `${animal.name} bertipe ${expectedMiracle}. Pilih Miracle bertipe ${expectedMiracle} supaya efek Miracle aktif.`,
     )
   }
 

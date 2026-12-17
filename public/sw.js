@@ -1,7 +1,7 @@
 // Service worker: aplikasi tetap bisa dibuka saat sinyal di mal hilang.
 // Halaman: ambil dari jaringan dulu supaya versi baru langsung terpakai, cadangan dari cache saat offline.
 // Aset (nama file berisi hash): ambil dari cache dulu, simpan saat pertama kali diambil.
-const CACHE = 'ak-velvet-crimson-v6'
+const CACHE = 'ak-velvet-crimson-v7'
 const SHELL = [
   '/',
   '/favicon.png',
@@ -32,7 +32,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
+  const url = new URL(request.url)
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  if (url.pathname.startsWith('/card-art/')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(

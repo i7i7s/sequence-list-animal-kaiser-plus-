@@ -2,6 +2,7 @@
 // Mencakup seluruh 20 versi lintas 3 era: AK+ Plus (v1..v6), Klasik (c1..c6), dan Evolution (e1..e8).
 import type { CardCategory, CardRarity } from '@/types/sequence'
 import { CLASSIC_EVO_CATALOG } from './classicEvoCatalog'
+import { animalStat, miracleStat, strongStat } from './verifiedStats'
 
 export type GtpSlot = 'G' | 'T' | 'P'
 export type MiracleType = 'Multi' | 'Heavy' | 'Speed'
@@ -535,7 +536,41 @@ export const PLUS_CATALOG: Readonly<Record<string, readonly CatalogCard[]>> = {
   ],
 }
 
+const looseName = (n: string) => n.replace(/\([^)]*\)/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** Nama kartu asli di daftar Bandai untuk pasangan versi gambar + kode. */
+const BANDAI_NAME = new Map<string, string>()
+for (const ver of ['v1', 'v2', 'v3', 'v4'] as const) {
+  for (const c of PLUS_CATALOG[ver] ?? []) BANDAI_NAME.set(`${ver}/${c.code}`, looseName(c.name))
+}
+
+/**
+ * Menimpa G-T-P dan tipe Match dengan angka cetak asli Bandai (verifiedStats.ts).
+ * Gambar pinjaman yang namanya berbeda dari kartunya dilepas supaya tidak tampil gambar kartu lain.
+ */
+function withVerifiedStats(card: CatalogCard): CatalogCard {
+  if (!card.artVersion || !card.artCode) return card
+  const artName = BANDAI_NAME.get(`${card.artVersion}/${card.artCode}`)
+  if (artName && artName !== looseName(card.name)) {
+    const { artVersion: _v, artCode: _c, ...rest } = card
+    return rest
+  }
+  if (card.category === 'ANIMAL') {
+    const st = animalStat(card.artCode)
+    return st ? { ...card, gtp: st.gtp, miracleType: st.match } : card
+  }
+  if (card.category === 'STRONG') {
+    const st = strongStat(card.artCode)
+    return st ? { ...card, gtp: st.gtp } : card
+  }
+  const st = miracleStat(card.artVersion, card.artCode)
+  return st ? { ...card, miracleType: st.match } : card
+}
+
+const verify = (src: Readonly<Record<string, readonly CatalogCard[]>>) =>
+  Object.fromEntries(Object.entries(src).map(([ver, list]) => [ver, list.map(withVerifiedStats)]))
+
 export const OFFICIAL_CATALOG: Readonly<Record<string, readonly CatalogCard[]>> = {
-  ...PLUS_CATALOG,
-  ...CLASSIC_EVO_CATALOG,
+  ...verify(PLUS_CATALOG),
+  ...verify(CLASSIC_EVO_CATALOG),
 }

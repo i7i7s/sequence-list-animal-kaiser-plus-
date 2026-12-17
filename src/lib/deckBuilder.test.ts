@@ -25,6 +25,8 @@ import {
   saveCustomDeck,
 } from '@/lib/deckBuilder'
 import { VERSIONS } from '@/lib/version'
+import { resolveCardArt } from '@/lib/art'
+import { sameName } from '@/lib/collection'
 
 function createMemoryStorage(initial: Record<string, string> = {}) {
   const data = new Map<string, string>(Object.entries(initial))
@@ -49,23 +51,39 @@ describe('recommendedDecks database & anti-slop integrity', () => {
     expect(cross.length).toBeGreaterThanOrEqual(8)
   })
 
-  it('memastikan setiap kartu memakai artVersion dan artCode asli yang terdaftar di OFFICIAL_CATALOG', () => {
+  it('memastikan setiap slot deck memakai gambar kartu asli: pindaian Bandai bernama sama atau arsip Wiki', () => {
     for (const deck of RECOMMENDED_DECKS) {
       for (const slot of [deck.animal, deck.strong, deck.miracle]) {
-        const catalogList = OFFICIAL_CATALOG[slot.artVersion]
-        expect(catalogList, `artVersion ${slot.artVersion} pada ${deck.id}`).toBeDefined()
-        const exists = catalogList.some((c) => c.code === slot.artCode)
+        const bandaiName = OFFICIAL_CATALOG[slot.artVersion]?.find((c) => c.code === slot.artCode)?.name ?? ''
+        const sameCard = sameName(bandaiName) === sameName(slot.name.replace(/\(pak\)/gi, ''))
         expect(
-          exists,
-          `Gambar ${slot.artVersion}/${slot.artCode} untuk ${slot.name} di deck ${deck.id} harus ada di katalog resmi`,
+          sameCard || Boolean(slot.externalImageUrl),
+          `${slot.name} di deck ${deck.id} harus punya gambar kartu aslinya sendiri`,
         ).toBe(true)
+        const art = resolveCardArt(slot)
+        expect(art.primary, `URL gambar ${slot.name} di ${deck.id}`).toBeTruthy()
       }
     }
 
     const tarantula = RECOMMENDED_DECKS.find((d) => d.id === 'bandai-v3-starburst-tarantula')
     expect(tarantula?.miracle.code).toBe('M047')
-    expect(tarantula?.miracle.artVersion).toBe('v4')
-    expect(tarantula?.miracle.artCode).toBe('M001')
+    expect(tarantula?.miracle.artVersion).toBe('v3')
+    expect(tarantula?.miracle.artCode).toBe('M047')
+  })
+
+  it('menyamakan statistik deck dengan kartu cetak asli Bandai', () => {
+    const deck = (id: string) => RECOMMENDED_DECKS.find((d) => d.id === id)!
+    const zeus = deck('bandai-v4-siegfried').strong
+    expect(zeus.statBoost).toEqual({ g: 1, t: 5, p: 2 })
+    expect(zeus.effectLabel).toContain('Burning Aura')
+    expect(deck('bandai-v3-specops-leo').strong.statBoost).toEqual({ g: 5, t: 2, p: 1 })
+    expect(deck('bandai-v2-hippo-larry').strong.statBoost).toEqual({ g: 4, t: 2, p: 2 })
+    expect(deck('bandai-v2-hippo-larry').animal.gtp).toBe('T')
+    expect(deck('bandai-v2-hippo-larry').miracle.effectLabel).toContain('Lucky Break')
+    expect(deck('bandai-v2-joe-the-tiger').miracle.miracleType).toBe('Multi')
+    expect(deck('bandai-v2-hippo-barry').miracle.miracleType).toBe('Speed')
+    expect(deck('champ-king-cobra-venom').animal.gtp).toBe('P')
+    expect(deck('champ-siegfried-all-t-burst').animal.effectLabel).toContain('STR 8000 / HP 7000')
   })
 
   it('menyediakan featuredDeckForVersion untuk seluruh 20 versi dari AK+ V1 hingga Evolution 8 DX', () => {
@@ -166,9 +184,9 @@ describe('G-T-P Golden Rule synergy engine', () => {
 describe('cross-version ownership & machine hunt locator', () => {
   it('menghitung kepemilikan kartu lintas versi (2/3 Punya hingga Lengkap 3/3)', () => {
     const crossShark = RECOMMENDED_DECKS.find((d) => d.id === 'cross-shark-void-ambush')!
-    // Pemain punya A002 cetakan Ver. 4 dan S048 Ver. 4, tetapi belum punya M022 Black Hole
+    // Pemain punya A002 cetakan Ver. 4 dan S040 Ver. 4, tetapi belum punya M017 Giant Meteor
     const partialStorage = createMemoryStorage({
-      'ak4:owned': JSON.stringify(['A002', 'S048']),
+      'ak4:owned': JSON.stringify(['A002', 'S040']),
     })
     const partialReport = evaluateDeckOwnership(
       crossShark,
@@ -181,7 +199,7 @@ describe('cross-version ownership & machine hunt locator', () => {
     expect(partialReport.slots.miracle.owned).toBe(false)
 
     const fullStorage = createMemoryStorage({
-      'ak4:owned': JSON.stringify(['A002', 'S048', 'M022']),
+      'ak4:owned': JSON.stringify(['A002', 'S040', 'M017']),
     })
     const fullReport = evaluateDeckOwnership(crossShark, readOwnedAcrossVersions(fullStorage))
     expect(fullReport.ownedCount).toBe(3)

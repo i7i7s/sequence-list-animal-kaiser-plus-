@@ -388,9 +388,9 @@ export function CollectionPage({
                   className="mt-1 h-11 w-full rounded-[10px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-sm font-bold text-[var(--vc-text)]"
                 >
                   <option value="">Deteksi Otomatis</option>
-                  <option value="G">G (Guts / Hijau)</option>
-                  <option value="T">T (Tech / Biru)</option>
-                  <option value="P">P (Power / Merah)</option>
+                  <option value="G">G (Guts, ikon oranye)</option>
+                  <option value="T">T (Tech, ikon hijau)</option>
+                  <option value="P">P (Power, ikon kuning)</option>
                 </select>
               </div>
 

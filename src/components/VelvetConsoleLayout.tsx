@@ -51,18 +51,70 @@ export interface VelvetConsoleLayoutProps {
   children: ReactNode
 }
 
+/** Urutan menu utama disusun berurutan sesuai alur pakai pemain dari awal sampai selesai. */
 const NAV_ITEMS: readonly {
+  step: number
   id: Page
   label: string
+  railLabel: string
   shortLabel: string
+  purpose: string
   Icon: typeof Home
 }[] = [
-  { id: 'home', label: 'Beranda', shortLabel: 'Beranda', Icon: Home },
-  { id: 'deck', label: 'Catat Mesin', shortLabel: 'Catat', Icon: ScanLine },
-  { id: 'decks', label: 'Deck Juara', shortLabel: 'Deck', Icon: Swords },
-  { id: 'collection', label: 'Koleksi', shortLabel: 'Koleksi', Icon: BookMarked },
-  { id: 'sequence', label: 'Tabel 150', shortLabel: 'Urutan', Icon: TableProperties },
-  { id: 'faq', label: 'Panduan', shortLabel: 'Panduan', Icon: CircleHelp },
+  {
+    step: 1,
+    id: 'home',
+    label: '1. Beranda',
+    railLabel: '1. Beranda',
+    shortLabel: '1.Beranda',
+    purpose: 'Pilih kartu incaran, lihat panggung hadiah 3D, dan ringkasan koleksi.',
+    Icon: Home,
+  },
+  {
+    step: 2,
+    id: 'deck',
+    label: '2. Catat Mesin',
+    railLabel: '2. Catat',
+    shortLabel: '2.Catat',
+    purpose: 'Masukkan kartu yang keluar dari mesin untuk mengunci Deck A-D dan hitung sisa koin.',
+    Icon: ScanLine,
+  },
+  {
+    step: 3,
+    id: 'sequence',
+    label: '3. Tabel 150',
+    railLabel: '3. Urutan',
+    shortLabel: '3.Urutan',
+    purpose: 'Lihat tabel urutan lengkap 150 kartu untuk Deck A, B, C, dan D beserta gambarnya.',
+    Icon: TableProperties,
+  },
+  {
+    step: 4,
+    id: 'collection',
+    label: '4. Koleksi',
+    railLabel: '4. Koleksi',
+    shortLabel: '4.Koleksi',
+    purpose: 'Tandai kartu yang sudah kamu punya per versi dan cek sisa kartu yang belum didapat.',
+    Icon: BookMarked,
+  },
+  {
+    step: 5,
+    id: 'decks',
+    label: '5. Deck Juara',
+    railLabel: '5. Deck',
+    shortLabel: '5.Deck',
+    purpose: 'Rekomendasi 3 kartu siap tanding dari juara turnamen, resmi Bandai, dan racikan G-T-P.',
+    Icon: Swords,
+  },
+  {
+    step: 6,
+    id: 'faq',
+    label: '6. Panduan',
+    railLabel: '6. Panduan',
+    shortLabel: '6.Panduan',
+    purpose: 'Penjelasan cara pakai aplikasi, aturan isi ulang mesin, dan rumus G-T-P + Miracle.',
+    Icon: CircleHelp,
+  },
 ]
 
 const ERAS: readonly VersionEra[] = ['plus', 'classic', 'evo']
@@ -73,13 +125,59 @@ const ERA_RAIL_TITLE: Record<VersionEra, string> = {
   evo: 'EVO',
 }
 
+const BUTTON_GUIDE_ITEMS: readonly {
+  badge: string
+  badgeStyle: string
+  title: string
+  desc: string
+}[] = [
+  {
+    badge: 'V1 -> V6 • SEQ / SG',
+    badgeStyle: 'bg-[#FFF3D1] text-[#230A0D]',
+    title: 'Tombol Pilih Versi (Urut V1 sampai Evo 8)',
+    desc: 'Pilih versi mesin yang sedang kamu mainkan. Label hijau SEQ (Ver. 3 & Ver. 4) artinya punya prediksi urutan 4x150 kartu. Label SG atau angka kartu artinya memakai Mode Catat Lapangan & Binder Koleksi.',
+  },
+  {
+    badge: '2. Catat / Tombol +',
+    badgeStyle: 'bg-[#DC4C4C] text-white',
+    title: 'Menu Catat Mesin & Tombol Cepat (+)',
+    desc: 'Buka halaman pencatat kartu saat berdiri di depan mesin. Masukkan 2 sampai 3 kartu pertama yang keluar untuk langsung mengunci posisi Deck A, B, C, atau D.',
+  },
+  {
+    badge: 'Sesuai (+1 koin) / Beda',
+    badgeStyle: 'bg-[#065F46] text-[#ECFDF5]',
+    title: 'Tombol Ikuti Koin Saat Posisi Terkunci',
+    desc: 'Tekan "Sesuai (+1 koin)" setiap kartu yang jatuh dari mesin sama dengan tebakan layar. Kalau yang jatuh kartu lain, tekan "Beda" untuk koreksi, atau "Ulang" untuk mulai sesi mesin baru.',
+  },
+  {
+    badge: 'Incar kartu ini',
+    badgeStyle: 'bg-[#F59E0B] text-[#230A0D]',
+    title: 'Tombol Kunci Target Kartu Langka',
+    desc: 'Menjadikan kartu pilihanmu (misalnya A061 Siegfried atau A062 King Cobra) sebagai target utama sehingga layar menghitung tepat berapa koin lagi sampai kartu itu keluar.',
+  },
+  {
+    badge: 'G • T • P & Miracle',
+    badgeStyle: 'bg-[#166534] text-[#F0FDF4]',
+    title: 'Lencana G-T-P & 3 Tipe Miracle di Deck Juara',
+    desc: 'Warnanya sama dengan ikon di kartu asli: G (Guts) oranye, T (Tech) hijau, P (Power) kuning. Multi, Heavy, dan Speed adalah tipe kartu. Efek Miracle aktif kalau tipe Miracle sama dengan tipe hewan.',
+  },
+  {
+    badge: 'Cari / Gelap-Terang / Suara',
+    badgeStyle: 'bg-[#461A1F] text-[#FFF5F5] border border-[#B8626B]',
+    title: 'Tombol Alat di Pojok Kanan Atas',
+    desc: '"Cari" untuk mencari kode atau nama kartu seketika, "Gelap/Terang" untuk mengganti warna layar sesuai cahaya ruangan, dan ikon speaker untuk menyalakan atau mematikan suara efek.',
+  },
+]
+
 function getHashSuffix(): string {
   return typeof window !== 'undefined' ? window.location.hash : ''
 }
 
 /**
- * Cangkang utama Velvet Crimson Colosseum Console (3 kolom desktop + dok jempol bawah ponsel).
- * Membingkai seluruh aplikasi dalam permukaan konsol mengambang 32px di atas --vc-backdrop.
+ * Cangkang utama Velvet Crimson Colosseum Console:
+ * - Urutan menu bernomor jelas 1 sampai 6 (dengan teks label terlihat di desktop maupun ponsel).
+ * - Urutan versi kronologis berurutan (V1 -> V2 -> V3 -> V4 -> V5 SG -> V6, C1 -> C6, E1 -> E8 DX).
+ * - Dilengkapi modal interaktif "Cara Pakai & Arti Tombol" yang dapat dibuka satu klik dari halaman mana pun.
  */
 export function VelvetConsoleLayout({
   version,
@@ -107,21 +205,22 @@ export function VelvetConsoleLayout({
   const catalog = useMemo(() => catalogFor(version), [version])
   const engine = useEngine()
 
-  const [mobileEra, setMobileEra] = useState<VersionEra>(currentVersion.era)
-  const [mobileVersionsOpen, setMobileVersionsOpen] = useState(false)
+  const [selectedEra, setSelectedEra] = useState<VersionEra>(currentVersion.era)
+  const [versionsBarOpen, setVersionsBarOpen] = useState(false)
   const [expandedEras, setExpandedEras] = useState<Record<VersionEra, boolean>>({
     plus: true,
     classic: true,
     evo: true,
   })
   const [searchOpen, setSearchOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [quickQuery, setQuickQuery] = useState('')
 
   const activeBadgeRef = useRef<HTMLButtonElement>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setMobileEra(currentVersion.era)
+    setSelectedEra(currentVersion.era)
     setExpandedEras((prev) => ({ ...prev, [currentVersion.era]: true }))
   }, [currentVersion.era])
 
@@ -130,11 +229,12 @@ export function VelvetConsoleLayout({
   }, [version])
 
   useEffect(() => {
-    if (!searchOpen && !mobileVersionsOpen) return
+    if (!searchOpen && !versionsBarOpen && !guideOpen) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSearchOpen(false)
-        setMobileVersionsOpen(false)
+        setVersionsBarOpen(false)
+        setGuideOpen(false)
       }
     }
     const onPointerDown = (e: MouseEvent) => {
@@ -148,7 +248,7 @@ export function VelvetConsoleLayout({
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('mousedown', onPointerDown)
     }
-  }, [searchOpen, mobileVersionsOpen])
+  }, [searchOpen, versionsBarOpen, guideOpen])
 
   const quickHits = useMemo(() => {
     const q = quickQuery.trim().toLowerCase()
@@ -162,13 +262,14 @@ export function VelvetConsoleLayout({
   const pickVersion = (id: VersionId) => {
     emitFx({ type: 'page' })
     onVersion(id)
-    setMobileVersionsOpen(false)
+    setVersionsBarOpen(false)
   }
 
   const navigate = (target: Page) => {
     emitFx({ type: 'page' })
     onPage(target)
     setSearchOpen(false)
+    setGuideOpen(false)
   }
 
   const isNavActive = (itemId: Page) => {
@@ -180,7 +281,7 @@ export function VelvetConsoleLayout({
   const statusPill = useMemo(() => {
     if (!hasSeq) {
       return {
-        label: fieldLogCount > 0 ? `Log Lapangan (${fieldLogCount})` : 'Binder & Log Lapangan',
+        label: fieldLogCount > 0 ? `Log Lapangan (${fieldLogCount})` : 'Mode Binder & Log',
         tone: 'bg-[var(--vc-surface-soft)] border-[var(--vc-border)] text-[var(--vc-text)]',
         dot: '#F59E0B',
       }
@@ -207,7 +308,7 @@ export function VelvetConsoleLayout({
       }
     }
     return {
-      label: '4x150 Sequence Siap',
+      label: '4x150 Siap Lacak',
       tone: 'bg-[var(--vc-surface-soft)] border-[var(--vc-border)] text-[var(--vc-text)]',
       dot: '#34D399',
     }
@@ -218,8 +319,8 @@ export function VelvetConsoleLayout({
   return (
     <div className="min-h-dvh bg-[var(--vc-backdrop)] px-2 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-2 sm:px-3.5 sm:pt-3.5 lg:p-5">
       <div className="vc-console-shell mx-auto flex w-full max-w-[1440px] flex-col rounded-[28px] p-2.5 sm:p-3.5 lg:min-h-[calc(100dvh-2.5rem)] lg:rounded-[34px] lg:p-4">
-        <div className="flex flex-1 flex-col gap-3.5 lg:grid lg:grid-cols-[64px_minmax(0,1fr)_76px] lg:gap-4">
-          {/* KOLOM KIRI (64px Desktop): Dok Ikon Ramping */}
+        <div className="flex flex-1 flex-col gap-3.5 lg:grid lg:grid-cols-[92px_minmax(0,1fr)_80px] lg:gap-4">
+          {/* KOLOM KIRI (92px Desktop): Dok Menu Bernomor dengan Teks Jelas */}
           <aside
             aria-label="Navigasi konsol utama"
             className="vc-dock-surface hidden rounded-[22px] px-1.5 py-3 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-4.5rem)] lg:flex-col lg:items-center lg:justify-between"
@@ -228,33 +329,35 @@ export function VelvetConsoleLayout({
               href={PAGE_PATH.home + hash}
               onClick={linkClick(() => navigate('home'))}
               aria-label="Animal Kaiser Plus+ Beranda"
-              title="Beranda Velvet Crimson Console"
+              title="Kembali ke 1. Beranda"
               className="flex size-11 items-center justify-center rounded-[14px] border border-[var(--vc-border)] bg-[var(--vc-card)] p-1.5 transition-transform hover:scale-105 active:scale-95"
             >
               <Logo className="size-7 object-contain" />
             </a>
 
-            <nav aria-label="Menu halaman utama" className="my-3 flex flex-col items-center gap-2">
-              {NAV_ITEMS.map(({ id, label, Icon }) => {
+            <nav aria-label="Menu halaman berurutan" className="my-2 flex w-full flex-col items-center gap-1.5">
+              {NAV_ITEMS.map(({ id, railLabel, purpose, Icon }) => {
                 const active = isNavActive(id)
                 return (
                   <a
                     key={id}
                     href={PAGE_PATH[id] + hash}
                     aria-current={active ? 'page' : undefined}
-                    aria-label={label}
-                    title={label}
+                    title={purpose}
                     onClick={linkClick(() => navigate(id))}
-                    className={`relative flex size-11 items-center justify-center rounded-[12px] transition-all duration-150 active:scale-95 ${
+                    className={`relative flex min-h-13 w-full flex-col items-center justify-center rounded-[13px] px-1 py-1.5 text-center transition-all duration-150 active:scale-95 ${
                       active
-                        ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)] shadow-md ring-1 ring-[var(--vc-gold)]/50'
+                        ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)] shadow-md ring-1 ring-[var(--vc-gold)]/60'
                         : 'text-[var(--vc-text-muted)] hover:bg-[var(--vc-surface-soft)] hover:text-[var(--vc-text)]'
                     }`}
                   >
-                    <Icon className="size-5" aria-hidden="true" />
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="mt-1 block w-full truncate text-[10.5px] font-extrabold leading-tight">
+                      {railLabel}
+                    </span>
                     {id === 'deck' && historyCount > 0 && (
                       <span
-                        className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--vc-cream)] px-1 font-mono text-[10px] font-extrabold text-[var(--vc-cream-ink)] ring-1 ring-[var(--vc-border-strong)]"
+                        className="absolute right-1 top-1 flex min-w-4.5 items-center justify-center rounded-full bg-[var(--vc-cream)] px-1 font-mono text-[9.5px] font-extrabold text-[var(--vc-cream-ink)] ring-1 ring-[var(--vc-border-strong)]"
                         aria-label={`${historyCount} kartu tercatat`}
                       >
                         {historyCount}
@@ -268,19 +371,20 @@ export function VelvetConsoleLayout({
             <button
               type="button"
               onClick={() => navigate('deck')}
-              aria-label="Catat kartu keluar sekarang"
-              title="Catat Kartu Mesin (+)"
-              className="flex size-11 items-center justify-center rounded-[14px] border-2 border-dashed border-[var(--vc-coral)] text-[var(--vc-text)] transition-colors hover:bg-[var(--vc-coral)] hover:text-[var(--vc-coral-ink)] active:scale-95"
+              aria-label="Langsung catat kartu keluar dari mesin"
+              title="Langsung buka 2. Catat Mesin untuk input kartu yang baru keluar"
+              className="flex min-h-12 w-full flex-col items-center justify-center rounded-[13px] border-2 border-dashed border-[var(--vc-coral)] px-1 py-1 text-[var(--vc-text)] transition-colors hover:bg-[var(--vc-coral)] hover:text-[var(--vc-coral-ink)] active:scale-95"
             >
-              <Plus className="size-5" aria-hidden="true" />
+              <Plus className="size-4" aria-hidden="true" />
+              <span className="mt-0.5 text-[9.5px] font-extrabold leading-none">Input Cepat</span>
             </button>
           </aside>
 
-          {/* KOLOM TENGAH: Top Console Bar + Panggung Kerja */}
+          {/* KOLOM TENGAH: Header Konsol Rapi Tanpa Terpotong + Panggung Kerja */}
           <div className="flex min-w-0 flex-1 flex-col gap-3.5">
             <header className="vc-dock-surface rounded-[22px] p-2.5 sm:px-3.5 sm:py-3">
+              {/* Baris Atas: Versi & Status Mesin di Kiri | Cara Pakai, Cari, Tema, Suara di Kanan */}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                {/* Kiri: Logo mobile + Pil Versi Aktif + Status Mesin */}
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <a
                     href={PAGE_PATH.home + hash}
@@ -293,9 +397,10 @@ export function VelvetConsoleLayout({
 
                   <button
                     type="button"
-                    aria-expanded={mobileVersionsOpen}
-                    aria-controls="vc-mobile-version-drawer"
-                    onClick={() => setMobileVersionsOpen((o) => !o)}
+                    aria-expanded={versionsBarOpen}
+                    aria-controls="vc-version-picker-bar"
+                    onClick={() => setVersionsBarOpen((o) => !o)}
+                    title="Klik untuk membuka atau menyembunyikan daftar versi berurutan (Ver. 1 sampai Evo 8 DX)"
                     className="flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] px-3 py-1.5 text-left transition-transform active:scale-[0.98]"
                   >
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--vc-coral)] font-mono text-xs font-extrabold text-[var(--vc-coral-ink)]">
@@ -306,11 +411,11 @@ export function VelvetConsoleLayout({
                         {currentVersion.label}
                       </span>
                       <span className="block truncate text-[11px] font-semibold leading-tight text-[var(--vc-text-muted)]">
-                        {currentVersion.regionNote ?? ERA_LABELS[currentVersion.era].short}
+                        Ganti versi ({owned.size}/{catalog.length} koleksi)
                       </span>
                     </span>
                     <span
-                      className={`ml-0.5 text-xs font-black text-[var(--vc-text-muted)] transition-transform lg:hidden ${mobileVersionsOpen ? 'rotate-180' : ''}`}
+                      className={`ml-0.5 text-xs font-black text-[var(--vc-text-muted)] transition-transform ${versionsBarOpen ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     >
                       ▾
@@ -320,6 +425,7 @@ export function VelvetConsoleLayout({
                   <a
                     href={PAGE_PATH.deck + hash}
                     onClick={linkClick(() => navigate('deck'))}
+                    title="Klik untuk membuka 2. Catat Mesin"
                     className={`flex min-h-11 items-center gap-2 rounded-[12px] border px-3 py-1.5 text-xs font-extrabold transition-transform active:scale-[0.98] ${statusPill.tone}`}
                   >
                     <span className="size-2 shrink-0 rounded-full" style={{ background: statusPill.dot }} aria-hidden="true" />
@@ -337,19 +443,29 @@ export function VelvetConsoleLayout({
                   )}
                 </div>
 
-                {/* Kanan: Pencarian Cepat + Deck Juara + Tema + Suara + Profil Lokal */}
+                {/* Kanan: Tombol Panduan Tombol + Cari Kartu + Gelap/Terang + Suara */}
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  {/* Pencari Kartu & Loncat Cepat */}
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={guideOpen}
+                    onClick={() => setGuideOpen(true)}
+                    className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-gold)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] shadow-xs transition-transform active:scale-95"
+                  >
+                    <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
+                    <span>Cara Pakai &amp; Tombol</span>
+                  </button>
+
                   <div ref={searchBoxRef} className="relative">
                     <button
                       type="button"
                       aria-expanded={searchOpen}
-                      aria-label="Cari kartu atau pindah cepat"
+                      aria-label="Cari kartu berdasarkan kode atau nama"
                       onClick={() => setSearchOpen((o) => !o)}
-                      className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-xs font-bold text-[var(--vc-text)] transition-colors hover:border-[var(--vc-gold)]"
+                      className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-xs font-extrabold text-[var(--vc-text)] transition-colors hover:border-[var(--vc-gold)]"
                     >
                       <Search className="size-4 text-[var(--vc-text-muted)]" aria-hidden="true" />
-                      <span className="hidden xl:inline">Cari kartu...</span>
+                      <span>Cari</span>
                     </button>
 
                     {searchOpen && (
@@ -360,7 +476,7 @@ export function VelvetConsoleLayout({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <label htmlFor="vc-quick-jump-input" className="text-xs font-extrabold text-[var(--vc-text)]">
-                            Cari Kartu ({currentVersion.shortLabel})
+                            Cari Kartu di {currentVersion.shortLabel}
                           </label>
                           <button
                             type="button"
@@ -437,21 +553,6 @@ export function VelvetConsoleLayout({
                     )}
                   </div>
 
-                  {/* Loncat Cepat ke Rekomendasi Deck */}
-                  <a
-                    href={PAGE_PATH.decks + hash}
-                    onClick={linkClick(() => navigate('decks'))}
-                    className={`hidden min-h-11 items-center gap-1.5 rounded-[11px] border px-3 text-xs font-extrabold transition-transform active:scale-95 sm:flex ${
-                      page === 'decks'
-                        ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
-                        : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
-                    }`}
-                  >
-                    <Swords className="size-4" aria-hidden="true" />
-                    <span>Rekomendasi Deck</span>
-                  </a>
-
-                  {/* Sakelar Mode Gelap / Mode Terang */}
                   <button
                     type="button"
                     onClick={toggleTheme}
@@ -462,22 +563,21 @@ export function VelvetConsoleLayout({
                     {theme === 'dark' ? (
                       <>
                         <Moon className="size-4 text-[var(--vc-gold)]" aria-hidden="true" />
-                        <span className="hidden md:inline">Mode Gelap</span>
+                        <span className="hidden sm:inline">Gelap</span>
                       </>
                     ) : (
                       <>
                         <Sun className="size-4 text-[var(--vc-gold)]" aria-hidden="true" />
-                        <span className="hidden md:inline">Mode Terang</span>
+                        <span className="hidden sm:inline">Terang</span>
                       </>
                     )}
                   </button>
 
-                  {/* Sakelar Suara */}
                   <button
                     type="button"
                     aria-pressed={soundOn}
                     aria-label={soundOn ? 'Matikan efek suara' : 'Nyalakan efek suara'}
-                    title={soundOn ? 'Efek suara aktif' : 'Mode senyap'}
+                    title={soundOn ? 'Suara efek aktif (klik untuk bisukan)' : 'Suara efek mati (klik untuk nyalakan)'}
                     onClick={() => {
                       const next = !soundOn
                       toggleSound()
@@ -491,44 +591,56 @@ export function VelvetConsoleLayout({
                   >
                     {soundOn ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
                   </button>
-
-                  {/* Indikator Jujur Profil Lokal */}
-                  <a
-                    href={PAGE_PATH.collection + hash}
-                    onClick={linkClick(() => navigate('collection'))}
-                    title="Profil Lokal: koleksi dan catatan disimpan langsung di browser perangkat ini tanpa akun"
-                    className="hidden min-h-11 items-center gap-2 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-xs font-bold text-[var(--vc-text)] hover:border-[var(--vc-gold)] md:flex"
-                  >
-                    <span className="flex size-6 items-center justify-center rounded-full bg-[var(--vc-coral)] font-mono text-[10px] font-extrabold text-[var(--vc-coral-ink)]">
-                      AK
-                    </span>
-                    <span className="leading-tight">
-                      <span className="block text-[11px] font-extrabold">Profil Lokal</span>
-                      <span className="block font-mono text-[10px] text-[var(--vc-text-muted)]">
-                        {owned.size}/{catalog.length} kartu
-                      </span>
-                    </span>
-                  </a>
                 </div>
               </div>
 
-              {/* Pemilih Era & 20 Versi Ringkas untuk Mobile/Tablet (< 1024px) atau saat tombol versi dibuka */}
+              {/* Baris Menu Utama Berurutan (1 sampai 6) untuk layar Tablet/Menengah (< 1024px) */}
+              <nav
+                aria-label="Urutan halaman aplikasi"
+                className="mt-2.5 hidden border-t border-[var(--vc-border)]/60 pt-2.5 sm:block lg:hidden"
+              >
+                <ul className="grid grid-cols-3 gap-1.5 md:grid-cols-6">
+                  {NAV_ITEMS.map(({ id, label, purpose, Icon }) => {
+                    const active = isNavActive(id)
+                    return (
+                      <li key={id}>
+                        <a
+                          href={PAGE_PATH[id] + hash}
+                          aria-current={active ? 'page' : undefined}
+                          title={purpose}
+                          onClick={linkClick(() => navigate(id))}
+                          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[11px] border px-2 text-xs font-extrabold transition-colors ${
+                            active
+                              ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+                              : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
+                          }`}
+                        >
+                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{label}</span>
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </nav>
+
+              {/* Pemilih Era & 20 Versi Berurutan (V1 -> V2 -> V3 -> V4 -> V5 SG -> V6) */}
               <div
-                id="vc-mobile-version-drawer"
-                className={`mt-2.5 border-t border-[var(--vc-border)]/60 pt-2.5 ${mobileVersionsOpen ? 'block' : 'block lg:hidden'}`}
+                id="vc-version-picker-bar"
+                className={`mt-2.5 border-t border-[var(--vc-border)]/60 pt-2.5 ${versionsBarOpen ? 'block' : 'block lg:hidden'}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex gap-1" role="tablist" aria-label="Pilih era Animal Kaiser">
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="Pilih seri era Animal Kaiser">
                     {ERAS.map((era) => {
-                      const active = mobileEra === era
+                      const active = selectedEra === era
                       return (
                         <button
                           key={era}
                           type="button"
                           role="tab"
                           aria-selected={active}
-                          onClick={() => setMobileEra(era)}
-                          className={`min-h-11 rounded-[10px] px-2.5 text-xs font-extrabold transition-colors ${
+                          onClick={() => setSelectedEra(era)}
+                          className={`min-h-11 rounded-[10px] px-3 text-xs font-extrabold transition-colors ${
                             active
                               ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
                               : 'bg-[var(--vc-card)] text-[var(--vc-text-muted)] hover:text-[var(--vc-text)]'
@@ -539,17 +651,20 @@ export function VelvetConsoleLayout({
                       )
                     })}
                   </div>
-                  <span className="hidden text-[11px] font-semibold text-[var(--vc-text-muted)] sm:inline">
-                    {ERA_LABELS[mobileEra].subtitle}
+                  <span className="text-[11px] font-semibold text-[var(--vc-text-muted)]">
+                    <strong>SEQ</strong> = Urutan 4x150 • <strong>SG / angka</strong> = Binder &amp; Log Lapangan
                   </span>
                 </div>
 
-                <ul className="mt-2 flex gap-1.5 overflow-x-auto pb-1" aria-label={`Daftar versi ${ERA_LABELS[mobileEra].title}`}>
-                  {versionsByEra(mobileEra).map((v) => {
+                <ul
+                  className="mt-2 flex flex-wrap gap-1.5"
+                  aria-label={`Daftar versi berurutan ${ERA_LABELS[selectedEra].title}`}
+                >
+                  {versionsByEra(selectedEra).map((v) => {
                     const info: VersionInfo = v
                     const active = v.id === version
                     return (
-                      <li key={v.id} className="shrink-0">
+                      <li key={v.id}>
                         <button
                           type="button"
                           aria-current={active ? 'true' : undefined}
@@ -560,12 +675,15 @@ export function VelvetConsoleLayout({
                               : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
                           }`}
                         >
-                          <span className="font-mono">{info.badge}</span>
                           <span>{info.shortLabel}</span>
                           {info.pip && (
                             <span
-                              className={`rounded px-1 py-0.5 font-mono text-[9px] font-black ${
-                                active ? 'bg-[#230A0D] text-[#FFF3D1]' : 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+                              className={`rounded px-1.5 py-0.5 font-mono text-[9.5px] font-black ${
+                                active
+                                  ? 'bg-[#230A0D] text-[#FFF3D1]'
+                                  : info.pip === 'SEQ'
+                                    ? 'bg-[#065F46] text-[#ECFDF5]'
+                                    : 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
                               }`}
                             >
                               {info.pip}
@@ -585,9 +703,9 @@ export function VelvetConsoleLayout({
             {footer}
           </div>
 
-          {/* KOLOM KANAN (76px Desktop): Rel Kapsul Vertikal 20 Versi Lintas 3 Era */}
+          {/* KOLOM KANAN (80px Desktop): Rel Kapsul Vertikal 20 Versi Berurutan (V1 -> V6, C1 -> C6, E1 -> E8) */}
           <aside
-            aria-label="Pemilih 20 versi Animal Kaiser"
+            aria-label="Pemilih 20 versi Animal Kaiser berurutan"
             className="vc-dock-surface hidden rounded-[22px] p-1.5 lg:sticky lg:top-4 lg:flex lg:h-[calc(100dvh-4.5rem)] lg:flex-col lg:gap-2 lg:overflow-y-auto [scrollbar-width:thin]"
           >
             {ERAS.map((era) => {
@@ -604,7 +722,7 @@ export function VelvetConsoleLayout({
                   <button
                     type="button"
                     aria-expanded={open}
-                    aria-label={`${ERA_LABELS[era].title} (${list.length} versi)`}
+                    aria-label={`${ERA_LABELS[era].title} (${list.length} versi berurutan)`}
                     title={ERA_LABELS[era].title}
                     onClick={() => setExpandedEras((prev) => ({ ...prev, [era]: !prev[era] }))}
                     className="flex min-h-11 w-full flex-col items-center justify-center rounded-[11px] px-1 text-center transition-colors hover:bg-[var(--vc-surface-soft)]"
@@ -613,7 +731,7 @@ export function VelvetConsoleLayout({
                       {ERA_RAIL_TITLE[era]}
                     </span>
                     <span className="font-mono text-[9px] font-bold text-[var(--vc-text-muted)]">
-                      {open ? `${list.length}v ▾` : `${list.length}v ▸`}
+                      {open ? `1-${list.length} ▾` : `1-${list.length} ▸`}
                     </span>
                   </button>
 
@@ -638,10 +756,10 @@ export function VelvetConsoleLayout({
         </div>
       </div>
 
-      {/* DOK JEMPOL BAWAH TETAP (Ponsel & Tablet < 1024px) */}
+      {/* DOK JEMPOL BAWAH TETAP (Ponsel < 640px, Bernomor 1 sampai 6) */}
       <nav
-        aria-label="Navigasi jempol bawah"
-        className="vc-dock-surface fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--vc-border-strong)] px-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 shadow-2xl lg:hidden"
+        aria-label="Navigasi jempol bawah berurutan"
+        className="vc-dock-surface fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--vc-border-strong)] px-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 shadow-2xl sm:hidden"
       >
         <ul className="mx-auto grid max-w-xl grid-cols-6 gap-1">
           {NAV_ITEMS.map(({ id, shortLabel, Icon }) => {
@@ -652,17 +770,17 @@ export function VelvetConsoleLayout({
                   href={PAGE_PATH[id] + hash}
                   aria-current={active ? 'page' : undefined}
                   onClick={linkClick(() => navigate(id))}
-                  className={`relative flex min-h-12 flex-col items-center justify-center rounded-[11px] px-1 py-1 text-center transition-colors ${
+                  className={`relative flex min-h-12 flex-col items-center justify-center rounded-[11px] px-0.5 py-1 text-center transition-colors ${
                     active
                       ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
                       : 'text-[var(--vc-text-muted)] hover:bg-[var(--vc-surface-soft)] hover:text-[var(--vc-text)]'
                   }`}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="mt-0.5 w-full truncate text-[10px] font-extrabold leading-tight">{shortLabel}</span>
+                  <span className="mt-0.5 w-full truncate text-[9.5px] font-extrabold leading-tight">{shortLabel}</span>
                   {id === 'deck' && historyCount > 0 && (
                     <span
-                      className="absolute right-1 top-0.5 rounded-full bg-[var(--vc-cream)] px-1 font-mono text-[9px] font-black text-[var(--vc-cream-ink)]"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-[var(--vc-cream)] px-1 font-mono text-[9px] font-black text-[var(--vc-cream-ink)]"
                       aria-label={`${historyCount} kartu tercatat`}
                     >
                       {historyCount}
@@ -674,6 +792,90 @@ export function VelvetConsoleLayout({
           })}
         </ul>
       </nav>
+
+      {/* MODAL PANDUAN INTERAKTIF: CARA PAKAI APLIKASI & ARTI SETIAP TOMBOL */}
+      {guideOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vc-guide-dialog-title"
+          onClick={() => setGuideOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-5"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="vc-card-surface max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-[26px] p-4 shadow-2xl sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--vc-border)] pb-3.5">
+              <div>
+                <span className="font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--vc-gold)]">
+                  Panduan Cepat Aplikasi
+                </span>
+                <h2 id="vc-guide-dialog-title" className="vc-font-display mt-0.5 text-xl font-extrabold text-[var(--vc-text)] sm:text-2xl">
+                  Cara Menggunakan Aplikasi &amp; Arti Setiap Tombol
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                className="min-h-11 shrink-0 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3.5 text-xs font-extrabold text-[var(--vc-cream-ink)]"
+              >
+                Tutup
+              </button>
+            </div>
+
+            {/* Bagian 1: Urutan Menu 1 sampai 6 */}
+            <div className="mt-4">
+              <h3 className="text-sm font-extrabold text-[var(--vc-text)]">
+                A. Urutan Pemakaian Menu (1 sampai 6)
+              </h3>
+              <p className="mt-0.5 text-xs font-medium text-[var(--vc-text-muted)]">
+                Menu di kiri (desktop) dan di bawah (HP) disusun berurutan sesuai langkah bermainmu. Ketuk salah satu untuk langsung pindah:
+              </p>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                {NAV_ITEMS.map(({ id, label, purpose, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => navigate(id)}
+                    className="vc-dock-surface flex min-h-14 items-start gap-3 rounded-[14px] p-3 text-left transition-colors hover:border-[var(--vc-gold)]"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-extrabold text-[var(--vc-text)]">{label}</span>
+                      <span className="mt-0.5 block text-[11.5px] font-medium leading-snug text-[var(--vc-text-muted)]">
+                        {purpose}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Bagian 2: Kamus Visual Fungsi Tombol */}
+            <div className="mt-5 border-t border-[var(--vc-border)]/60 pt-4">
+              <h3 className="text-sm font-extrabold text-[var(--vc-text)]">
+                B. Kamus Tombol &amp; Lencana (&quot;Tombol Ini Fungsinya Apa?&quot;)
+              </h3>
+              <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                {BUTTON_GUIDE_ITEMS.map((item) => (
+                  <div key={item.title} className="vc-dock-surface rounded-[14px] p-3">
+                    <span className={`inline-block rounded-[8px] px-2 py-0.5 font-mono text-[11px] font-extrabold ${item.badgeStyle}`}>
+                      {item.badge}
+                    </span>
+                    <strong className="mt-1.5 block text-xs font-extrabold text-[var(--vc-text)]">{item.title}</strong>
+                    <p className="mt-1 text-[11.5px] font-medium leading-relaxed text-[var(--vc-text-muted)]">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

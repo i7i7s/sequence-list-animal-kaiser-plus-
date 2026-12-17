@@ -45,12 +45,12 @@ export const ERA_LABELS: Record<VersionEra, { title: string; short: string; subt
  * Semua versi membuka penuh Binder Koleksi, Mode Catat Kartu (Sequence / Log Lapangan), dan Rekomendasi Deck.
  */
 export const VERSIONS = [
-  // Era 1: Animal Kaiser Plus+
-  { id: 'v4', label: 'AK+ Ver. 4', shortLabel: 'Ver. 4', badge: 'V4', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Juni 2026', regionNote: '4x150 Sequence Aktif' },
-  { id: 'v3', label: 'AK+ Ver. 3', shortLabel: 'Ver. 3', badge: 'V3', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Desember 2025', regionNote: '4x150 Sequence Aktif' },
-  { id: 'v5', label: 'AK+ Ver. 5 SG', shortLabel: 'Ver. 5 SG', badge: 'V5', pip: 'SG', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Desember 2026', regionNote: 'Rilis Singapura • Log Lapangan' },
-  { id: 'v2', label: 'AK+ Ver. 2', shortLabel: 'Ver. 2', badge: 'V2', pip: '79', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Juni 2025', regionNote: '79 Kartu Resmi • Log + Binder' },
+  // Era 1: Animal Kaiser Plus+ (urut kronologis Ver. 1 sampai Ver. 6)
   { id: 'v1', label: 'AK+ Ver. 1', shortLabel: 'Ver. 1', badge: 'V1', pip: '78', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Februari 2025', regionNote: '78 Kartu Resmi • Log + Binder' },
+  { id: 'v2', label: 'AK+ Ver. 2', shortLabel: 'Ver. 2', badge: 'V2', pip: '79', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Juni 2025', regionNote: '79 Kartu Resmi • Log + Binder' },
+  { id: 'v3', label: 'AK+ Ver. 3', shortLabel: 'Ver. 3', badge: 'V3', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Desember 2025', regionNote: '4x150 Sequence Aktif' },
+  { id: 'v4', label: 'AK+ Ver. 4', shortLabel: 'Ver. 4', badge: 'V4', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Juni 2026', regionNote: '4x150 Sequence Aktif' },
+  { id: 'v5', label: 'AK+ Ver. 5 SG', shortLabel: 'Ver. 5 SG', badge: 'V5', pip: 'SG', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Desember 2026', regionNote: 'Rilis Singapura • Log Lapangan' },
   { id: 'v6', label: 'AK+ Ver. 6', shortLabel: 'Ver. 6', badge: 'V6', pip: 'NEXT', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Proyeksi 2027', regionNote: 'Persiapan & Proyeksi Deck' },
 
   // Era 2: Animal Kaiser Klasik (Ver. 1 - Ver. 6)

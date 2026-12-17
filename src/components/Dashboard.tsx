@@ -221,7 +221,7 @@ export function Dashboard({
           code: c.code,
           name: c.name,
           category: c.category,
-          rarity: items.length < 4 ? 'GOLD' : 'SILVER',
+          rarity: c.rarity ?? 'NORMAL',
           aliases: [],
         },
         spots: [],
@@ -284,6 +284,7 @@ export function Dashboard({
 
   return (
     <div className="flex flex-col gap-5 py-1">
+      <QuickStart hasSeq={hasSeq} onPage={onPage} />
       {/* BARIS ATAS: Pop-Out Hero Banner (~60%) + Tumpukan 3 Kapsul Trio Sinergi (~40%) */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
         {/* Kiri: Pop-Out Terracotta-Crimson Hero Banner */}
@@ -645,6 +646,92 @@ export function Dashboard({
         </div>
       </div>
     </div>
+  )
+}
+
+const QUICKSTART_KEY = 'ak:quickstart-hidden'
+
+const QUICK_STEPS: readonly { step: number; page: Page; label: string; seq: string; noSeq: string }[] = [
+  { step: 1, page: 'home', label: 'Beranda', seq: 'Pilih kartu incaran di panggung 3D atau kolom cari.', noSeq: 'Lihat kartu unggulan versi ini.' },
+  { step: 2, page: 'deck', label: 'Catat', seq: 'Di depan mesin, masukkan 2 sampai 3 kartu yang keluar. Deck A sampai D terkunci otomatis.', noSeq: 'Catat kartu yang keluar dari tiap mesin (Mesin A sampai D).' },
+  { step: 3, page: 'sequence', label: 'Urutan', seq: 'Lihat 150 kartu tiap deck lengkap dengan gambarnya.', noSeq: 'Tabel urutan hanya ada untuk Ver. 3 dan Ver. 4.' },
+  { step: 4, page: 'collection', label: 'Koleksi', seq: 'Tandai kartu yang sudah kamu punya dan lihat sisanya.', noSeq: 'Tandai kartu yang sudah kamu punya dan lihat sisanya.' },
+  { step: 5, page: 'decks', label: 'Deck', seq: 'Contoh 3 kartu siap tanding dengan G-T-P dan tipe kartu asli.', noSeq: 'Contoh 3 kartu siap tanding dengan G-T-P dan tipe kartu asli.' },
+  { step: 6, page: 'faq', label: 'Panduan', seq: 'Jawaban soal isi ulang deck, urutan kebalik, dan G-T-P.', noSeq: 'Jawaban soal isi ulang deck, urutan kebalik, dan G-T-P.' },
+]
+
+/** Kartu cara pakai singkat di Beranda. Bisa disembunyikan, dan pilihan itu diingat di browser ini. */
+function QuickStart({ hasSeq, onPage }: { hasSeq: boolean; onPage: (p: Page) => void }) {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(QUICKSTART_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const setStored = (v: boolean) => {
+    setHidden(v)
+    try {
+      localStorage.setItem(QUICKSTART_KEY, v ? '1' : '0')
+    } catch {
+      // Mode privat: pilihan berlaku sampai halaman ditutup.
+    }
+  }
+
+  if (hidden) {
+    return (
+      <button
+        type="button"
+        onClick={() => setStored(false)}
+        className="self-start min-h-11 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-shell-deep)] px-4 text-xs font-extrabold text-[var(--vc-text)] hover:border-[var(--vc-gold)]"
+      >
+        Tampilkan cara pakai
+      </button>
+    )
+  }
+
+  return (
+    <section aria-labelledby="quickstart-title" className="vc-card-surface rounded-[22px] p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 id="quickstart-title" className="vc-font-display text-lg font-bold text-[var(--vc-text)] sm:text-xl">
+            Cara pakai, ikuti nomor menunya
+          </h2>
+          <p className="mt-0.5 text-xs font-medium text-[var(--vc-text-muted)]">
+            Nomor di sini sama dengan nomor di menu samping dan menu bawah. Ketuk satu langkah untuk langsung ke halamannya.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStored(true)}
+          className="min-h-11 rounded-[10px] px-3 text-xs font-extrabold text-[var(--vc-text-muted)] hover:bg-[var(--vc-surface-soft)] hover:text-[var(--vc-text)]"
+        >
+          Sembunyikan
+        </button>
+      </div>
+      <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {QUICK_STEPS.map((s) => (
+          <li key={s.step}>
+            <a
+              href={PAGE_PATH[s.page] + (typeof window !== 'undefined' ? window.location.hash : '')}
+              onClick={linkClick(() => onPage(s.page))}
+              className="vc-dock-surface flex min-h-14 items-start gap-3 rounded-[14px] p-3 transition-colors hover:border-[var(--vc-gold)]"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--vc-cream)] font-mono text-sm font-black text-[var(--vc-cream-ink)]">
+                {s.step}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-extrabold text-[var(--vc-text)]">{s.label}</span>
+                <span className="block text-xs font-medium leading-snug text-[var(--vc-text-muted)]">{hasSeq ? s.seq : s.noSeq}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs font-medium text-[var(--vc-text-muted)]">
+        Arti semua tombol ada di tombol <span className="font-extrabold text-[var(--vc-text)]">Cara Pakai &amp; Tombol</span> di kanan atas.
+      </p>
+    </section>
   )
 }
 
