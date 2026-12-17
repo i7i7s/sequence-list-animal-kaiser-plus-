@@ -1,130 +1,189 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="AK+ Ver. 4 Sequence Tracker: catat 2 kartu, lihat kartu berikutnya dan jarak koin ke kartu langka incaranmu" width="100%">
+  <img src="docs/banner.svg" alt="Animal Kaiser Plus+ Velvet Crimson Console: pelacak urutan mesin 4x150, log lapangan Ver. 5 Singapura, binder koleksi 1.664 kartu 20 versi, dan rekomendasi deck turnamen G-T-P" width="100%">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/badge/lisensi-MIT-161412?style=flat-square"></a>
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-161412?style=flat-square&logo=react">
-  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-3D-161412?style=flat-square&logo=threedotjs">
-  <img alt="TypeScript 5.8" src="https://img.shields.io/badge/TypeScript-5.8-161412?style=flat-square&logo=typescript">
+  <a href="LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/badge/lisensi-MIT-361317?style=flat-square"></a>
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-361317?style=flat-square&logo=react">
+  <img alt="Three.js 3D" src="https://img.shields.io/badge/Three.js-3D-361317?style=flat-square&logo=threedotjs">
+  <img alt="TypeScript 5.8" src="https://img.shields.io/badge/TypeScript-5.8-361317?style=flat-square&logo=typescript">
+  <img alt="20 Versi 1.664 Kartu" src="https://img.shields.io/badge/katalog-20_versi_%E2%80%A2_1.664_kartu-991B1B?style=flat-square">
 </p>
 
-# AK+ Sequence Tracker (Ver. 3 dan Ver. 4)
+# Animal Kaiser Plus+ Sequence Tracker dan Master Binder (Ver. 1 hingga Evolution 8 DX)
 
-Aplikasi web untuk pemain **Animal Kaiser Plus+ Ver. 3 dan Ver. 4** di arena seperti Timezone atau Amazone. Catat kartu yang keluar dari mesin, lalu aplikasi ini menunjukkan:
+Aplikasi web satu tangan untuk pemain **Animal Kaiser** di arena arkade seperti Timezone atau Amazone, sekaligus ruang kurasi koleksi dan perakit deck di rumah. Seluruh antarmuka dibangun dengan bahasa desain **Velvet Crimson Colosseum Console** ([DESIGN.md](DESIGN.md)) yang mendukung **Mode Gelap** untuk ruang arkade redup dan **Mode Terang** untuk area mal terang.
 
-- **posisi mesin**: Deck A, B, C, atau D, dan nomor 1 sampai 150 (termasuk siklus isi ulang A → B → C → D → A);
-- **kartu terbaik di deck itu dalam tampilan 3D Three.js** dengan gambar kartu resmi begitu posisi terkunci;
-- **kartu yang keluar berikutnya**;
-- **berapa koin lagi** sampai kartu langka incaranmu keluar: Siegfried (Ultra), Gold, Illustration (PAK), Silver, atau Bronze.
+Saat berdiri di depan mesin, catat 2 sampai 3 kartu yang keluar untuk langsung mengetahui:
 
-Semua jalan di browser. Tidak perlu akun, tidak ada server, dan catatanmu tetap ada walau halaman dimuat ulang.
+- **posisi mesin saat ini**: Deck A, B, C, atau D pada nomor urut 1 sampai 150, baik urutan maju (`1 -> 150`) maupun terbalik (`150 -> 1`);
+- **siklus isi ulang antar deck**: hitungan koin otomatis menembus batas kartu ke-150 mengikuti urutan `Deck A -> B -> C -> D -> A`;
+- **jarak koin pasti ke kartu incaran**: misalnya `3 koin lagi` menuju `A061 Siegfried` (Ultra Rare), lengkap dengan panggung kartu 3D Three.js dan pindaian kartu resmi;
+- **pencatat lapangan tanpa sequence**: untuk mesin yang daftar urutannya belum dipetakan seperti **AK+ Ver. 5 Singapura**, tersedia pencatat kartu keluar per mesin (`Mesin A` sampai `Mesin D`) beserta penghitung jarak sejak Gold atau Ultra terakhir;
+- **kesiapan deck turnamen G-T-P**: cocokkan koleksi kartu lintas 20 versi dengan 32 racikan juara turnamen, paket resmi Bandai Namco, dan meja racik **Lab G-T-P**.
 
-| HP | Desktop |
+Semua fitur berjalan langsung di browser tanpa akun dan tanpa server eksternal. Catatan mesin, isi binder koleksi, serta deck rakitanmu tersimpan aman per versi di perangkat dan tetap bisa dibuka saat sinyal lemah di dalam arena.
+
+## Pratinjau konsol Velvet Crimson
+
+### Mode gelap, mode terang, dan tampilan satu tangan di ponsel
+
+| Mode gelap (bawaan ruang arkade) | Mode terang (area mal terang dan rumah) |
 | --- | --- |
-| <img src="docs/screenshot-mobile.png" alt="Tampilan HP saat posisi terkunci di Deck C nomor 54" width="280"> | <img src="docs/screenshot-desktop.png" alt="Tampilan desktop dengan daftar 12 kartu berikutnya" width="560"> |
+| <img src="docs/screenshot-desktop.png" alt="Beranda Velvet Crimson Console dalam Mode Gelap menampilkan kartu pop-out A061 Siegfried, kapsul trio sinergi G-T-P, kartu hadiah utama, cincin progres binder 34 dari 84 kartu, dok kiri, dan rel 20 versi di kanan" width="480"> | <img src="docs/screenshot-light.png" alt="Beranda Velvet Crimson Console dalam Mode Terang dengan cangkang gading bersih, banner merah kaisar, dan kontras teks tinggi untuk ruangan terang" width="480"> |
 
-## Halaman
-
-| Alamat | Isi |
+| Pelacak terkunci satu tangan di HP (`390x844`) | Pencatat lapangan AK+ Ver. 5 Singapura (`/deck#v5`) |
 | --- | --- |
-| `/` | Beranda: pilih kartu incaran, jelajahi panggung hadiah utama 3D dan isi tiap deck |
-| `/deck` | Catat kartu yang keluar, lihat kartu terbaik 3D saat terkunci, dan ikuti urutan mesin |
-| `/urutan` | Daftar urutan lengkap 150 kartu untuk Deck A sampai D, tabel 4 deck yang bisa digeser di HP, dan pratinjau 3D kartu langka |
-| `/koleksi` | Tandai kartu yang sudah kamu punya per versi (Ver. 4: 84 kartu, Ver. 3: 81 kartu, sesuai daftar resmi Bandai Namco) dan lihat berapa kartu lagi untuk melengkapinya |
-| `/faq` | Pertanyaan yang sering ditanyakan |
-| `/tentang` | Cara kerja, sumber data, privasi, dan penafian |
+| <p align="center"><img src="docs/screenshot-mobile.png" alt="Tampilan ponsel saat posisi mesin terkunci di Deck C nomor 54 dengan sisa 3 koin menuju Ultra Rare Siegfried dan navigasi jempol di bagian bawah layar" width="250"></p> | <img src="docs/screenshot-fieldlog.png" alt="Mode Catat Tanpa Sequence untuk AK+ Ver. 5 Singapura dengan rekaman kartu keluar di Mesin A, jarak koin sejak Ultra Scorch, dan rantai urutan komunitas" width="540"> |
 
-Pilihan versi memakai tanda pagar, misalnya `/#v3` untuk Ver. 3. Tanpa pagar, halaman membuka Ver. 4.
+### Rekomendasi deck turnamen G-T-P dan binder koleksi 20 versi
 
-## Cara pakai
+| Rekomendasi deck G-T-P dan juara turnamen (`/rekomendasi`) | Binder koleksi bergambar lintas 20 versi (`/koleksi`) |
+| --- | --- |
+| <img src="docs/screenshot-decks.png" alt="Halaman Rekomendasi Deck menampilkan trio kartu bergambar berdampingan, lencana Guts Tech Power serta Miracle Multi Heavy Speed, dan status kepemilikan koleksi lintas versi" width="480"> | <img src="docs/screenshot-collection.png" alt="Halaman Binder Koleksi AK+ Ver. 4 menampilkan cincin kelopak progres 34 dari 84 kartu, rincian kelangkaan, dan pindaian kartu resmi beresolusi penuh" width="480"> |
 
-1. **Catat kartu pertama.** Ketik kode di pojok kartu (misalnya `M036`) lewat papan kode, atau cari namanya. Cukup ketik sebagian nama, dan salah ketik sedikit tetap ketemu.
-2. **Ketuk kartu kedua** dari daftar kartu yang mungkin keluar. Biasanya posisi langsung terkunci di sini dan kartu terbaik di deck tersebut langsung muncul dalam 3D.
-3. **Ikuti mesinnya.** Ketuk **Sesuai (+1 koin)** setiap kartu yang keluar sama dengan tebakan. Kalau berbeda, ketuk **Beda** lalu catat kartu yang benar-benar keluar.
+## Dukungan 20 versi lintas 3 era (1.664 entri katalog)
 
-Kalau urutan yang dicatat tidak ada di Deck A sampai D, aplikasi menjelaskan kemungkinan penyebabnya. Kartu mungkin salah ketuk, atau isi mesin sudah diacak pegawai arena. Aplikasi juga menyarankan bertanya ke petugas arena.
+Pemilih versi di rel kapsul kanan (desktop) dan laci pil per era (ponsel) mencakup seluruh 20 versi resmi dengan penyimpanan lokal yang terpisah per versi. Tidak ada halaman buntu pada versi mana pun:
 
-## Seberapa cepat posisi terkunci
+| Era | Versi yang didukung | Jumlah katalog | Mode pelacakan mesin dan koleksi |
+| --- | --- | --- | --- |
+| **Animal Kaiser Plus+** (`#v1` sampai `#v6`) | `AK+ Ver. 1` (78), `Ver. 2` (79), `Ver. 3` (81), `Ver. 4` (84), `Ver. 5 Singapura` (88), `Ver. 6` (91) | **501 kartu** | **Sequence 4x150 penuh** pada `Ver. 3` dan `Ver. 4`; **Mode Catat Lapangan + Binder + Tambah Kartu Baru** pada `Ver. 5 SG`, `Ver. 1`, `Ver. 2`, dan `Ver. 6`. |
+| **Animal Kaiser Klasik** (`#c1` sampai `#c6`) | `Klasik Ver. 1` (78), `Ver. 2` (79), `Ver. 3` (80), `Ver. 4` (80), `Ver. 5` (78), `Ver. 6` (82) | **477 kartu** | **Binder Koleksi + Mode Catat Lapangan + Sinergi Lintas Versi** (termasuk debut Siegfried, Scorch, Master Leo, dan Death Scorch). |
+| **Animal Kaiser Evolution** (`#e1` sampai `#e8`) | `Evolution 1` (83), `Evo 2` (82), `Evo 3` (79), `Evo 4` (79), `Evo 5` (84), `Evo 6` (82), `Evo 7` (86), `Evo 8 DX` (111) | **686 kartu** | **Binder Koleksi + Mode Catat Lapangan + Meta Bos Turnamen** hingga seri pamungkas Armageddon Vertus di `Evo 8 DX`. |
 
-Mesin tidak selalu mengeluarkan kartu dari nomor 1 ke 150. Kadang urutannya mundur, dari 150 ke 1. Saat satu deck habis, mesin juga mengisi ulang berurutan dari Deck A ke B, C, D, lalu kembali ke A. Aplikasi mencoba kedua arah dan seluruh siklus 600 kartu sekaligus, jadi arah dan peralihan deck ketahuan sendiri dari kartu yang dicatat.
+## Peta halaman konsol
 
-Kami menguji semua 1.200 titik awal di tiap versi (4 deck × 150 posisi × 2 arah, termasuk peralihan isi ulang antar deck):
+Gunakan dok kiri di desktop atau bilah navigasi bawah di ponsel untuk berpindah halaman tanpa memuat ulang:
 
-| Kartu yang perlu dicatat | Ver. 4 | Ver. 3 |
+| Alamat | Fungsi utama |
+| --- | --- |
+| `/` | **Beranda konsol**: banner kartu incaran pop-out, kapsul trio sinergi G-T-P unggulan, deret hadiah utama + panggung 3D Three.js, serta cincin kelopak progres binder. |
+| `/deck` | **Catat Mesin**: pelacak posisi `4x150` untuk `AK+ Ver. 3` dan `Ver. 4`, atau **Mode Catat Tanpa Sequence (Field Logger)** untuk `Ver. 5 Singapura` dan 17 versi lainnya. |
+| `/rekomendasi` | **Deck Juara dan Lab G-T-P**: 32 racikan kartu siap tanding (10 Juara Turnamen Asia, 12 Resmi Bandai Namco, 10 Lintas Versi) serta meja perakit deck sendiri. |
+| `/koleksi` | **Binder Koleksi**: daftar kartu bergambar untuk 20 versi, saringan kartu yang belum dimiliki, rincian per kelangkaan, dan formulir tambah kartu temuan lapangan. |
+| `/urutan` | **Tabel 150 Slot**: peta lengkap 600 slot (`Deck A` sampai `Deck D` masing-masing 150 kartu) beserta penanda posisi terkunci dan pratinjau kartu langka 3D. |
+| `/faq` | **Panduan**: tanya jawab cara kerja urutan mesin, arti siklus isi ulang, serta rumus dasar G-T-P dan 3 tipe kartu Miracle. |
+| `/tentang` | **Tentang Proyek**: rincian sumber data, penyimpanan lokal di perangkat, dan penafian merek dagang. |
+
+Tambahkan tanda pagar di akhir alamat untuk langsung membuka versi tertentu, misalnya `/#v3` untuk `AK+ Ver. 3`, `/deck#v5` untuk pencatat lapangan `AK+ Ver. 5 Singapura`, atau `/koleksi#e8` untuk binder `Evolution 8 DX`. Tanpa tanda pagar, aplikasi membuka `AK+ Ver. 4`.
+
+## Cara melacak urutan mesin 4x150 (`Ver. 3` dan `Ver. 4`)
+
+1. **Catat kartu pertama yang jatuh dari mesin.** Ketik kode di pojok kartu (contoh: `A011` atau bentuk singkat `a11`, `m36`, `a7e`, `a11pak`) pada papan kode, atau ketik sebagian nama hewannya. Papan kode otomatis mematikan angka yang tidak mungkin keluar.
+2. **Ketuk kartu kedua dari daftar kandidat.** Aplikasi menyaring kemungkinan posisi di seluruh `Deck A`, `B`, `C`, dan `D` beserta persentase peluang tiap kandidat. Pada sebagian besar posisi, mesin langsung terkunci di langkah kedua ini.
+3. **Ikuti koin berikutnya satu tangan.** Begitu posisi terkunci, tekan **Sesuai (+1 koin)** setiap kartu yang keluar cocok dengan prediksi. Jika kartu yang keluar berbeda, tekan **Beda** lalu pilih kartu yang sebenarnya jatuh agar posisi dihitung ulang.
+
+Jika kombinasi kartu tidak ditemukan di siklus 600 kartu mana pun, layar akan menampilkan peringatan ketidaksesuaian (lengkap dengan pesan khas arena ketika tumpukan kartu baru saja diacak petugas) serta tombol untuk mengoreksi kartu terakhir atau memulai ulang dari kartu terbaru.
+
+### Seberapa cepat posisi mesin terkunci
+
+Mesin arkade kadang mengeluarkan kartu maju dari nomor `1` ke `150`, dan kadang terbalik dari `150` ke `1` sesuai posisi tumpukan saat diisi petugas. Saat satu deck habis, mesin melanjutkan ke deck berikutnya dalam siklus `Deck A -> B -> C -> D -> A`. Mesin pencocokan menguji kedua arah dan batas peralihan antar deck sekaligus.
+
+Hasil pengujian otomatis pada seluruh **1.200 titik awal** di tiap versi (`4 deck x 150 slot x 2 arah`):
+
+| Jumlah kartu yang dicatat | AK+ Ver. 4 (1.200 titik uji) | AK+ Ver. 3 (1.200 titik uji) |
 | --- | --- | --- |
-| 2 kartu | 818 (68,2%) | 740 (61,7%) |
-| 3 kartu | 368 (30,7%) | 450 (37,5%) |
-| 4 kartu | 14 (1,2%) | 10 (0,8%) |
+| **2 kartu** | 818 titik (**68,2%**) | 740 titik (**61,7%**) |
+| **3 kartu** | 368 titik (**30,7%**) | 450 titik (**37,5%**) |
+| **4 kartu** | 14 titik (**1,2%**) | 10 titik (**0,8%**) |
 
-Aplikasi sengaja **tidak pernah mengunci dengan 1 kartu**. Beberapa kartu langka, misalnya Siegfried, hanya muncul sekali di seluruh deck. Satu kartu salah ketuk bisa membuat posisi terkunci di tempat yang salah.
+Aplikasi sengaja **tidak pernah mengunci posisi hanya dari 1 kartu**. Walaupun kartu seperti `A061 Siegfried` hanya muncul satu kali di seluruh 600 slot, satu salah ketuk pada kartu pertama berisiko membuat pemain mengejar deck yang keliru. Kartu kedua memastikan arah maju atau mundurnya benar-benar sah.
 
-## Fitur
+## Mode catat tanpa sequence (Field Logger)
 
-- Papan kode A, S, M dan angka 0 sampai 9. Tombol yang tidak mungkin dipakai otomatis mati.
-- Pencarian nama dan alias, tahan salah ketik. Kode juga dikenali dalam bentuk pendek: `m36` menjadi `M036`, `a7e` menjadi `A007E`, dan `a11pak` menjadi `A011PAK`.
-- Arah mesin dikenali otomatis: maju (1 ke 150) atau mundur (150 ke 1).
-- Siklus isi ulang antar deck (Deck A → B → C → D → A): radar kartu langka dan daftar kartu berikutnya otomatis melintasi batas #150 ke deck berikutnya.
-- Urutan 150 kartu ke depan lintas isi ulang deck: kartu langka selalu terlihat dengan gambar resmi, kartu incaran ditandai, dan kartu biasa diringkas tapi bisa dibuka.
-- Semua tombol minimal 44 piksel dan tombol utama ada di jangkauan jempol. Warnanya kontras untuk ruangan mal yang terang.
-- Seluruh animasi 3D dan efek interaksi (kartu terbaik saat deck terkunci, panggung hadiah utama 3D, latar papan skor reaktif, lempar koin +1, tanda konstruksi 3D, dan pratinjau kartu langka 3D) memakai Three.js WebGL. Animasi berkurang otomatis jika perangkat diatur untuk mengurangi gerak.
-- Getar singkat saat posisi terkunci atau urutan tidak cocok, di HP yang mendukung.
-- Di laptop, kode bisa diketik langsung dari keyboard. Tekan Enter untuk memilih hasil teratas.
-- Peluang tiap deck (A sampai D) langsung tampil setelah kartu pertama, dan tiap kandidat kartu berikutnya diberi persen peluangnya.
-- Saat kandidat kartu berikutnya banyak, daftarnya bisa disaring dengan mengetik kode atau nama.
-- Tombol Ulang bisa dibatalkan selama beberapa detik, jadi catatan tidak hilang kalau tidak sengaja terketuk.
-- Layar HP tetap menyala selama melacak, di browser yang mendukung.
-- Bisa dipasang di layar utama HP dan tetap terbuka tanpa sinyal setelah dibuka sekali.
-- Kartu incaran: pilih kartu terbaik di mesin (bawaan), satu jenis kelangkaan, atau satu kartu tertentu. Kalau mesinmu tidak punya di deck aktif, aplikasi memberi tahu deck lain yang punya, menghitung jarak lewat isi ulang, dan menawarkan pilihan terbaik di deck sekarang.
-- Pilihan versi lewat kartu yang bisa digeser. Ver. 3 dan Ver. 4 sudah bisa dilacak dengan catatan tersimpan terpisah per versi. Ver. 1 dan Ver. 2 sudah rilis tapi datanya belum ada, Ver. 5 dan 6 belum rilis. Versi baru, termasuk kemungkinan seri Evolution, cukup ditambah di `src/lib/version.ts`.
+Untuk versi yang tabel urutan `4x150`-nya belum tersedia, seperti **AK+ Ver. 5 Singapura**, `AK+ Ver. 1`, `Ver. 2`, seri `Klasik`, dan seri `Evolution`, halaman `/deck` otomatis membuka **Field Logger**:
 
-## Menjalankan di komputer
+- **4 slot kabinet terpisah (`Mesin A`, `B`, `C`, `D`)**: pantau beberapa mesin berdampingan di satu lokasi arena tanpa mencampur riwayat kartu keluar.
+- **Telemetri kartu langka langsung**: hitung total koin tercatat, jarak koin sejak kartu **Gold** atau **Ultra** terakhir jatuh, dan ringkasan perolehan non-Normal.
+- **Sinkron otomatis ke Binder Koleksi**: setiap kartu yang kamu catat di lapangan dapat otomatis ditandai sebagai kartu yang sudah dimiliki pada versi tersebut.
+- **Tambah kartu baru di lapangan dan ekspor urutan**: catat kode kartu baru yang baru rilis di mesin regional, lalu salin rantai urutannya (`#001 -> #002 -> ...`) atau unduh berkas JSON untuk bahan pemetaan sequence komunitas.
 
-Perlu Node.js 22 atau lebih baru.
+## Rekomendasi deck G-T-P, juara turnamen, dan Lab perakit
+
+Halaman `/rekomendasi` menggabungkan taksonomi pertarungan resmi Animal Kaiser dengan isi binder koleksimu:
+
+- **Keselarasan segitiga G-T-P**:
+  - **G (`Guts` / Hijau)**: fokus serangan pukulan dan daya tahan kombo konsisten.
+  - **T (`Tech` / Biru)**: fokus serangan teknik berkecepatan tinggi dan penguasaan slot biru.
+  - **P (`Power` / Merah)**: fokus daya rusak tunggal terbesar untuk menumbangkan lawan berdarah tebal.
+- **3 tipe kartu Miracle**:
+  - **`Multi`**: peluang pemicu efek paling stabil sepanjang pertandingan.
+  - **`Heavy`**: ledakan kerusakan besar untuk membalikkan keadaan dalam satu giliran.
+  - **`Speed`**: kendali putaran slot dan momentum serangan cepat.
+- **32 deck terkurasi + Lab G-T-P**: jelajahi **10 kombo Juara Turnamen** (Jepang, Singapura, Malaysia, Indonesia), **12 paket resmi Bandai Namco**, dan **10 kombo Lintas Versi (`Ver. 1` sampai `Evo 8 DX`)**. Di tab **Racik Sendiri (Lab G-T-P)**, pilih 1 kartu Animal, 1 Strong, dan 1 Miracle untuk menghitung skor sinergi (`0` sampai `100`), melihat kartu mana yang sudah ada di bindermu, atau menekan tombol incar untuk langsung melacak kartu yang kurang di mesin `Ver. 3` maupun `Ver. 4`.
+
+## Sistem desain Velvet Crimson (`DESIGN.md`)
+
+Seluruh warna, tipografi, variasi radius, dan tata letak mengikuti spesifikasi di [DESIGN.md](DESIGN.md):
+
+- **Dua tema teruji WCAG 2.2 AA/AAA**: sakelar **Mode Gelap** (`#361317` di atas latar `#F4D5D7`) dan **Mode Terang** (`#FFFDFB` di atas latar `#E6D8CE`) di kepala konsol menyimpan pilihanmu di perangkat.
+- **Tipografi berkarakter jelas**: `Fraunces` untuk judul bos dan kartu unggulan, `Plus Jakarta Sans` untuk keterbacaan antarmuka Bahasa Indonesia, serta `IBM Plex Mono` agar kode kartu (`A061`, `A007E`, `S047E`) dan nomor slot (`#001` sampai `#150`) sejajar presisi.
+- **Ramah satu tangan dan aksesibel**: seluruh tombol interaktif berukuran minimal `44px`, mendukung navigasi papan ketik (`Tab`, `Enter`, `Escape` pada dialog pencarian cepat), menjaga layar HP tetap menyala lewat Wake Lock API saat melacak mesin, dan menghormati pengaturan `prefers-reduced-motion: reduce`.
+
+## Menjalankan di komputer lokal
+
+Pastikan **Node.js 22** atau versi lebih baru sudah terpasang.
 
 ```bash
 npm install
-npm run dev      # server pengembangan di http://localhost:5173
-npm test         # unit test (Vitest)
-npm run build    # hasil siap unggah di folder dist/
+npm run dev      # jalankan server pengembangan di http://localhost:5173
+npm test         # jalankan 176 unit test Vitest (mesin 1.200 titik, katalog 20 versi, G-T-P, log lapangan)
+npm run build    # pemeriksaan tipe TypeScript dan paket produksi ke folder dist/
 ```
 
-## Deploy
+## Panduan deploy
 
-Proyek ini sudah punya `vercel.json` dan `netlify.toml` (termasuk aturan rewrite `/card-art/*` untuk memuat tekstur kartu resmi di Three.js tanpa hambatan CORS).
+Repositori ini sudah dilengkapi konfigurasi `vercel.json` dan `netlify.toml`, termasuk aturan *rewrite* `/card-art/*` ke katalog resmi Bandai Namco supaya tekstur kartu pada kanvas WebGL Three.js termuat mulus tanpa kendala CORS.
 
-- **Vercel:** Add New → Project → pilih repo ini → Deploy. Framework terdeteksi sebagai Vite.
-- **Netlify:** Add new site → Import from Git → pilih repo ini. Perintah build dan folder `dist` sudah diatur.
+- **Vercel**: buka dasbor Vercel -> **Add New Project** -> pilih repositori ini -> **Deploy** (terdeteksi otomatis sebagai proyek Vite).
+- **Netlify**: buka dasbor Netlify -> **Add new site** -> **Import an existing project** -> pilih repositori ini (perintah `npm run build` dan direktori `dist` sudah diatur).
 
-## Struktur
+## Struktur kode utama
 
-```
+```text
+DESIGN.md                           spesifikasi desain Velvet Crimson Console (token warna, tipografi, anatomi)
+docs/
+  banner.svg                        ilustrasi konsol Velvet Crimson untuk tajuk repositori
+  screenshot-*.png                  6 tangkapan layar asli aplikasi (gelap, terang, HP, deck, koleksi, log V5 SG)
 src/
-  data/sequences.ts     Ver. 4: 600 slot (Deck A–D × 150) dan katalog 80 kartu beserta aliasnya
-  data/v3.ts            Ver. 3: 600 slot (Deck A–D × 150) dan katalog 81 kartu beserta aliasnya
-  data/index.ts         daftar mesin pelacak per versi (v3 dan v4)
-  lib/engine.tsx        React Context untuk menyediakan mesin dan versi aktif
-  lib/predictor.ts      pabrik mesin pencocokan siklus 600 kartu, kandidat berikutnya, radar, pencarian
-  lib/predictor.test.ts uji semua 1.200 titik awal (dua arah) untuk Ver. 3 dan Ver. 4 + URL gambar kartu
-  lib/version.ts        daftar versi Animal Kaiser+, jadwal rilis, dan status datanya
-  lib/wakeLock.ts       menjaga layar tetap menyala selama melacak
-  lib/goal.ts           kartu incaran, kartu terbaik di mesin, dan jarak isi ulang antar deck
-  lib/route.ts          alamat halaman: /, /deck, /urutan, /faq, /tentang
-  lib/art.ts            pemetaan URL gambar resmi kartu langka (Ver. 3 & Ver. 4) lewat proxy same-origin
-  lib/three/            pabrik tekstur kartu 3D Three.js + bus efek animasi global
-  components/three/     panggung kartu 3D, galeri hadiah utama 3D, latar papan skor, dan efek 3D
-  components/           papan skor, papan kode, daftar urutan lengkap, layar tiap tahap
-public/sw.js            mode offline: halaman dari jaringan dulu, aset dari cache
+  data/
+    sequences.ts                    AK+ Ver. 4: 600 slot urutan (Deck A sampai D x 150) dan 80 entri mesin
+    v3.ts                           AK+ Ver. 3: 600 slot urutan (Deck A sampai D x 150) dan 81 entri mesin
+    catalog.ts                      katalog resmi AK+ Plus (Ver. 1 sampai Ver. 6) dengan atribut G-T-P dan Miracle
+    classicEvoCatalog.ts            katalog resmi Era Klasik (Ver. 1-6) dan Evolution (Evo 1-8 DX)
+    recommendedDecks.ts             32 preset deck turnamen, resmi Bandai, lintas versi, dan aturan emas G-T-P
+  lib/
+    predictor.ts                    mesin pencocokan urutan 600 slot dua arah, peluang kandidat, dan pencarian
+    goal.ts                         logika kartu incaran, radar kelangkaan, dan jarak isi ulang antar deck
+    collection.ts                   penyimpanan binder 20 versi, kartu tambahan lapangan, dan pemetaan kode ganda V3
+    deckBuilder.ts                  penilai skor sinergi G-T-P + Miracle dan pelacak kepemilikan lintas versi
+    fieldLog.ts                     mesin pencatat kartu keluar 4 slot kabinet tanpa sequence dan ekspor rantai
+    art.ts                          penyelesai URL pindaian kartu resmi Bandai Namco dan arsip komunitas
+    theme.ts                        pengelola Mode Gelap dan Mode Terang (ak:theme)
+    version.ts                      definisi 20 versi lintas 3 era dan pemisah kunci localStorage
+    route.ts                        navigasi SPA: /, /deck, /rekomendasi, /koleksi, /urutan, /faq, /tentang
+  components/
+    VelvetConsoleLayout.tsx         cangkang konsol 3 kolom desktop, pencarian cepat, dan dok jempol ponsel
+    Dashboard.tsx                   beranda kartu pop-out, trio sinergi G-T-P, hadiah miring, dan panggung 3D
+    RecommendedDecksPage.tsx        halaman rekomendasi deck juara turnamen dan meja perakit Lab G-T-P
+    CollectionPage.tsx              binder koleksi bergambar 20 versi dengan cincin MultiPetalRing
+    FieldLoggerView.tsx             pencatat kartu keluar lapangan satu tangan (AK+ Ver. 5 SG, Klasik, Evo)
+    CardVisual.tsx                  penampil kartu berasio 70:100 dengan bingkai foil kelangkaan dan cadangan SVG
+    MultiPetalRing.tsx              cincin statistik berlapis kelopak cahaya untuk progres koleksi
+    three/                          komponen WebGL Three.js (intro koloseum, kartu 3D, karusel hadiah, efek koin)
+public/sw.js                        service worker untuk akses luring setelah halaman dibuka sekali
 ```
 
-## Sumber data
+## Sumber data dan kontribusi urutan baru
 
-Daftar urutan kartu Ver. 3 (600 slot, 81 kartu unik, 36 perbaikan ejaan dan label) dan Ver. 4 (600 slot, 80 kartu unik, 32 perbaikan ejaan) sudah diperiksa ulang agar cocok dengan kode resmi. Kalau kamu menemukan urutan yang berbeda di mesin, silakan buka *issue*.
+- Urutan `AK+ Ver. 3` (600 slot, 81 kartu resmi) dan `AK+ Ver. 4` (600 slot, 84 kartu resmi termasuk varian PAK) telah diverifikasi silang terhadap daftar kartu resmi Bandai Namco Amusement.
+- Jika kamu sedang bermain di mesin **AK+ Ver. 5 Singapura** atau versi lain dan merekam rantai kartu keluar lewat **Field Logger**, silakan bagikan hasil ekspornya melalui *Issue* atau *Pull Request* agar dapat digabungkan menjadi tabel sequence `4x150` berikutnya.
 
 ## Penafian
 
-Ini proyek penggemar dan **tidak berafiliasi dengan, disponsori, atau disetujui oleh Bandai Namco**. Animal Kaiser dan nama kartunya adalah merek dagang pemiliknya masing-masing.
+Proyek ini dibuat oleh komunitas penggemar sebagai alat bantu pencatatan pribadi dan **tidak berafiliasi dengan, tidak disponsori, serta tidak disetujui oleh Bandai Namco Entertainment maupun Bandai Namco Amusement**. Seluruh nama permainan, karakter, dan gambar kartu Animal Kaiser merupakan hak cipta serta merek dagang pemilik resminya masing-masing.
 
 ## Lisensi
 
-Kode dirilis dengan [lisensi MIT](LICENSE).
+Kode sumber proyek ini dirilis di bawah [Lisensi MIT](LICENSE).

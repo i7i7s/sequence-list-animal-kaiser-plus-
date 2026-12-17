@@ -33,9 +33,15 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          three: ['three'],
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three'
+          if (id.includes('node_modules/react')) return 'react'
+          if (id.includes('/src/data/sequences') || id.includes('\\src\\data\\sequences') || id.includes('/src/data/v3') || id.includes('\\src\\data\\v3')) {
+            return 'sequence-data'
+          }
+          if (id.includes('/src/data/classicEvoCatalog') || id.includes('\\src\\data\\classicEvoCatalog') || id.includes('/src/data/catalog') || id.includes('\\src\\data\\catalog')) {
+            return 'catalog-data'
+          }
         },
       },
     },

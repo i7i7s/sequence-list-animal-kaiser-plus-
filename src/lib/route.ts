@@ -1,12 +1,25 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 
 /**
- * Halaman aplikasi: beranda (dashboard), catat kartu, daftar urutan lengkap, koleksi, FAQ, dan tentang.
- * Versi tetap memakai #v1, #v2, dan seterusnya. Alamat yang tidak dikenal kembali ke beranda.
+ * Halaman utama konsol:
+ * - home: Beranda konsol Velvet Crimson (ringkasan pop-out, trio deck, hadiah 3D, cincin statistik)
+ * - deck: Pelacak mesin 4x150 (V3 & V4) atau Mode Catat Tanpa Sequence / Log Lapangan (V1, V2, V5 SG, Klasik, Evo)
+ * - decks: Rekomendasi Deck (Juara Turnamen, Resmi Bandai, Lintas Versi, dan Meja Racik G-T-P)
+ * - sequence: Tabel daftar urutan 150 slot lengkap (atau tabel rekaman lapangan)
+ * - collection: Binder koleksi kartu bergambar per versi (Ver. 1 sampai Evo 8 DX)
+ * - faq & about: Panduan mesin, aturan G-T-P + Miracle, dan informasi proyek
  */
-export type Page = 'home' | 'deck' | 'sequence' | 'collection' | 'faq' | 'about'
+export type Page = 'home' | 'deck' | 'decks' | 'sequence' | 'collection' | 'faq' | 'about'
 
-export const PAGE_PATH: Record<Page, string> = { home: '/', deck: '/deck', sequence: '/urutan', collection: '/koleksi', faq: '/faq', about: '/tentang' }
+export const PAGE_PATH: Record<Page, string> = {
+  home: '/',
+  deck: '/deck',
+  decks: '/rekomendasi',
+  sequence: '/urutan',
+  collection: '/koleksi',
+  faq: '/faq',
+  about: '/tentang',
+}
 
 export function pageFromPath(path: string): Page {
   const clean = path.toLowerCase().replace(/\/+$/, '') || '/'

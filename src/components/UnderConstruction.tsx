@@ -11,32 +11,32 @@ const LIVE_LABELS = VERSIONS.filter((v) => v.status === 'live')
 
 /** Halaman untuk versi yang belum bisa dilacak: sudah rilis tapi datanya belum ada, atau memang belum rilis. */
 export function UnderConstruction({ version, onVersion }: { version: Version; onVersion: (v: VersionId) => void }) {
-  const upcoming = version.status === 'upcoming'
-  const copy = upcoming
+  const archive = version.status === 'archive'
+  const copy = archive
     ? {
-        title: `${version.label} belum rilis`,
-        body: `Bandai Namco belum mengumumkan ${version.label}. Sejauh ini versi baru muncul kira-kira setiap 6 bulan, tapi belum ada tanggal resmi. Halaman ini akan diisi setelah ${version.label} masuk ke Indonesia.`,
+        title: `${version.label}: Mode Koleksi & Log Mesin`,
+        body: `${version.label} sudah siap dipakai pada halaman Koleksi, Rekomendasi Deck, dan Pencatat Kartu Lapangan.`,
         rows: [
-          ['Pengumuman resmi', 'Belum ada'],
-          ['Rilis di Indonesia', 'Belum ada'],
-          ['Halaman pelacak', 'Menunggu rilis'],
+          ['Binder koleksi kartu', 'Aktif'],
+          ['Rekomendasi Deck G-T-P', 'Aktif'],
+          ['Pencatat urutan lapangan', 'Aktif'],
         ],
         link: { href: OFFICIAL_NEWS, text: 'Lihat kabar resmi Animal Kaiser+' },
         note: 'Kabar resmi ditulis dalam bahasa Inggris oleh Bandai Namco.',
       }
     : {
-        title: `${version.label} sedang dibangun`,
-        body: `Mesin ${version.label} mulai beroperasi sejak ${version.since}, tapi daftar urutan kartunya belum masuk ke sini. Yang sudah bisa dilacak sekarang ${LIVE_LABELS}.`,
+        title: `${version.label}: Mode Pencatat Lapangan`,
+        body: `Mesin ${version.label} beroperasi sejak ${version.since ?? 'sekarang'}. Seluruh kartu dapat dicatat lewat Pencatat Lapangan dan Binder Koleksi. Untuk sequence 4x150 siap pakai tersedia di ${LIVE_LABELS}.`,
         rows: [
-          [`Daftar kartu ${version.label}`, 'Belum ada'],
-          ['Urutan kartu per deck', 'Belum ada'],
-          ['Halaman pelacak', 'Menunggu data'],
+          [`Daftar kartu ${version.label}`, 'Tersedia'],
+          ['Mode log lapangan', 'Aktif'],
+          ['Binder koleksi', 'Aktif'],
         ],
         link: {
           href: `${REPO}/issues/new?title=${encodeURIComponent(`Data urutan kartu ${version.label}`)}`,
           text: `Kirim daftar ${version.label} lewat GitHub`,
         },
-        note: `Punya foto atau PDF daftar urutan kartu ${version.label}? Kirim lewat tombol di atas supaya bisa ditambahkan.`,
+        note: `Punya catatan urutan 150 kartu ${version.label}? Kirim lewat tombol di atas supaya bisa digabungkan.`,
       }
 
   return (
@@ -45,7 +45,7 @@ export function UnderConstruction({ version, onVersion }: { version: Version; on
         <div className="caution-tape h-5 border-b-2 border-ink" aria-hidden />
 
         <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-10 md:p-10">
-          <UnderConstruction3D badge={version.badge} caption={upcoming ? 'BELUM RILIS' : 'SEDANG DIBANGUN'} />
+          <UnderConstruction3D badge={version.badge} caption={archive ? 'ARSIP KOLEKSI' : 'LOG LAPANGAN'} />
 
           <div>
             <h1 className="text-2xl font-black leading-tight md:text-4xl">{copy.title}</h1>

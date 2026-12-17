@@ -65,10 +65,10 @@ function editDistance(a: string, b: string): number {
 /** Skor kecocokan; makin kecil makin cocok, Infinity berarti tidak cocok. */
 function score(card: Card, q: string): number {
   const code = normalizeCode(q)
-  if (code === card.code) return 0
+  if (code && (code === card.code || card.aliases.some((a) => a.toUpperCase() === code))) return 0
   const nq = norm(q)
   if (!nq) return Infinity
-  if (card.code.toLowerCase().startsWith(nq)) return 1
+  if (card.code.toLowerCase().startsWith(nq) || card.aliases.some((a) => a.toLowerCase().startsWith(nq))) return 1
   let best = Infinity
   for (const text of [card.name, ...card.aliases]) {
     const nt = norm(text)

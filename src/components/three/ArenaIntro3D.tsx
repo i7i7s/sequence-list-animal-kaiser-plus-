@@ -18,8 +18,8 @@ interface Props {
 
 /**
  * Tempo sinematik 8,8 detik yang tenang dan mengalir tanpa potongan mendadak:
- * 0,0 - 2,4 dtk : Kamera meluncur turun pelan dari langit arena melihat seluruh koloseum & punggung kartu.
- * 2,4 - 5,0 dtk : Orbit rendah menyusuri 4 pilar Deck A-D sambil kartu terangkat & membalik 180° bergelombang.
+ * 0,0 - 2,4 dtk : Kamera meluncur turun pelan dari langit arena melihat seluruh koloseum Velvet Crimson & punggung kartu.
+ * 2,4 - 5,0 dtk : Orbit rendah menyusuri 4 pilar Deck A-D sambil kartu terangkat & membalik 180 derajat bergelombang.
  * 5,0 - 7,1 dtk : Melambat halus mendekati kartu paling langka (Siegfried / Special Ops Leo) dengan jeda megah.
  * 7,1 - 8,8 dtk : Mengalir mulus mundur ke lengkungan panggung pilih kartu Beranda lalu memudar halus.
  */
@@ -43,17 +43,15 @@ const easeInOutQuart = (x: number) => {
   const t = clamp01(x)
   return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
 }
-/** Interpolasi sudut terpendek agar kartu tidak pernah berputar balik secara mendadak. */
 const lerpAngle = (a: number, b: number, t: number) => {
   let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI
   if (diff < -Math.PI) diff += Math.PI * 2
   return a + diff * t
 }
-/** Redaman eksponensial bebas frame-rate untuk gerak kamera dan objek yang terasa berbobot. */
 const damp = (current: number, target: number, lambda: number, dt: number) =>
   THREE.MathUtils.lerp(current, target, 1 - Math.exp(-lambda * dt))
 
-/** Buat tekstur lantai arena sirkular berdiameter besar dengan sektor DECK A, B, C, D dan cincin emas. */
+/** Buat tekstur lantai koloseum Velvet Crimson sirkular dengan sektor DECK A, B, C, D dan cincin emas kaisar. */
 function createArenaFloorTexture(): THREE.CanvasTexture {
   const size = 1024
   const canvas = document.createElement('canvas')
@@ -64,10 +62,10 @@ function createArenaFloorTexture(): THREE.CanvasTexture {
   const cy = size / 2
 
   const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.5)
-  bg.addColorStop(0, '#2c251c')
-  bg.addColorStop(0.42, '#1d1915')
-  bg.addColorStop(0.82, '#141210')
-  bg.addColorStop(1, '#0c0b0a')
+  bg.addColorStop(0, '#4a181e')
+  bg.addColorStop(0.42, '#2d0e12')
+  bg.addColorStop(0.82, '#1d080b')
+  bg.addColorStop(1, '#120406')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, size, size)
 
@@ -75,7 +73,7 @@ function createArenaFloorTexture(): THREE.CanvasTexture {
   rings.forEach((r, idx) => {
     ctx.beginPath()
     ctx.arc(cx, cy, r, 0, Math.PI * 2)
-    ctx.strokeStyle = idx % 2 === 0 ? 'rgba(250, 204, 21, 0.55)' : 'rgba(250, 204, 21, 0.2)'
+    ctx.strokeStyle = idx % 2 === 0 ? 'rgba(245, 158, 11, 0.58)' : 'rgba(248, 113, 113, 0.28)'
     ctx.lineWidth = idx === 4 ? 10 : idx === 1 ? 6 : 3
     ctx.stroke()
   })
@@ -87,7 +85,7 @@ function createArenaFloorTexture(): THREE.CanvasTexture {
     ctx.beginPath()
     ctx.moveTo(Math.cos(a) * 115, Math.sin(a) * 115)
     ctx.lineTo(Math.cos(a) * 490, Math.sin(a) * 490)
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)'
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)'
     ctx.lineWidth = 4
     ctx.stroke()
   }
@@ -97,7 +95,7 @@ function createArenaFloorTexture(): THREE.CanvasTexture {
     const angle = (i * Math.PI) / 2 + Math.PI / 4
     ctx.save()
     ctx.rotate(angle)
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.88)'
+    ctx.fillStyle = 'rgba(255, 243, 209, 0.9)'
     ctx.font = '900 44px ui-monospace, SFMono-Regular, Menlo, monospace'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -114,7 +112,7 @@ function createArenaFloorTexture(): THREE.CanvasTexture {
     else ctx.lineTo(px, py)
   }
   ctx.closePath()
-  ctx.strokeStyle = '#facc15'
+  ctx.strokeStyle = '#f59e0b'
   ctx.lineWidth = 6
   ctx.stroke()
   ctx.restore()
@@ -132,10 +130,10 @@ function createPillarBadgeTexture(deck: string, colorHex: string): THREE.CanvasT
   canvas.height = 512
   const ctx = canvas.getContext('2d')!
 
-  ctx.fillStyle = '#181512'
+  ctx.fillStyle = '#230a0d'
   ctx.fillRect(0, 0, 256, 512)
 
-  ctx.strokeStyle = '#facc15'
+  ctx.strokeStyle = '#f59e0b'
   ctx.lineWidth = 10
   ctx.strokeRect(10, 10, 236, 492)
 
@@ -143,7 +141,7 @@ function createPillarBadgeTexture(deck: string, colorHex: string): THREE.CanvasT
   ctx.fillRect(22, 26, 212, 34)
   ctx.fillRect(22, 452, 212, 34)
 
-  ctx.fillStyle = '#facc15'
+  ctx.fillStyle = '#fff3d1'
   ctx.font = '900 34px ui-sans-serif, system-ui, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -159,7 +157,7 @@ function createPillarBadgeTexture(deck: string, colorHex: string): THREE.CanvasT
 }
 
 /**
- * Intro sinematik Arena Animal Kaiser 3D (Three.js WebGL real-time, jalur kamera kurva mulus tanpa patah).
+ * Intro sinematik Arena Animal Kaiser 3D bernuansa Velvet Crimson & Royal Gold.
  */
 export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -215,7 +213,7 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.setClearColor(0x14110e, 1)
+    renderer.setClearColor(0x190608, 1)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
     renderer.domElement.style.width = '100%'
@@ -225,23 +223,27 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     host.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x14110e, 0.02)
+    scene.fog = new THREE.FogExp2(0x190608, 0.02)
 
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 95)
 
-    // Pencahayaan hangat khas arena arcade
+    // Pencahayaan hangat Velvet Crimson & Emas Kaisar
     const heroAccent = rarityAccentHex(items[0].card.rarity)
-    scene.add(new THREE.AmbientLight(0xfffbeb, 1.15))
+    scene.add(new THREE.AmbientLight(0xfff5f5, 1.18))
 
-    const topKey = new THREE.DirectionalLight(0xfff7d6, 2.0)
+    const topKey = new THREE.DirectionalLight(0xfff3d1, 2.05)
     topKey.position.set(4, 15, 6)
     scene.add(topKey)
+
+    const crimsonFill = new THREE.PointLight(0xe11d48, 14, 24)
+    crimsonFill.position.set(-5.5, 4.2, 3.5)
+    scene.add(crimsonFill)
 
     const heroSpot = new THREE.PointLight(heroAccent, 18, 22)
     heroSpot.position.set(0, 4.8, 2.2)
     scene.add(heroSpot)
 
-    const sheenLight = new THREE.PointLight(0xffffff, 8.5, 16)
+    const sheenLight = new THREE.PointLight(0xfff3d1, 8.5, 16)
     sheenLight.position.set(2.5, 1.5, 4.5)
     scene.add(sheenLight)
 
@@ -252,15 +254,15 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     disposables.push(floorTex)
     const floorGeo = new THREE.CylinderGeometry(14.0, 14.8, 0.45, 64)
     const floorTopMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.42, metalness: 0.35 })
-    const floorSideMat = new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.5, metalness: 0.6 })
+    const floorSideMat = new THREE.MeshStandardMaterial({ color: 0x260b0e, roughness: 0.5, metalness: 0.6 })
     disposables.push(floorGeo, floorTopMat, floorSideMat)
     const floorMesh = new THREE.Mesh(floorGeo, [floorSideMat, floorTopMat, floorSideMat])
     floorMesh.position.y = -2.2
     scene.add(floorMesh)
 
-    // 2. Pedestal tengah + 2 cincin emas berputar pelan
+    // 2. Pedestal tengah + 2 cincin emas-koral berputar pelan
     const pedGeo = new THREE.CylinderGeometry(2.65, 3.2, 0.3, 32)
-    const pedMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.35, metalness: 0.72 })
+    const pedMat = new THREE.MeshStandardMaterial({ color: 0x2b0d11, roughness: 0.35, metalness: 0.72 })
     disposables.push(pedGeo, pedMat)
     const pedestal = new THREE.Mesh(pedGeo, pedMat)
     pedestal.position.y = -1.92
@@ -268,8 +270,8 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
 
     const innerRingGeo = new THREE.TorusGeometry(3.85, 0.055, 12, 72)
     const innerRingMat = new THREE.MeshStandardMaterial({
-      color: 0xfacc15,
-      emissive: 0xca8a04,
+      color: 0xf59e0b,
+      emissive: 0xd97706,
       emissiveIntensity: 0.65,
       metalness: 0.85,
       roughness: 0.2,
@@ -281,14 +283,13 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     scene.add(innerRing)
 
     const outerRingGeo = new THREE.TorusGeometry(7.5, 0.065, 12, 84)
-    const outerRingMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.52 })
+    const outerRingMat = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.5 })
     disposables.push(outerRingGeo, outerRingMat)
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat)
     outerRing.rotation.x = Math.PI / 2
     outerRing.position.y = -1.9
     scene.add(outerRing)
 
-    // Cincin aura kartu paling langka di fase close-up
     const heroHaloGeo = new THREE.TorusGeometry(1.92, 0.042, 14, 72)
     const heroHaloMat = new THREE.MeshStandardMaterial({
       color: heroAccent,
@@ -304,16 +305,16 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     heroHalo.position.set(0, 0.9, 0.65)
     scene.add(heroHalo)
 
-    // 3. 4 Pilar Monolit DECK A, B, C, D + sorot lampu volumetrik menyebar ke lantai tengah
+    // 3. 4 Pilar Monolit DECK A, B, C, D
     const pillarDefs = [
-      { deck: 'A', angle: Math.PI * 0.25, color: '#eab308' },
-      { deck: 'B', angle: Math.PI * 0.75, color: '#0ea5e9' },
-      { deck: 'C', angle: Math.PI * 1.25, color: '#ef4444' },
-      { deck: 'D', angle: Math.PI * 1.75, color: '#f59e0b' },
+      { deck: 'A', angle: Math.PI * 0.25, color: '#f59e0b' },
+      { deck: 'B', angle: Math.PI * 0.75, color: '#38bdf8' },
+      { deck: 'C', angle: Math.PI * 1.25, color: '#e11d48' },
+      { deck: 'D', angle: Math.PI * 1.75, color: '#fb7185' },
     ] as const
 
     const pillarBodyGeo = new THREE.BoxGeometry(1.55, 7.6, 0.85)
-    const pillarDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, metalness: 0.7, roughness: 0.35 })
+    const pillarDarkMat = new THREE.MeshStandardMaterial({ color: 0x2b0e12, metalness: 0.7, roughness: 0.35 })
     const beaconGeo = new THREE.OctahedronGeometry(0.42, 0)
     const beamGeo = new THREE.ConeGeometry(3.1, 13.8, 24, 1, true)
     disposables.push(pillarBodyGeo, pillarDarkMat, beaconGeo, beamGeo)
@@ -328,7 +329,7 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
       const badgeMat = new THREE.MeshStandardMaterial({
         map: badgeTex,
         emissive: new THREE.Color(color),
-        emissiveIntensity: 0.22,
+        emissiveIntensity: 0.24,
         roughness: 0.35,
         metalness: 0.3,
       })
@@ -370,7 +371,7 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
 
     // 4. Dinding rusuk koloseum luar
     const ribGeo = new THREE.BoxGeometry(0.45, 9.5, 1.4)
-    const ribMat = new THREE.MeshStandardMaterial({ color: 0x161412, metalness: 0.55, roughness: 0.5 })
+    const ribMat = new THREE.MeshStandardMaterial({ color: 0x260b0e, metalness: 0.55, roughness: 0.5 })
     disposables.push(ribGeo, ribMat)
     const ribs = new THREE.InstancedMesh(ribGeo, ribMat, 16)
     const ribDummy = new THREE.Object3D()
@@ -383,7 +384,7 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     }
     scene.add(ribs)
 
-    // 5. Partikel debu emas melayang lambat
+    // 5. Partikel debu emas kaisar melayang lambat
     const PARTICLE_COUNT = 160
     const particlePositions = new Float32Array(PARTICLE_COUNT * 3)
     const particleSeeds = Array.from({ length: PARTICLE_COUNT }, () => ({
@@ -395,7 +396,7 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     const particleGeo = new THREE.BufferGeometry()
     particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3))
     const particleMat = new THREE.PointsMaterial({
-      color: 0xfde047,
+      color: 0xfbbf24,
       size: 0.14,
       transparent: true,
       opacity: 0.72,
@@ -414,26 +415,18 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
       return h
     })
 
-    // 7. Jalur kurva kamera 3D tunggal yang berkesinambungan (CatmullRomCurve3) — tanpa lompatan patah!
+    // 7. Jalur kurva kamera 3D tunggal yang berkesinambungan (CatmullRomCurve3), mulus tanpa lompatan patah
     const buildCameraPaths = (portrait: boolean) => {
       const pZ = portrait ? 1.55 : 0
       const posCurve = new THREE.CatmullRomCurve3(
         [
-          // 0.0: Langit tinggi arena (Shot 1 mulai)
           new THREE.Vector3(-4.2, 18.2, 9.8 + pZ),
-          // 0.15: Menukik melengkung melihat seluruh lantai Deck A-D
           new THREE.Vector3(3.8, 12.4, 10.6 + pZ),
-          // 0.30: Turun mulus ke bibir arena (masuk Shot 2 tanpa hard cut!)
           new THREE.Vector3(9.4, 2.2, 6.2 + pZ),
-          // 0.45: Meluncur rendah melewati pilar deck saat kartu membalik bergelombang
           new THREE.Vector3(4.2, 0.9, 9.2 + pZ),
-          // 0.58: Mengayun ke depan-kiri mendekati pusat arena
           new THREE.Vector3(-2.6, 1.35, 5.5 + pZ),
-          // 0.72: Close-up tenang mengorbit pelan di depan kartu paling langka (Shot 3)
           new THREE.Vector3(1.15, 0.98, 5.15 + (portrait ? 1.15 : 0)),
-          // 0.86: Mundur anggun sambil meluruskan sudut pandang
           new THREE.Vector3(0.45, 0.55, 6.45 + (portrait ? 0.65 : 0)),
-          // 1.00: Mendarat tepat sejajar panggung pilih kartu Beranda (Shot 4 selesai)
           new THREE.Vector3(0, 0.25, 6.2 + (portrait ? 0.5 : 0)),
         ],
         false,
@@ -477,7 +470,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
     const ro = new ResizeObserver(resize)
     ro.observe(host)
 
-    // Inisialisasi posisi kamera halus di titik 0
     const smoothCamPos = curves.posCurve.getPointAt(0)
     const smoothLookAt = curves.lookCurve.getPointAt(0)
     const desiredCamPos = new THREE.Vector3()
@@ -493,7 +485,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
       return d
     }
 
-    // Status halus tiap kartu (agar transisi antar fase benar-benar bebas sentakan)
     const cardState = items.map((_, i) => {
       const a = (i / len) * Math.PI * 2 + Math.PI * 0.5
       const cx = Math.cos(a) * 4.2
@@ -537,7 +528,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         setShotIdx(nextShot)
       }
 
-      // Tambah bunyi kilau halus saat kartu paling langka naik ke sorotan utama di detik 5,05
       if (!heroChimePlayed && t >= PHASE_2_END + 0.05) {
         heroChimePlayed = true
         playSfx('deck-lock')
@@ -552,7 +542,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         overlayRef.current.style.opacity = String(fadeIn * fadeOut)
       }
 
-      // Gerakan pelan lantai arena, beacon, dan debu emas
       innerRing.rotation.z = t * 0.28
       outerRing.rotation.z = -t * 0.16
       beacons.forEach((b, i) => {
@@ -569,7 +558,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
       }
       posAttr.needsUpdate = true
 
-      // Campuran lembut antar fase untuk posisi kartu
       const heroBlend = smootherstep(PHASE_2_END - 0.55, PHASE_2_END + 0.75, t) * (1 - smootherstep(PHASE_3_END - 0.1, PHASE_3_END + 0.9, t))
       const diveBlend = smootherstep(PHASE_3_END - 0.15, TOTAL_DURATION - 0.65, t)
 
@@ -581,13 +569,11 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         const handle = handles[i]
         const st = cardState[i]
 
-        // Formasi lingkaran arena berputar sangat pelan dan anggun
         const circleAngle = (i / len) * Math.PI * 2 + Math.PI * 0.5 + t * 0.14
         const circleRadius = 4.2
         const cx = Math.cos(circleAngle) * circleRadius
         const cz = Math.sin(circleAngle) * circleRadius
 
-        // Gelombang balik 180° yang lebih santai (~0,95 detik per kartu) dengan gerakan angkat yang terasa berbobot
         const flipStart = PHASE_1_END + 0.05 + i * 0.18
         const flipRaw = clamp01((t - flipStart) / 0.95)
         const flipProgress = easeInOutQuart(flipRaw)
@@ -595,7 +581,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         const baseY = -0.35 + flipProgress * 1.05 + flipLiftArc + Math.sin(t * 1.6 + i * 0.8) * 0.07
         const circleFacing = Math.atan2(cx, cz) + Math.PI * (1 - flipProgress)
 
-        // Formasi panggung pilih kartu (sejajar persis dengan PrizeCarousel3D)
         const d = shortestDelta(i)
         const absD = Math.abs(d)
         const carouselX = d * 2.18
@@ -604,7 +589,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         const carouselRotY = -d * 0.44
         const carouselScale = i === 0 ? 1.1 : Math.max(0.68, 0.92 - absD * 0.1)
 
-        // Hitung target posisi dan rotasi kartu
         let tx = THREE.MathUtils.lerp(cx, carouselX, diveBlend)
         let ty = THREE.MathUtils.lerp(baseY, carouselY, diveBlend)
         let tz = THREE.MathUtils.lerp(cz, carouselZ, diveBlend)
@@ -628,7 +612,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
           }
         }
 
-        // Redam pergerakan tiap kartu agar selalu mengalir mulus
         const follow = 6.2
         st.x = damp(st.x, tx, follow, dt)
         st.y = damp(st.y, ty, follow, dt)
@@ -642,14 +625,11 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         handle.group.scale.setScalar(st.scale)
       }
 
-      // Pemetaan waktu kurva kamera non-linear agar melambat anggun di Shot 3 (Hero Hold)
       const u = clamp01(t / TOTAL_DURATION)
-      // Kurva waktu: sedikit melambat di rentang 0.55 - 0.80 supaya mata puas menikmati kartu hero
       const curveT = clamp01(u - Math.sin(u * Math.PI * 2) * 0.035)
       curves.posCurve.getPointAt(curveT, desiredCamPos)
       curves.lookCurve.getPointAt(curveT, desiredLookAt)
 
-      // Redaman eksponensial kamera memberi rasa bobot seperti crane/drone kamera sungguhan
       const camLambda = 4.4
       smoothCamPos.x = damp(smoothCamPos.x, desiredCamPos.x, camLambda, dt)
       smoothCamPos.y = damp(smoothCamPos.y, desiredCamPos.y, camLambda, dt)
@@ -667,7 +647,6 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
       camera.position.copy(smoothCamPos)
       camera.lookAt(smoothLookAt)
 
-      // Sapuan cahaya kilau melintasi permukaan foil kartu secara halus
       sheenLight.position.set(Math.sin(t * 1.25) * 3.6, 1.4 + Math.cos(t * 0.9) * 1.0, 4.2)
 
       renderer.render(scene, camera)
@@ -688,28 +667,28 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
 
   const shotCopy =
     shotIdx === 1
-      ? 'ARENA DECK A · B · C · D'
+      ? 'KOLOSEUM DECK A • B • C • D'
       : shotIdx === 2
         ? 'MEMBUKA KARTU HADIAH UTAMA'
         : shotIdx === 3
-          ? `${RARITY[hero.card.rarity].label.toUpperCase()} · ${hero.card.name.toUpperCase()}`
-          : 'MASUK ARENA PILIH KARTU'
+          ? `${RARITY[hero.card.rarity].label.toUpperCase()} • ${hero.card.name.toUpperCase()}`
+          : 'MASUK KONSOL PILIH KARTU'
 
   return (
     <div
       ref={overlayRef}
       role="region"
       aria-label={`Intro arena 3D Animal Kaiser Plus+ ${versionLabel}`}
-      className="fixed inset-0 z-50 bg-[#14110e]"
+      className="fixed inset-0 z-50 bg-[#190608]"
       style={{ opacity: 0 }}
     >
       <div ref={hostRef} className="size-full" />
 
       {/* Header tipis di atas arena 3D + tombol Suara dan Lewati */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-6">
-        <div className="rounded-lg border border-arena/40 bg-black/65 px-3 py-1.5 backdrop-blur-xs">
-          <div className="font-mono text-[11px] font-black tracking-widest text-arena">ANIMAL KAISER PLUS+</div>
-          <div className="text-xs font-bold text-white/90">{versionLabel} · Arena 3D</div>
+        <div className="rounded-[14px] border border-[#b8626b] bg-[#230a0d]/85 px-3.5 py-2 backdrop-blur-xs">
+          <div className="font-mono text-[11px] font-extrabold tracking-widest text-[#fff3d1]">ANIMAL KAISER PLUS+</div>
+          <div className="text-xs font-bold text-[#f3c8cc]">{versionLabel} • Koloseum 3D</div>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
@@ -731,16 +710,16 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
                 if (next) resumeAudio()
               }
             }}
-            className="flex h-11 items-center gap-1.5 rounded-xl border-2 border-arena/60 bg-black/75 px-3 text-xs font-black text-arena backdrop-blur-xs transition-transform active:scale-95"
+            className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[#b8626b] bg-[#230a0d]/90 px-3 text-xs font-extrabold text-[#fff3d1] backdrop-blur-xs transition-transform active:scale-95"
           >
-            {soundOn && !audioBlocked ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+            {soundOn && !audioBlocked ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
             <span>{audioBlocked && soundOn ? 'Nyalakan suara' : soundOn ? 'Suara aktif' : 'Senyap'}</span>
           </button>
 
           <button
             type="button"
             onClick={closeIntro}
-            className="flex h-11 min-w-24 items-center justify-center rounded-xl border-2 border-ink bg-arena px-4 text-sm font-black text-ink shadow-[3px_3px_0_#161412] transition-transform active:scale-95"
+            className="flex min-h-11 min-w-24 items-center justify-center rounded-[11px] border border-[#f59e0b] bg-[#fff3d1] px-4 text-sm font-extrabold text-[#230a0d] shadow-lg transition-transform active:scale-95"
           >
             Lewati
           </button>
@@ -752,13 +731,17 @@ export function ArenaIntro3D({ version, versionLabel, items, onDone }: Props) {
         <div className="mx-auto max-w-3xl">
           <div className="flex items-end justify-between gap-2">
             <div>
-              <div className="font-mono text-[11px] font-black tracking-widest text-arena">SHOT {shotIdx} / 4</div>
-              <div className="mt-0.5 text-base font-black tracking-wide text-white drop-shadow sm:text-xl">{shotCopy}</div>
+              <div className="font-mono text-[11px] font-extrabold tracking-widest text-[#fbbf24]">SHOT {shotIdx} / 4</div>
+              <div className="vc-font-display mt-0.5 text-lg font-bold tracking-wide text-[#fff5f5] drop-shadow sm:text-2xl">{shotCopy}</div>
             </div>
-            <span className="hidden font-mono text-xs font-bold text-stone-300 sm:inline">Tekan Esc atau Lewati untuk langsung masuk</span>
+            <span className="hidden font-mono text-xs font-bold text-[#f3c8cc] sm:inline">Tekan Esc atau Lewati untuk langsung masuk</span>
           </div>
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
-            <div ref={barRef} className="h-full w-full origin-left rounded-full bg-arena" style={{ transform: 'scaleX(0)' }} />
+            <div
+              ref={barRef}
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#dc4c4c] via-[#f59e0b] to-[#fff3d1]"
+              style={{ transform: 'scaleX(0)' }}
+            />
           </div>
         </div>
       </div>

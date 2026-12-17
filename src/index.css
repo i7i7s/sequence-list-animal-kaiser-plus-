@@ -1,36 +1,145 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #161412;
-  --color-arena: #facc15;
-  --color-arena-deep: #eab308;
-  --color-go: #15803d;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --color-ink: #230a0d;
+  --color-arena: #f59e0b;
+  --color-arena-deep: #d97706;
+  --color-go: #047857;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+:root,
+html[data-theme="dark"] {
+  --vc-backdrop: #f4d5d7;
+  --vc-shell: #361317;
+  --vc-shell-grad-start: #43191d;
+  --vc-shell-grad-end: #2b0e12;
+  --vc-shell-deep: #230a0d;
+  --vc-card: #461a1f;
+  --vc-elevated: #280c10;
+  --vc-surface-soft: rgba(255, 245, 245, 0.07);
+  --vc-border: #843e46;
+  --vc-border-strong: #b8626b;
+  --vc-hero-start: #c85a53;
+  --vc-hero-mid: #8e3339;
+  --vc-hero-end: #591b20;
+  --vc-hero-border: #f3a6a2;
+  --vc-text: #fff5f5;
+  --vc-text-muted: #f3c8cc;
+  --vc-text-on-hero: #ffffff;
+  --vc-cream: #fff3d1;
+  --vc-cream-ink: #230a0d;
+  --vc-coral: #dc4c4c;
+  --vc-coral-ink: #ffffff;
+  --vc-gold: #f59e0b;
+  --vc-gold-ink: #230a0d;
+  --vc-shadow-shell: 0 28px 64px rgba(45, 11, 15, 0.42);
+  --vc-shadow-card: 0 14px 28px rgba(18, 4, 6, 0.34);
+}
+
+html[data-theme="light"] {
+  --vc-backdrop: #e6d8ce;
+  --vc-shell: #fffdfb;
+  --vc-shell-grad-start: #fffdfb;
+  --vc-shell-grad-end: #f6ece5;
+  --vc-shell-deep: #f2e3da;
+  --vc-card: #ffffff;
+  --vc-elevated: #361317;
+  --vc-surface-soft: rgba(153, 27, 27, 0.06);
+  --vc-border: #9e7b73;
+  --vc-border-strong: #7c3940;
+  --vc-hero-start: #991b1b;
+  --vc-hero-mid: #7a1619;
+  --vc-hero-end: #520e12;
+  --vc-hero-border: #7f1d1d;
+  --vc-text: #261012;
+  --vc-text-muted: #5e3438;
+  --vc-text-on-hero: #fff5f5;
+  --vc-cream: #fff3d1;
+  --vc-cream-ink: #261012;
+  --vc-coral: #991b1b;
+  --vc-coral-ink: #ffffff;
+  --vc-gold: #b45309;
+  --vc-gold-ink: #ffffff;
+  --vc-shadow-shell: 0 24px 54px rgba(68, 30, 24, 0.16);
+  --vc-shadow-card: 0 10px 24px rgba(54, 19, 23, 0.1);
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    background: #f5f5f4;
-    color: var(--color-ink);
+    background: var(--vc-backdrop);
+    color: var(--vc-text);
+    transition: background-color 200ms ease, color 200ms ease;
   }
   body {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
+    background: var(--vc-backdrop);
+    color: var(--vc-text);
+    overflow-x: hidden;
   }
-  button:not(:disabled) {
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  [role="tab"],
+  [role="button"] {
     cursor: pointer;
   }
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
   :focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid #f59e0b;
     outline-offset: 2px;
   }
 }
 
-/* Pita pembatas kuning-hitam statis untuk halaman versi yang belum siap. */
-.caution-tape {
-  --tape: calc(28px * 1.41421);
-  background-image: repeating-linear-gradient(-45deg, var(--color-ink) 0 14px, var(--color-arena) 14px 28px);
-  background-size: var(--tape) var(--tape);
+.vc-font-display {
+  font-family: var(--font-display);
+}
+
+.vc-console-shell {
+  background: linear-gradient(145deg, var(--vc-shell-grad-start) 0%, var(--vc-shell-grad-end) 100%);
+  border: 2px solid var(--vc-border);
+  box-shadow: var(--vc-shadow-shell);
+  color: var(--vc-text);
+}
+
+.vc-hero-banner {
+  background: linear-gradient(128deg, var(--vc-hero-start) 0%, var(--vc-hero-mid) 56%, var(--vc-hero-end) 100%);
+  border: 1.5px solid var(--vc-hero-border);
+  color: var(--vc-text-on-hero);
+}
+
+.vc-dock-surface {
+  background: var(--vc-shell-deep);
+  border: 1px solid var(--vc-border);
+}
+
+.vc-card-surface {
+  background: var(--vc-card);
+  border: 1px solid var(--vc-border);
+  box-shadow: var(--vc-shadow-card);
+}
+
+.vc-stat-surface {
+  background: var(--vc-elevated);
+  border: 1px solid var(--vc-border-strong);
+  color: #fff5f5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

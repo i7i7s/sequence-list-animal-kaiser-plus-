@@ -3,21 +3,24 @@ import { EngineProvider, useEngine } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY, buzz } from '@/lib/look'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
+import { VelvetConsoleLayout } from '@/components/VelvetConsoleLayout'
 import { Scoreboard } from '@/components/Scoreboard'
 import { CardEntry } from '@/components/CardEntry'
 import { LockedView, MismatchView, NarrowingView, ThumbBar } from '@/components/Screens'
 import { UpcomingList } from '@/components/UpcomingList'
 import { BestPicks } from '@/components/BestPicks'
 import { Dashboard, DeckMap, GoalSummary, HowTo } from '@/components/Dashboard'
+import { RecommendedDecksPage } from '@/components/RecommendedDecksPage'
+import { FieldLoggerView } from '@/components/FieldLoggerView'
 import { SequenceListPage } from '@/components/SequenceListPage'
 import { CollectionPage } from '@/components/CollectionPage'
 import { AboutPage, FaqPage, SiteFooter } from '@/components/InfoPages'
-import { UnderConstruction } from '@/components/UnderConstruction'
 import { ArcadeFxOverlay3D } from '@/components/three/ArcadeFxOverlay3D'
 import { ArenaIntro3D } from '@/components/three/ArenaIntro3D'
 import { playIntroAudio, playSfx } from '@/lib/sound'
 import { emitFx, prefersReducedMotion } from '@/lib/three/fxBus'
-import { isLive, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
+import { useThemeMode, type ThemeMode } from '@/lib/theme'
+import { hasSequenceData, storagePrefix, useVersion, versionById, type VersionId } from '@/lib/version'
 import { useWakeLock } from '@/lib/wakeLock'
 import { PAGE_PATH, linkClick, usePage, type Page } from '@/lib/route'
 
@@ -35,7 +38,7 @@ function useStored<T>(key: string, init: T, valid: (v: unknown) => v is T) {
   return [value, setValue] as const
 }
 
-/** Lebar tablet ke atas: panel kanan tampil di halaman catat kartu. */
+/** Lebar tablet ke atas: panel kanan tampil di halaman catat kartu ber-sequence. */
 function useWide() {
   const query = '(min-width: 768px)'
   const [wide, setWide] = useState(() => window.matchMedia(query).matches)
@@ -51,23 +54,46 @@ function useWide() {
 export default function App() {
   const [version, setVersion] = useVersion()
   const [page, goPage] = usePage()
+  const { theme, toggleTheme } = useThemeMode()
 
   return (
     <EngineProvider version={version}>
       <ArcadeFxOverlay3D />
       {/* key={version} memisahkan state dan kunci localStorage antar versi tanpa saling menimpa. */}
-      <AppShell key={version} version={version} onVersion={setVersion} page={page} onPage={goPage} />
+      <AppShell
+        key={version}
+        version={version}
+        onVersion={setVersion}
+        page={page}
+        onPage={goPage}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
     </EngineProvider>
   )
 }
 
 const INTRO_SEEN_KEY = 'ak:intro-seen'
 
-function AppShell({ version, onVersion, page, onPage }: { version: VersionId; onVersion: (v: VersionId) => void; page: Page; onPage: (p: Page) => void }) {
+function AppShell({
+  version,
+  onVersion,
+  page,
+  onPage,
+  theme,
+  onToggleTheme,
+}: {
+  version: VersionId
+  onVersion: (v: VersionId) => void
+  page: Page
+  onPage: (p: Page) => void
+  theme: ThemeMode
+  onToggleTheme: () => void
+}) {
   const { CARDS, FEATURED, resolve, isGoal, bestPicks } = useEngine()
   const prefix = storagePrefix(version)
   const currentVersion = versionById(version)
-  const live = isLive(version)
+  const hasSeq = hasSequenceData(version)
 
   const isHistory = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string' && c in CARDS)
 
@@ -77,7 +103,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   const [manual, setManual] = useState(false)
   const [undoable, setUndoable] = useState<string[] | null>(null)
   const [introOpen, setIntroOpen] = useState(() => {
-    if (!live || page !== 'home' || prefersReducedMotion()) return false
+    if (!hasSeq || page !== 'home' || prefersReducedMotion()) return false
     try {
       if (sessionStorage.getItem(INTRO_SEEN_KEY) === '1') return false
       const saved: unknown = JSON.parse(localStorage.getItem(`${prefix}:history`) ?? '[]')
@@ -87,7 +113,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
     }
     return true
   })
-  const state = useMemo(() => resolve(history), [resolve, history])
+  const state = useMemo<TrackerState>(() => (hasSeq ? resolve(history) : { kind: 'empty' }), [hasSeq, resolve, history])
   const prevKindRef = useRef<TrackerState['kind']>(state.kind)
 
   const finishIntro = () => {
@@ -99,7 +125,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
     }
   }
 
-  useWakeLock(live && page === 'deck' && history.length > 0)
+  useWakeLock(page === 'deck' && (!hasSeq || history.length > 0))
 
   // Tawaran membatalkan Ulang hilang sendiri setelah beberapa detik.
   useEffect(() => {
@@ -109,6 +135,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
   }, [undoable])
 
   useEffect(() => {
+    if (!hasSeq) return
     const prev = prevKindRef.current
     prevKindRef.current = state.kind
     if (prev === state.kind) return
@@ -119,7 +146,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
       emitFx({
         type: 'lock',
         deck: state.match.deck,
-        color: best ? RARITY[best.slot.rarity].solid : '#facc15',
+        color: best ? RARITY[best.slot.rarity].solid : '#f59e0b',
       })
     }
     if (state.kind === 'mismatch') {
@@ -127,7 +154,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
       playSfx('mismatch')
       emitFx({ type: 'mismatch' })
     }
-  }, [state, bestPicks])
+  }, [hasSeq, state, bestPicks])
 
   const add = (code: string) => {
     setHistory((h) => [...h, code])
@@ -145,10 +172,10 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
     setUndoable(null)
   }
 
-  let body: React.ReactNode
+  let trackerBody: React.ReactNode
   if (state.kind === 'empty' || manual) {
     const likely = state.kind === 'narrowing' ? new Set(state.candidates.map((c) => c.card.code)) : undefined
-    body = (
+    trackerBody = (
       <>
         <CardEntry
           title={manual ? 'Kartu apa yang benar-benar keluar?' : 'Kartu pertama apa?'}
@@ -158,7 +185,11 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
         />
         {manual ? (
           <ThumbBar>
-            <button type="button" onClick={() => setManual(false)} className="h-14 w-full rounded-xl border-2 border-ink bg-white text-sm font-black transition-transform active:scale-95">
+            <button
+              type="button"
+              onClick={() => setManual(false)}
+              className="vc-dock-surface min-h-12 w-full rounded-xl px-4 text-sm font-extrabold transition-transform active:scale-95"
+            >
               Batal
             </button>
           </ThumbBar>
@@ -167,7 +198,7 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
             <a
               href={PAGE_PATH.home + window.location.hash}
               onClick={linkClick(() => onPage('home'))}
-              className="flex h-14 w-full items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black md:hidden"
+              className="vc-dock-surface flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-extrabold md:hidden"
             >
               Ubah incaran di Beranda
             </a>
@@ -176,83 +207,146 @@ function AppShell({ version, onVersion, page, onPage }: { version: VersionId; on
       </>
     )
   } else if (state.kind === 'narrowing') {
-    body = <NarrowingView state={state} count={history.length} last={history[history.length - 1]} onPick={add} onManual={() => setManual(true)} onUndo={undo} />
+    trackerBody = <NarrowingView state={state} count={history.length} last={history[history.length - 1]} onPick={add} onManual={() => setManual(true)} onUndo={undo} />
   } else if (state.kind === 'locked') {
-    body = <LockedView state={state} goal={goal} onGoal={setGoal} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
+    trackerBody = <LockedView state={state} goal={goal} onGoal={setGoal} onConfirm={() => add(state.next.code)} onDifferent={() => setManual(true)} onUndo={undo} />
   } else {
-    body = <MismatchView versionLabel={currentVersion.label} history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
+    trackerBody = <MismatchView versionLabel={currentVersion.label} history={history} onUndo={undo} onRestartFrom={() => setHistory((h) => h.slice(-1))} />
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-stone-100">
-      {introOpen && live && page === 'home' && (
+    <>
+      {introOpen && hasSeq && page === 'home' && (
         <ArenaIntro3D version={version} versionLabel={currentVersion.label} items={FEATURED} onDone={finishIntro} />
       )}
-      <Scoreboard version={version} state={state} history={history} goal={goal} onGoal={setGoal} onReset={reset} onVersion={onVersion} page={page} onPage={onPage} />
-      {!live ? (
-        <UnderConstruction version={currentVersion} onVersion={onVersion} />
-      ) : page === 'home' ? (
-        <div className="flex flex-1 flex-col md:px-6 md:py-6">
-          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col bg-white md:flex-none md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]">
-            <Dashboard
-              versionLabel={currentVersion.label}
+
+      <VelvetConsoleLayout
+        version={version}
+        onVersion={onVersion}
+        page={page}
+        onPage={onPage}
+        state={state}
+        history={history}
+        goal={goal}
+        onGoal={setGoal}
+        onReset={reset}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        footer={page !== 'deck' ? <SiteFooter page={page} go={onPage} /> : undefined}
+      >
+        {page === 'home' ? (
+          <Dashboard
+            versionLabel={currentVersion.label}
+            goal={goal}
+            onGoal={setGoal}
+            onStart={() => onPage('deck')}
+            onPage={onPage}
+            state={state}
+            startLabel={resumeLabel(hasSeq, state, history.length)}
+            onReplayIntro={
+              hasSeq
+                ? () => {
+                    void playIntroAudio(0)
+                    setIntroOpen(true)
+                  }
+                : undefined
+            }
+          />
+        ) : page === 'decks' ? (
+          <RecommendedDecksPage
+            version={version}
+            versionLabel={currentVersion.label}
+            goal={goal}
+            onGoal={setGoal}
+            onVersion={onVersion}
+            onPage={onPage}
+          />
+        ) : page === 'sequence' ? (
+          <SequenceListPage
+            versionLabel={currentVersion.label}
+            state={state}
+            goal={goal}
+            onGoal={setGoal}
+            onVersion={onVersion}
+            onPage={onPage}
+          />
+        ) : page === 'collection' ? (
+          <CollectionPage versionLabel={currentVersion.label} onPage={onPage} />
+        ) : page === 'faq' ? (
+          <FaqPage go={onPage} />
+        ) : page === 'about' ? (
+          <AboutPage go={onPage} />
+        ) : hasSeq ? (
+          <div className="space-y-4">
+            <Scoreboard
+              version={version}
+              state={state}
+              history={history}
               goal={goal}
               onGoal={setGoal}
-              onStart={() => onPage('deck')}
+              onReset={reset}
+              onVersion={onVersion}
+              page={page}
               onPage={onPage}
-              startLabel={resumeLabel(state, history.length)}
-              onReplayIntro={() => {
-                void playIntroAudio(0)
-                setIntroOpen(true)
-              }}
             />
-          </main>
-        </div>
-      ) : page === 'sequence' ? (
-        <SequenceListPage versionLabel={currentVersion.label} state={state} goal={goal} onGoal={setGoal} />
-      ) : page === 'collection' ? (
-        <CollectionPage versionLabel={currentVersion.label} />
-      ) : page === 'faq' ? (
-        <FaqPage go={onPage} />
-      ) : page === 'about' ? (
-        <AboutPage go={onPage} />
-      ) : (
-        <div className="flex flex-1 flex-col md:px-6 md:py-6">
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-start md:gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <main className="flex flex-1 flex-col bg-white md:rounded-2xl md:border-2 md:border-ink md:shadow-[5px_5px_0_#161412]">
-              {body}
-            </main>
-            {wide && <SidePanel versionLabel={currentVersion.label} state={state} history={history} goal={goal} onGoal={setGoal} onPage={onPage} />}
+            <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <div className="vc-card-surface flex flex-col overflow-hidden rounded-2xl">
+                {trackerBody}
+              </div>
+              {wide && (
+                <SidePanel
+                  versionLabel={currentVersion.label}
+                  state={state}
+                  history={history}
+                  goal={goal}
+                  onGoal={setGoal}
+                  onPage={onPage}
+                />
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {page !== 'deck' && <SiteFooter page={page} go={onPage} />}
+        ) : (
+          <FieldLoggerView
+            version={version}
+            versionLabel={currentVersion.label}
+            onVersion={onVersion}
+            onPage={onPage}
+          />
+        )}
+      </VelvetConsoleLayout>
+
       {undoable && (
         <div
           role="status"
-          className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-2 border-ink bg-ink py-2 pl-4 pr-2 text-sm font-bold text-white shadow-[4px_4px_0_#facc15] md:bottom-6"
+          className="vc-stat-surface fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl py-2.5 pl-4 pr-2.5 text-sm font-bold shadow-2xl lg:bottom-6"
         >
           <span>{undoable.length} kartu yang dicatat sudah dihapus.</span>
-          <button type="button" onClick={restore} className="h-11 shrink-0 rounded-lg bg-arena px-4 font-black text-ink transition-transform active:scale-95">
+          <button
+            type="button"
+            onClick={restore}
+            className="min-h-11 shrink-0 rounded-xl px-4 font-extrabold transition-transform active:scale-95"
+            style={{ background: 'var(--vc-cream)', color: 'var(--vc-cream-ink)' }}
+          >
             Batalkan
           </button>
         </div>
       )}
-    </div>
+    </>
   )
 }
 
-/** Teks tombol di Beranda: lanjutkan catatan yang sudah berjalan, atau mulai baru. */
-function resumeLabel(state: TrackerState, count: number) {
+/** Teks tombol di Beranda: lanjutkan catatan sequence atau buka pencatat lapangan untuk versi non-sequence. */
+function resumeLabel(hasSeq: boolean, state: TrackerState, count: number) {
+  if (!hasSeq) return 'Buka log kartu lapangan'
   if (count === 0) return 'Mulai catat kartu'
   if (state.kind === 'locked') return `Lanjut catat di Deck ${state.match.deck}`
   return `Lanjut catat kartu (${count} tercatat)`
 }
 
-const panel = 'hidden md:sticky md:top-6 rounded-2xl border-2 border-ink bg-white p-5 shadow-[5px_5px_0_#161412] md:block lg:p-6'
+const sidePanelCls = 'vc-card-surface hidden md:sticky md:top-4 rounded-2xl p-5 md:block lg:p-6'
 const pad3 = (n: number) => String(n).padStart(3, '0')
 
-/** Panel kanan untuk tablet dan desktop. Isinya mengikuti tahap: cara pakai, posisi yang mungkin, atau urutan ke depan. */
+/** Panel kanan untuk tablet dan desktop pada mode sequence 4x150. */
 function SidePanel({
   versionLabel,
   state,
@@ -273,9 +367,9 @@ function SidePanel({
   if (state.kind === 'locked') {
     const { deck, direction, currentPosition } = state.match
     return (
-      <aside className={`${panel} md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
+      <aside className={`${sidePanelCls} md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
         <BestPicks deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} onGoal={onGoal} />
-        <div className="mt-6 border-t-2 border-stone-200 pt-5">
+        <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--vc-border)' }}>
           <UpcomingList deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} />
         </div>
       </aside>
@@ -284,9 +378,9 @@ function SidePanel({
 
   if (state.kind === 'narrowing') {
     return (
-      <aside className={panel}>
-        <h2 className="text-lg font-black lg:text-xl">Posisi yang masih mungkin</h2>
-        <p className="mt-1 text-sm font-medium text-stone-700">
+      <aside className={sidePanelCls}>
+        <h2 className="vc-font-display text-lg font-extrabold lg:text-xl">Posisi yang masih mungkin</h2>
+        <p className="mt-1 text-sm font-medium" style={{ color: 'var(--vc-text-muted)' }}>
           Dari {history.length} kartu yang dicatat, ada {state.matches.length} posisi yang cocok. Satu kartu lagi biasanya cukup untuk mengunci.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -295,13 +389,16 @@ function SidePanel({
             return (
               <div
                 key={d}
-                className={`rounded-xl border-2 p-3 transition-opacity ${pos.length ? 'border-ink bg-arena opacity-100' : 'border-stone-300 bg-stone-100 opacity-45'}`}
+                className={`rounded-xl border p-3 transition-opacity ${pos.length ? 'vc-dock-surface opacity-100' : 'opacity-45'}`}
+                style={{ borderColor: 'var(--vc-border)' }}
               >
-                <div className="flex items-baseline justify-between text-sm font-black">
+                <div className="flex items-baseline justify-between text-sm font-extrabold">
                   Deck {d}
                   <span className="font-mono">{percent(chance)}</span>
                 </div>
-                <div className="mt-1 font-mono text-xs font-bold leading-relaxed">{pos.length ? pos.join(', ') : 'Tidak cocok'}</div>
+                <div className="mt-1 font-mono text-xs font-bold leading-relaxed" style={{ color: 'var(--vc-text-muted)' }}>
+                  {pos.length ? pos.join(', ') : 'Tidak cocok'}
+                </div>
               </div>
             )
           })}
@@ -311,9 +408,13 @@ function SidePanel({
   }
 
   return (
-    <aside className={`${panel} space-y-5 md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
+    <aside className={`${sidePanelCls} space-y-5 md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto`}>
       <GoalSummary goal={goal} onClear={() => onGoal(DEFAULT_GOAL)} />
-      <a href={PAGE_PATH.home + window.location.hash} onClick={linkClick(() => onPage('home'))} className="flex h-11 items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-black">
+      <a
+        href={PAGE_PATH.home + window.location.hash}
+        onClick={linkClick(() => onPage('home'))}
+        className="vc-dock-surface flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-extrabold"
+      >
         Ubah incaran di Beranda
       </a>
       <DeckMap goal={goal} onPage={onPage} />

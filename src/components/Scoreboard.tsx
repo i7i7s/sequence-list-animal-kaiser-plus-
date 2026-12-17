@@ -4,14 +4,13 @@ import { useEngine } from '@/lib/engine'
 import { percent, type TrackerState } from '@/lib/predictor'
 import { RARITY } from '@/lib/look'
 import { playSfx, useSoundEnabled } from '@/lib/sound'
-import { VERSIONS, isLive, type VersionId } from '@/lib/version'
+import { VERSIONS, hasSequenceData, versionById, type VersionId } from '@/lib/version'
 import type { Direction } from '@/types/sequence'
 import { DEFAULT_GOAL, type Goal } from '@/lib/goal'
 import { PAGE_PATH, linkClick, type Page } from '@/lib/route'
 import { emitFx, useReducedMotionPref } from '@/lib/three/fxBus'
 import { CardArt } from './CardButton'
 import { Logo } from './Logo'
-import { ArenaBackdrop3D } from './three/ArenaBackdrop3D'
 
 interface Props {
   version: VersionId
@@ -20,19 +19,34 @@ interface Props {
   goal: Goal
   onGoal: (g: Goal) => void
   onReset: () => void
-  onVersion: (v: VersionId) => void
-  page: Page
-  onPage: (p: Page) => void
+  onVersion?: (v: VersionId) => void
+  page?: Page
+  onPage?: (p: Page) => void
+  /** Set true bila Scoreboard dipakai di luar VelvetConsoleLayout. */
+  standalone?: boolean
 }
 
-const STATUS_TEXT = { live: 'Bisa dilacak', building: 'Data belum ada', upcoming: 'Belum rilis' } as const
-const STATUS_STRIP = { live: 'bg-go', building: 'caution-tape', upcoming: 'bg-stone-300' } as const
+const STATUS_TEXT = {
+  live: 'Sequence 4x150',
+  field: 'Log Lapangan',
+  archive: 'Binder & Deck',
+} as const
 
-/** Baris atas header: logo, tombol versi, dan tombol tambahan. Kartu versi tersembunyi sampai tombol versi diketuk. */
-export function TopBar({ version, onVersion, nav, children }: { version: VersionId; onVersion: (v: VersionId) => void; nav?: ReactNode; children?: ReactNode }) {
+/** Baris atas versi mandiri (kompatibilitas komponen lama bila dirender di luar VelvetConsoleLayout). */
+export function TopBar({
+  version,
+  onVersion,
+  nav,
+  children,
+}: {
+  version: VersionId
+  onVersion: (v: VersionId) => void
+  nav?: ReactNode
+  children?: ReactNode
+}) {
   const [open, setOpen] = useState(false)
   const [soundOn, toggleSound] = useSoundEnabled()
-  const current = VERSIONS.find((v) => v.id === version)!
+  const current = versionById(version)
 
   return (
     <div onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
@@ -41,186 +55,190 @@ export function TopBar({ version, onVersion, nav, children }: { version: Version
         <button
           type="button"
           aria-expanded={open}
-          aria-controls="version-cards"
+          aria-controls="vc-scoreboard-versions"
           onClick={() => setOpen((o) => !o)}
-          className="flex h-11 min-w-0 items-center gap-2 rounded-xl border-2 border-ink bg-white pl-3 pr-2 text-left transition-transform active:scale-95"
+          className="flex min-h-11 min-w-0 items-center gap-2 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] pl-3 pr-2.5 text-left transition-transform active:scale-95"
         >
           <span className="min-w-0 leading-none">
-            <span className="block truncate text-sm font-black md:text-base">AK+ {current.label}</span>
-            <span className="mt-0.5 block truncate text-[10px] font-bold text-stone-600">{open ? 'Pilih versi di bawah' : 'Ganti versi'}</span>
+            <span className="block truncate text-sm font-extrabold text-[var(--vc-text)] md:text-base">{current.label}</span>
+            <span className="mt-0.5 block truncate text-[10px] font-bold text-[var(--vc-text-muted)]">
+              {open ? 'Pilih dari 20 versi' : STATUS_TEXT[current.status]}
+            </span>
           </span>
-          <span className={`text-lg font-black leading-none transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden>
+          <span className={`text-sm font-black leading-none text-[var(--vc-text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true">
             ▾
           </span>
         </button>
-        <span className="hidden text-sm font-bold leading-tight xl:block">Pelacak urutan kartu Animal Kaiser Plus+</span>
         {nav && <div className="order-last basis-full md:order-none md:ml-auto md:basis-auto">{nav}</div>}
         <div className={`ml-auto flex shrink-0 items-center gap-2 ${nav ? 'md:ml-0' : ''}`}>
           <button
             type="button"
             aria-pressed={soundOn}
             aria-label={soundOn ? 'Matikan efek suara' : 'Nyalakan efek suara'}
-            title={soundOn ? 'Suara aktif (ketuk untuk senyap)' : 'Mode senyap (ketuk untuk nyalakan suara)'}
             onClick={() => {
               const next = !soundOn
               toggleSound()
               if (next) playSfx('coin-plus')
             }}
-            className={`flex size-11 items-center justify-center rounded-xl border-2 border-ink transition-transform active:scale-95 ${
-              soundOn ? 'bg-white text-ink' : 'bg-stone-200 text-stone-600'
-            }`}
+            className="flex size-11 items-center justify-center rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] transition-transform active:scale-95"
           >
-            {soundOn ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+            {soundOn ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
           </button>
           {children}
         </div>
       </div>
 
       {open && (
-        <div id="version-cards" className="overflow-hidden">
-          <VersionCards
-            version={version}
-            onPick={(id) => {
-              setOpen(false)
-              emitFx({ type: 'page' })
-              onVersion(id)
-            }}
-          />
+        <div id="vc-scoreboard-versions" className="mt-3 overflow-x-auto pb-2">
+          <ul className="flex gap-2">
+            {VERSIONS.map((v) => {
+              const on = v.id === version
+              return (
+                <li key={v.id} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-current={on ? 'page' : undefined}
+                    onClick={() => {
+                      setOpen(false)
+                      emitFx({ type: 'page' })
+                      onVersion(v.id)
+                    }}
+                    className={`flex min-h-11 items-center gap-2 rounded-[11px] border px-3 text-xs font-extrabold ${
+                      on
+                        ? 'border-[var(--vc-gold)] bg-[var(--vc-cream)] text-[var(--vc-cream-ink)]'
+                        : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)]'
+                    }`}
+                  >
+                    <span className="font-mono">{v.badge}</span>
+                    <span>{v.shortLabel}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
     </div>
   )
 }
 
-/** Deretan kartu versi yang bisa digeser ke samping. Kartu terakhir menandai seri berikutnya yang belum ada kabarnya. */
-function VersionCards({ version, onPick }: { version: VersionId; onPick: (id: VersionId) => void }) {
-  const currentRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    currentRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }, [])
+/**
+ * Bilah telemetri status mesin & radar koin di halaman Catat Mesin (Ver. 3 & Ver. 4).
+ * Tidak menduplikasi header konsol saat berada di dalam VelvetConsoleLayout.
+ */
+export function Scoreboard({
+  version,
+  state,
+  history,
+  goal,
+  onGoal,
+  onReset,
+  onVersion,
+  page = 'deck',
+  onPage,
+  standalone = false,
+}: Props) {
+  const tracking = hasSequenceData(version)
+  const deckView = tracking && page === 'deck'
 
-  return (
-    <div className="pt-3">
-      <p className="text-xs font-bold md:hidden">Geser untuk melihat versi lain, lalu ketuk kartunya.</p>
-      <ul className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 pt-1 pr-1 [scrollbar-color:#161412_transparent] [scrollbar-width:thin]">
-        {VERSIONS.map((v) => {
-          const on = v.id === version
-          return (
-            <li key={v.id} className="shrink-0 snap-start">
-              <button
-                ref={on ? currentRef : undefined}
-                type="button"
-                aria-current={on ? 'page' : undefined}
-                onClick={() => onPick(v.id)}
-                className={`flex h-44 w-32 flex-col overflow-hidden rounded-xl border-2 border-ink text-left shadow-[3px_3px_0_#161412] transition-transform active:scale-95 md:w-40 ${on ? 'bg-ink text-white' : 'bg-white'}`}
-              >
-                <span className={`h-3 w-full shrink-0 border-b-2 border-ink ${STATUS_STRIP[v.status]}`} />
-                <span className="flex flex-1 flex-col p-3">
-                  <span className={`font-mono text-4xl font-black leading-none ${on ? 'text-arena' : ''}`}>{v.badge}</span>
-                  <span className="mt-2 text-sm font-black">AK+ {v.label}</span>
-                  <span className={`text-xs font-bold ${on ? 'text-stone-300' : 'text-stone-600'}`}>{v.since ? `Sejak ${v.since}` : 'Belum diumumkan'}</span>
-                  <span
-                    className={`mt-auto self-start whitespace-nowrap rounded-md border-2 border-ink px-1.5 py-0.5 text-[10px] font-black ${v.status === 'live' ? 'bg-go text-white' : 'bg-arena text-ink'}`}
-                  >
-                    {STATUS_TEXT[v.status]}
-                  </span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-        <li className="shrink-0 snap-start">
-          <div className="flex h-44 w-32 flex-col rounded-xl border-2 border-dashed border-ink/50 p-3 md:w-40">
-            <span className="font-mono text-4xl font-black leading-none text-ink/40">EVO?</span>
-            <span className="mt-2 text-sm font-black">Nanti</span>
-            <span className="text-xs font-bold leading-snug text-stone-700">Seri lama lanjut ke Evolution setelah Ver. 6. Belum ada kabar untuk AK+.</span>
-          </div>
-        </li>
-      </ul>
-    </div>
-  )
-}
-
-/** Header kuning dengan latar 3D Three.js reaktif. Carousel versi selalu ada; tab halaman dan papan pelacak muncul di versi aktif. */
-export function Scoreboard({ version, state, history, goal, onGoal, onReset, onVersion, page, onPage }: Props) {
-  const { goalStatus } = useEngine()
-  const tracking = isLive(version)
-  const deck = tracking && page === 'deck'
-
-  let accentColor = '#161412'
-  if (deck && state.kind === 'locked') {
-    const st = goalStatus(goal, state.match.deck, state.match.currentPosition, state.match.direction)
-    if (st.kind === 'hit') accentColor = RARITY[st.pick.slot.rarity].solid
+  if (!standalone && !deckView) {
+    return null
   }
 
   return (
-    <header className="relative overflow-hidden border-b-2 border-ink bg-arena px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:pb-5">
-      <ArenaBackdrop3D mode={deck ? state.kind : 'empty'} accentColor={accentColor} />
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <TopBar version={version} onVersion={onVersion} nav={tracking && <PageTabs page={page} onPage={onPage} count={history.length} />}>
-          {deck && history.length > 0 && (
-            <button type="button" onClick={onReset} className="h-11 rounded-xl border-2 border-ink bg-ink px-4 text-sm font-black text-arena transition-transform active:scale-95">
-              Ulang
-            </button>
-          )}
-        </TopBar>
+    <section
+      aria-label="Status pelacakan mesin"
+      className="vc-card-surface rounded-[22px] p-3.5 sm:p-4"
+    >
+      {standalone && onVersion && (
+        <div className="mb-3 border-b border-[var(--vc-border)]/60 pb-3">
+          <TopBar
+            version={version}
+            onVersion={onVersion}
+            nav={onPage ? <PageTabs page={page} onPage={onPage} count={history.length} /> : undefined}
+          >
+            {deckView && history.length > 0 && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="min-h-11 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-4 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95"
+              >
+                Ulang
+              </button>
+            )}
+          </TopBar>
+        </div>
+      )}
 
-        {!deck ? null : state.kind === 'locked' ? (
-          <LockedBoard state={state} goal={goal} onGoal={onGoal} />
-        ) : (
-          <div className="mt-3 space-y-3">
-            <div className="space-y-2 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
-              <p className="text-sm font-bold md:text-base" aria-live="polite">
-                {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
-                {state.kind === 'narrowing' && `Masih ${state.matches.length} posisi cocok. Catat kartu berikutnya supaya pasti.`}
-                {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
-              </p>
+      {!deckView ? null : state.kind === 'locked' ? (
+        <LockedBoard state={state} history={history} goal={goal} onGoal={onGoal} onReset={onReset} showReset={!standalone} />
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-bold text-[var(--vc-text)] md:text-base" aria-live="polite">
+              {state.kind === 'empty' && 'Catat kartu yang keluar dari mesin. Biasanya 2 kartu sudah cukup, paling banyak 4.'}
+              {state.kind === 'narrowing' && `Masih ${state.matches.length} posisi cocok. Catat kartu berikutnya supaya mengunci pasti.`}
+              {state.kind === 'mismatch' && 'Urutan ini tidak ada di Deck A sampai D.'}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
               {history.length > 0 && <HistoryStrip history={history} />}
+              {!standalone && history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className="min-h-11 rounded-[10px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95"
+                >
+                  Ulang
+                </button>
+              )}
             </div>
-            {state.kind === 'narrowing' && (
-              <>
-                <DeckOdds matches={state.matches} goal={goal} />
+          </div>
+          {state.kind === 'narrowing' && (
+            <>
+              <DeckOdds matches={state.matches} goal={goal} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <DirectionOdds matches={state.matches} />
                 <GoalOdds matches={state.matches} goal={goal} />
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </header>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
   )
 }
 
 const PAGE_TABS = [
   { id: 'home', label: 'Beranda' },
   { id: 'deck', label: 'Catat' },
+  { id: 'decks', label: 'Deck' },
   { id: 'sequence', label: 'Urutan' },
   { id: 'collection', label: 'Koleksi' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'faq', label: 'Panduan' },
 ] as const satisfies readonly { id: Page; label: string }[]
 
-/** Tab halaman. Berupa link biasa, jadi alamat /deck atau /urutan bisa disimpan atau dibagikan. */
 function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => void; count: number }) {
+  const hash = typeof window !== 'undefined' ? window.location.hash : ''
   return (
-    <nav aria-label="Halaman" className="grid grid-cols-[1fr_1fr_1fr_1fr_0.7fr] gap-1 rounded-xl border-2 border-ink bg-white p-1 md:w-[33rem]">
+    <nav aria-label="Halaman" className="vc-dock-surface grid grid-cols-6 gap-1 rounded-[14px] p-1">
       {PAGE_TABS.map((t) => {
         const on = page === t.id
         return (
           <a
             key={t.id}
-            href={PAGE_PATH[t.id] + window.location.hash}
+            href={PAGE_PATH[t.id] + hash}
             aria-current={on ? 'page' : undefined}
             onClick={linkClick(() => {
               emitFx({ type: 'page' })
               onPage(t.id)
             })}
-            className={`relative flex h-11 items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-black transition-colors sm:text-sm ${
-              on ? 'bg-ink text-arena' : 'text-ink hover:bg-stone-100'
+            className={`relative flex min-h-11 items-center justify-center gap-1 rounded-[10px] px-2 text-xs font-extrabold transition-colors ${
+              on ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]' : 'text-[var(--vc-text-muted)] hover:text-[var(--vc-text)]'
             }`}
           >
-            <span className="relative truncate">{t.label}</span>
+            <span className="truncate">{t.label}</span>
             {t.id === 'deck' && count > 0 && (
-              <span className={`relative rounded-md px-1.5 font-mono text-xs ${on ? 'bg-arena text-ink' : 'bg-ink text-arena'}`} aria-label={`${count} kartu tercatat`}>
+              <span className="rounded-full bg-[var(--vc-cream)] px-1.5 font-mono text-[10px] font-black text-[var(--vc-cream-ink)]">
                 {count}
               </span>
             )}
@@ -231,27 +249,26 @@ function PageTabs({ page, onPage, count }: { page: Page; onPage: (p: Page) => vo
   )
 }
 
-/** Peluang mesin ada di tiap deck, dari posisi yang masih cocok. */
 function DeckOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
   const { deckChances, goalDecks } = useEngine()
   const wanted = goal.kind === 'best' ? new Set<string>() : goalDecks(goal)
   return (
-    <ul className="grid grid-cols-4 gap-1.5 md:gap-3" aria-label="Peluang tiap deck">
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Peluang tiap deck">
       {deckChances(matches).map(({ deck, count, chance }) => (
         <li
           key={deck}
-          className={`rounded-lg border-2 px-2 py-1.5 transition-opacity ${count ? 'border-ink bg-white' : 'border-ink/30 bg-white/50 opacity-60'}`}
+          className={`vc-dock-surface rounded-[12px] px-3 py-2 transition-opacity ${count ? 'opacity-100' : 'opacity-45'}`}
           aria-label={`Deck ${deck}: peluang ${percent(chance)}, ${count} posisi`}
         >
           <div className="flex items-baseline justify-between gap-1 leading-none">
-            <span className="text-[11px] font-black md:text-xs">
-              {wanted.has(deck) && <span aria-label="punya incaranmu">★ </span>}
+            <span className="text-xs font-extrabold text-[var(--vc-text)]">
+              {wanted.has(deck) && <span className="text-[var(--vc-gold)]" aria-label="punya incaranmu">★ </span>}
               Deck {deck}
             </span>
-            <span className="font-mono text-base font-black md:text-lg">{percent(chance)}</span>
+            <span className="font-mono text-base font-black text-[var(--vc-gold)] md:text-lg">{percent(chance)}</span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200">
-            <div className="h-full rounded-full bg-ink transition-[width] duration-300 ease-out" style={{ width: `${chance * 100}%` }} />
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--vc-surface-soft)]">
+            <div className="h-full rounded-full bg-[var(--vc-coral)] transition-[width] duration-300 ease-out" style={{ width: `${chance * 100}%` }} />
           </div>
         </li>
       ))}
@@ -259,45 +276,48 @@ function DeckOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'n
   )
 }
 
-/** Penanda arah mesin setelah posisi terkunci. */
 function DirectionChip({ direction }: { direction: Direction }) {
   const { SEQUENCE_LENGTH } = useEngine()
-  const text = direction === 1 ? `normal (1 → ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} → 1)`
+  const text = direction === 1 ? `normal (1 -> ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} -> 1)`
   return (
-    <span className={`rounded-md border-2 border-ink px-1.5 py-0.5 text-[11px] font-black ${direction === 1 ? 'bg-white' : 'bg-ink text-arena'}`}>
+    <span
+      className={`rounded-[8px] border px-2 py-0.5 text-[11px] font-extrabold ${
+        direction === 1
+          ? 'border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-[var(--vc-text)]'
+          : 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+      }`}
+    >
       Urutan {text}
     </span>
   )
 }
 
-/** Peluang mesin ini punya kartu incaranmu, selama posisi belum terkunci. */
 function GoalOdds({ matches, goal }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches']; goal: Goal }) {
   const { goalDecks, goalLabel } = useEngine()
   if (goal.kind === 'best') return null
   const decks = goalDecks(goal)
   const chance = matches.filter((m) => decks.has(m.deck)).length / matches.length
   return (
-    <p className="text-xs font-bold md:text-sm">
-      ★ Incaranmu, {goalLabel(goal)}, ada di Deck {[...decks].join(', ')}. Peluang mesin ini punya kartu itu: <span className="font-black">{percent(chance)}</span>.
+    <p className="text-xs font-bold text-[var(--vc-text-muted)] md:text-sm">
+      ★ Incaranmu ({goalLabel(goal)}) di Deck {[...decks].join(', ')}: peluang <span className="font-extrabold text-[var(--vc-gold)]">{percent(chance)}</span>
     </p>
   )
 }
 
-/** Arah mesin selama posisi belum terkunci: sudah pasti, atau peluang tiap arah. */
 function DirectionOdds({ matches }: { matches: Extract<TrackerState, { kind: 'narrowing' }>['matches'] }) {
   const { SEQUENCE_LENGTH } = useEngine()
   const forward = matches.filter((m) => m.direction === 1).length
   const reverse = matches.length - forward
-  const dirText = (d: Direction) => (d === 1 ? `normal (1 → ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} → 1)`)
+  const dirText = (d: Direction) => (d === 1 ? `normal (1 -> ${SEQUENCE_LENGTH})` : `kebalik (${SEQUENCE_LENGTH} -> 1)`)
   return (
-    <p className="text-xs font-bold md:text-sm" aria-live="polite">
+    <p className="text-xs font-bold text-[var(--vc-text-muted)] md:text-sm" aria-live="polite">
       {reverse === 0 || forward === 0 ? (
         <>
-          Arah urutan: <span className="font-black">{dirText(reverse === 0 ? 1 : -1)}</span>
+          Arah urutan: <span className="font-extrabold text-[var(--vc-text)]">{dirText(reverse === 0 ? 1 : -1)}</span>
         </>
       ) : (
         <>
-          Arah urutan belum pasti: normal {percent(forward / matches.length)}, kebalik {percent(reverse / matches.length)}.
+          Arah urutan: normal {percent(forward / matches.length)}, kebalik {percent(reverse / matches.length)}
         </>
       )}
     </p>
@@ -308,11 +328,11 @@ function HistoryStrip({ history }: { history: string[] }) {
   const shown = history.slice(-5)
   return (
     <ol className="flex flex-wrap items-center gap-1.5" aria-label="Kartu yang sudah dicatat">
-      {history.length > shown.length && <li className="text-xs font-black">+{history.length - shown.length}</li>}
+      {history.length > shown.length && <li className="text-xs font-extrabold text-[var(--vc-text-muted)]">+{history.length - shown.length}</li>}
       {shown.map((code, i) => (
         <li
           key={history.length - shown.length + i}
-          className="rounded-md border-2 border-ink bg-white px-2 py-0.5 font-mono text-sm font-black"
+          className="rounded-[8px] border border-[var(--vc-border)] bg-[var(--vc-shell-deep)] px-2 py-0.5 font-mono text-xs font-extrabold text-[var(--vc-text)]"
         >
           {code}
         </li>
@@ -321,7 +341,21 @@ function HistoryStrip({ history }: { history: string[] }) {
   )
 }
 
-function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { kind: 'locked' }>; goal: Goal; onGoal: (g: Goal) => void }) {
+function LockedBoard({
+  state,
+  history,
+  goal,
+  onGoal,
+  onReset,
+  showReset,
+}: {
+  state: Extract<TrackerState, { kind: 'locked' }>
+  history: string[]
+  goal: Goal
+  onGoal: (g: Goal) => void
+  onReset: () => void
+  showReset: boolean
+}) {
   const { SEQUENCE_LENGTH, AVAILABLE_RARITIES, rareRadar, goalStatus, bestPicks, goalLabel } = useEngine()
   const { deck, direction, currentPosition } = state.match
   const radar = rareRadar(deck, currentPosition, direction)
@@ -331,7 +365,7 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
 
   const refillNote = (targetDeck: string) => {
     if (targetDeck === deck) {
-      return `Lewat isi ulang satu putaran penuh (A → B → C → D → A), kembali ke Deck ${deck}`
+      return `Lewat isi ulang satu putaran penuh (A -> B -> C -> D -> A), kembali ke Deck ${deck}`
     }
     return direction === 1
       ? `Deck ${deck} habis di #${SEQUENCE_LENGTH}, lanjut isi ulang ke Deck ${targetDeck}`
@@ -339,40 +373,57 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
   }
 
   return (
-    <div className="mt-3 space-y-3 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-6 md:gap-y-3 md:space-y-0">
-      <div className="flex items-center justify-between gap-2 md:col-start-1 md:row-start-1">
-        <span className="-rotate-2 rounded-md border-2 border-ink bg-ink px-2 py-1 text-xs font-black tracking-wide text-arena">
-          TERKUNCI
-        </span>
+    <div className="space-y-3 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-5 md:gap-y-3 md:space-y-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 md:col-start-1 md:row-start-1">
+        <div className="flex items-center gap-2">
+          <span className="rounded-[8px] border border-[#34D399] bg-[#065F46] px-2.5 py-1 text-xs font-extrabold tracking-wide text-[#ECFDF5]">
+            TERKUNCI
+          </span>
+          {showReset && history.length > 0 && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="min-h-11 rounded-[10px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95"
+            >
+              Ulang
+            </button>
+          )}
+        </div>
         <span className="flex flex-col items-end gap-1">
-          <span className="font-mono text-sm font-black">
-            DECK {deck} · NOMOR {currentPosition}/{SEQUENCE_LENGTH}
+          <span className="font-mono text-sm font-black text-[var(--vc-text)]">
+            DECK {deck} • NOMOR {currentPosition}/{SEQUENCE_LENGTH}
           </span>
           <DirectionChip direction={direction} />
         </span>
       </div>
 
-      <div className="rounded-xl border-2 border-ink bg-white p-3 md:col-start-2 md:row-span-3 md:row-start-1 md:flex md:flex-col md:justify-center">
+      <div className="vc-dock-surface rounded-[16px] p-3.5 md:col-start-2 md:row-span-3 md:row-start-1 md:flex md:flex-col md:justify-center">
         {status.kind === 'hit' ? (
           <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <CardArt card={status.pick.slot} className="h-14 w-10 rounded-md border-2 border-ink object-cover" eager />
+            <div className="flex min-w-0 items-center gap-3">
+              <CardArt card={status.pick.slot} className="h-14 w-10 rounded-[6px] border border-[var(--vc-border)] object-cover" eager />
               <div className="min-w-0">
-                <div className="text-xs font-black" style={{ color: RARITY[status.pick.slot.rarity].ink }}>
-                  {goal.kind === 'best' ? `Terbaik di mesin ini · ${RARITY[status.pick.slot.rarity].label}` : `Incaranmu · ${RARITY[status.pick.slot.rarity].label}`} ·{' '}
+                <div className="text-xs font-extrabold text-[var(--vc-gold)]">
+                  {goal.kind === 'best' ? `Terbaik di mesin ini • ${RARITY[status.pick.slot.rarity].label}` : `Incaranmu • ${RARITY[status.pick.slot.rarity].label}`} •{' '}
                   {status.pick.slot.deck !== deck ? `Deck ${status.pick.slot.deck} nomor ${status.pick.slot.position}` : `nomor ${status.pick.slot.position}`}
                 </div>
-                <div className="truncate text-lg font-black leading-tight">{status.pick.slot.name}</div>
-                {status.pick.wrappedAround && <div className="text-xs font-bold text-stone-700">{refillNote(status.pick.slot.deck)}</div>}
+                <div className="vc-font-display truncate text-lg font-bold leading-tight text-[var(--vc-text)] sm:text-xl">
+                  {status.pick.slot.name}
+                </div>
+                {status.pick.wrappedAround && (
+                  <div className="mt-0.5 text-xs font-semibold text-[var(--vc-text-muted)]">{refillNote(status.pick.slot.deck)}</div>
+                )}
               </div>
             </div>
-            <div className="shrink-0 border-l-2 border-ink pl-3 text-right">
-              <CoinCount value={status.pick.distance} color={RARITY[status.pick.slot.rarity].solid} />
-              <div className="text-[11px] font-black">{status.pick.distance === 1 ? 'KOIN LAGI!' : 'KOIN LAGI'}</div>
+            <div className="shrink-0 border-l border-[var(--vc-border)] pl-3.5 text-right">
+              <CoinCount value={status.pick.distance} />
+              <div className="text-[11px] font-extrabold text-[var(--vc-text-muted)]">
+                {status.pick.distance === 1 ? 'KOIN LAGI!' : 'KOIN LAGI'}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="space-y-2 text-sm font-bold">
+          <div className="space-y-2.5 text-sm font-semibold text-[var(--vc-text)]">
             <p>
               {goal.kind === 'card'
                 ? `${goalLabel(goal)} tidak ada di Deck ${deck}. ${
@@ -385,11 +436,11 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
                 : `Deck ${deck} tidak punya kartu ${goalLabel(goal)}.`}
             </p>
             {best && (
-              <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5" style={{ background: RARITY[best.slot.rarity].soft }}>
+              <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-2.5 py-2">
                 <span className="flex min-w-0 items-center gap-2">
-                  <CardArt card={best.slot} className="h-9 w-6.5 rounded border border-ink object-cover" />
-                  <span className="min-w-0 truncate">
-                    Terbaik di sini: <span className="font-black">{best.slot.name}</span> ({RARITY[best.slot.rarity].label}), {best.distance} koin lagi
+                  <CardArt card={best.slot} className="h-9 w-6.5 rounded-[4px] border border-[var(--vc-border)] object-cover" />
+                  <span className="min-w-0 truncate text-xs font-bold text-[var(--vc-text)]">
+                    Terbaik di sini: <span className="font-extrabold">{best.slot.name}</span> ({RARITY[best.slot.rarity].label}), {best.distance} koin lagi
                   </span>
                 </span>
                 <button
@@ -399,7 +450,7 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
                     playSfx('coin-plus')
                     emitFx({ type: 'coin', color: RARITY[best.slot.rarity].solid })
                   }}
-                  className="h-11 shrink-0 rounded-lg border-2 border-ink bg-ink px-3 text-xs font-black text-arena transition-transform active:scale-95"
+                  className="min-h-11 shrink-0 rounded-[10px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95"
                 >
                   Incar ini
                 </button>
@@ -409,7 +460,11 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
         )}
       </div>
 
-      <div className={`grid gap-1.5 md:col-start-1 md:row-start-3 ${choices.length <= 4 ? 'grid-cols-4' : 'grid-cols-6'}`} role="group" aria-label="Pilih incaran">
+      <div
+        className={`grid gap-1.5 md:col-start-1 md:row-start-3 ${choices.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}`}
+        role="group"
+        aria-label="Pilih incaran cepat"
+      >
         {choices.map((r) => {
           const d = r === 'BEST' ? best?.distance : radar.find((x) => x.slot.rarity === r)?.distance
           const on = r === 'BEST' ? goal.kind === 'best' : goal.kind === 'rarity' && goal.rarity === r
@@ -421,35 +476,41 @@ function LockedBoard({ state, goal, onGoal }: { state: Extract<TrackerState, { k
               aria-label={r === 'BEST' ? 'Kartu terbaik' : RARITY[r].label}
               onClick={() => {
                 onGoal(r === 'BEST' ? DEFAULT_GOAL : { kind: 'rarity', rarity: r })
-                emitFx({ type: 'pick', color: r === 'BEST' ? '#facc15' : RARITY[r].solid })
+                emitFx({ type: 'pick', color: r === 'BEST' ? '#f59e0b' : RARITY[r].solid })
               }}
-              className={`relative flex h-12 flex-col items-center justify-center rounded-lg border-2 border-ink leading-none transition-colors active:scale-95 ${
-                on ? 'bg-ink text-white' : 'bg-white text-ink'
+              className={`relative flex min-h-12 flex-col items-center justify-center rounded-[10px] border leading-none transition-colors active:scale-95 ${
+                on
+                  ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+                  : 'border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
               }`}
             >
-              <span className={`relative text-[10px] font-black ${on ? 'text-arena' : ''}`}>{r === 'BEST' ? 'TERBAIK' : RARITY[r].short}</span>
-              <span className={`relative mt-0.5 font-mono text-sm font-black ${on ? 'text-white' : ''}`}>{d ?? '–'}</span>
+              <span className={`text-[10px] font-extrabold ${on ? 'text-white/90' : 'text-[var(--vc-text-muted)]'}`}>
+                {r === 'BEST' ? 'TERBAIK' : RARITY[r].short}
+              </span>
+              <span className="mt-0.5 font-mono text-sm font-black">{d ?? '-'}</span>
             </button>
           )
         })}
       </div>
 
       <div
-        className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white md:col-start-1 md:row-start-2 md:self-center"
+        className="h-3 overflow-hidden rounded-full border border-[var(--vc-border)] bg-[var(--vc-shell-deep)] md:col-start-1 md:row-start-2 md:self-center"
         role="progressbar"
         aria-label={`Posisi di Deck ${deck}`}
         aria-valuemin={1}
         aria-valuemax={SEQUENCE_LENGTH}
         aria-valuenow={currentPosition}
       >
-        <div className="h-full bg-ink transition-[width] duration-300 ease-out" style={{ width: `${(currentPosition / SEQUENCE_LENGTH) * 100}%` }} />
+        <div
+          className="h-full bg-gradient-to-r from-[var(--vc-coral)] to-[var(--vc-gold)] transition-[width] duration-300 ease-out"
+          style={{ width: `${(currentPosition / SEQUENCE_LENGTH) * 100}%` }}
+        />
       </div>
     </div>
   )
 }
 
-/** Angka koin yang bergulir mulus ke nilai baru tanpa bergantung pada pustaka gerak tambahan. */
-function CoinCount({ value, color }: { value: number; color: string }) {
+function CoinCount({ value }: { value: number }) {
   const reduced = useReducedMotionPref()
   const [shown, setShown] = useState(value)
   const prevRef = useRef(value)
@@ -475,7 +536,11 @@ function CoinCount({ value, color }: { value: number; color: string }) {
   }, [value, reduced])
 
   return (
-    <div className="text-4xl font-black leading-none md:text-6xl" style={{ color }} aria-live="polite" aria-label={`${value} koin lagi`}>
+    <div
+      className="vc-font-display text-4xl font-extrabold leading-none text-[var(--vc-gold)] md:text-5xl"
+      aria-live="polite"
+      aria-label={`${value} koin lagi`}
+    >
       {shown}
     </div>
   )

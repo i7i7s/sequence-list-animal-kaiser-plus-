@@ -1,19 +1,63 @@
 import { describe, expect, it } from 'vitest'
 import { ENGINES } from '@/data'
-import { catalogArt, catalogFor, collectionStats, sameName, trackerCode } from './collection'
+import { rareCardArt, rareCardArtDirect, resolveCardArt } from '@/lib/art'
+import { VERSIONS } from '@/lib/version'
+import {
+  V3_DUAL_CODE_MAP,
+  catalogArt,
+  catalogFor,
+  collectionStats,
+  fullCatalogFor,
+  sameName,
+  trackerCode,
+  type CatalogCard,
+} from './collection'
 
-describe('official catalog', () => {
-  it('has the official card counts per version', () => {
-    expect(catalogFor('v4')).toHaveLength(84)
+describe('multi-era official catalog', () => {
+  it('has exact Bandai counts for AK+ v1..v4 and rich rosters across all 20 versions', () => {
+    expect(catalogFor('v1')).toHaveLength(78)
+    expect(catalogFor('v2')).toHaveLength(79)
     expect(catalogFor('v3')).toHaveLength(81)
-    expect(catalogFor('v5')).toHaveLength(0)
-    for (const v of ['v3', 'v4'] as const) {
-      const codes = catalogFor(v).map((c) => c.code)
-      expect(new Set(codes).size, v).toBe(codes.length)
+    expect(catalogFor('v4')).toHaveLength(84)
+    expect(catalogFor('v5').length).toBeGreaterThanOrEqual(80)
+    expect(catalogFor('v6').length).toBeGreaterThanOrEqual(80)
+
+    expect(VERSIONS).toHaveLength(20)
+    for (const v of VERSIONS) {
+      const cards = catalogFor(v.id)
+      expect(cards.length, `version ${v.id} should not be empty`).toBeGreaterThanOrEqual(70)
+      const codes = cards.map((c) => c.code)
+      expect(new Set(codes).size, `unique codes in ${v.id}`).toBe(codes.length)
+      expect(cards.some((c) => c.category === 'ANIMAL'), `${v.id} animals`).toBe(true)
+      expect(cards.some((c) => c.category === 'STRONG'), `${v.id} strongs`).toBe(true)
+      expect(cards.some((c) => c.category === 'MIRACLE'), `${v.id} miracles`).toBe(true)
     }
   })
 
-  it('maps every catalog card to a card the machine dispenses', () => {
+  it('includes iconic Classic, Evolution, and AK+ Ver. 5 SG fighters and miracles', () => {
+    const hasCard = (ver: Parameters<typeof catalogFor>[0], targetName: string) =>
+      catalogFor(ver).some((c) => sameName(c.name) === sameName(targetName))
+
+    expect(hasCard('c1', 'Lion')).toBe(true)
+    expect(hasCard('c5', 'Siegfried')).toBe(true)
+    expect(hasCard('c5', 'Scorch')).toBe(true)
+    expect(hasCard('c6', 'Master Leo')).toBe(true)
+    expect(hasCard('c6', 'Death Scorch')).toBe(true)
+    expect(hasCard('c6', 'Atlas')).toBe(true)
+    expect(hasCard('e1', 'Galleon')).toBe(true)
+    expect(hasCard('e2', 'Master Blue')).toBe(true)
+    expect(hasCard('e3', 'Kaiser Coral')).toBe(true)
+    expect(hasCard('e4', 'Mecha Lion')).toBe(true)
+    expect(hasCard('e5', 'Joker')).toBe(true)
+    expect(hasCard('e5', 'Forbidden Power')).toBe(true)
+    expect(hasCard('e7', 'Galleon')).toBe(true)
+    expect(hasCard('e8', 'Armageddon Vertus')).toBe(true)
+    expect(hasCard('e8', 'Mecha Shark')).toBe(true)
+    expect(hasCard('v5', 'Atlas')).toBe(true)
+    expect(hasCard('v5', 'Siegfried')).toBe(true)
+  })
+
+  it('maps every Ver. 3 and Ver. 4 catalog card to a card the machine dispenses', () => {
     for (const v of ['v3', 'v4'] as const) {
       const engine = ENGINES[v]!
       for (const card of catalogFor(v)) {
@@ -25,21 +69,113 @@ describe('official catalog', () => {
     }
   })
 
-  it('matches Ver. 3 cards whose sequence code differs from the official code by name', () => {
-    const v3 = ENGINES.v3!
-    const byCode = (code: string) => catalogFor('v3').find((c) => c.code === code)!
-    expect(trackerCode(byCode('M046'), v3)).toBe('M022')
-    expect(trackerCode(byCode('S047E'), v3)).toBe('S047')
-    expect(trackerCode(byCode('A007E'), v3)).toBe('A007E')
+  it('maps all 6 Ver. 3 dual print/sequence codes bidirectionally via trackerCode', () => {
+    const v3Engine = ENGINES.v3!
+    const v3Catalog = catalogFor('v3')
+    const catalogAsEngine = {
+      CARDS: Object.fromEntries(
+        v3Catalog.map((c) => [
+          c.code,
+          { code: c.code, name: c.name, rarity: c.rarity ?? 'NORMAL', category: c.category },
+        ]),
+      ),
+      ALL_CARDS: v3Catalog.map((c) => ({
+        code: c.code,
+        name: c.name,
+        rarity: c.rarity ?? 'NORMAL',
+        category: c.category,
+      })),
+    }
+
+    const pairs: readonly [string, string][] = [
+      ['M046', 'M022'],
+      ['M047', 'M001'],
+      ['M048', 'M017'],
+      ['M049', 'M018'],
+      ['M037', 'M013'],
+      ['S047E', 'S047'],
+    ]
+
+    for (const [printCode, seqCode] of pairs) {
+      expect(V3_DUAL_CODE_MAP[printCode]).toBe(seqCode)
+      expect(V3_DUAL_CODE_MAP[seqCode]).toBe(printCode)
+      expect(trackerCode({ code: printCode }, v3Engine)).toBe(seqCode)
+      expect(trackerCode({ code: seqCode }, catalogAsEngine)).toBe(printCode)
+    }
+
+    const a007e = v3Catalog.find((c) => c.code === 'A007E')!
+    expect(trackerCode(a007e, v3Engine)).toBe('A007E')
   })
 
-  it('builds image paths inside the version folder', () => {
+  it('builds image paths inside the version folder and resolves universal multi-era art', () => {
     expect(catalogArt('v3', 'M046').proxy).toBe('/card-art/v3/m046.jpg')
-    expect(catalogArt('v4', 'A011PAK').direct).toBe('https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a011pak.jpg')
+    expect(catalogArt('v4', 'A011PAK').direct).toBe(
+      'https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a011pak.jpg',
+    )
+
+    // Semua 322 kartu v1..v4 memiliki URL primary dan fallback Bandai Namco.
+    for (const v of ['v1', 'v2', 'v3', 'v4'] as const) {
+      for (const card of catalogFor(v)) {
+        const art = resolveCardArt(card, v)
+        expect(art.primary, `${v} ${card.code}`).toMatch(/^\/card-art\/v[1-4]\/[a-z0-9]+\.jpg$/)
+        expect(art.fallback, `${v} ${card.code}`).toMatch(
+          /^https:\/\/bandainamco-am\.co\.jp\/am\/vg\/akplus\/images\/cardlist\/v[1-4]\/[a-z0-9]+\.jpg$/,
+        )
+      }
+    }
+
+    // Kode urutan khusus Ver. 3
+    expect(resolveCardArt({ code: 'S047' }, 'v3').primary).toBe('/card-art/v3/s047e.jpg')
+    expect(resolveCardArt({ code: 'M022' }, 'v3').primary).toBe('/card-art/v4/m022.jpg')
+    expect(resolveCardArt({ code: 'M013' }, 'v3').primary).toBe('/card-art/v3/m037.jpg')
+
+    // Pencocokan nama lintas era ke pindaian resmi Bandai Namco (termasuk alias Zeke -> Siegfried)
+    expect(resolveCardArt({ code: 'CUSTOM-1', name: 'Lion' }, 'c1').primary).toBe('/card-art/v2/a001.jpg')
+    expect(resolveCardArt({ code: 'CUSTOM-2', name: 'Zeke' }, 'e4').primary).toBe('/card-art/v4/a061.jpg')
+    expect(resolveCardArt({ code: 'A011PAK', name: 'Giant Panda (PAK)', artVersion: 'v4', artCode: 'A011PAK' }, 'v4').primary).toBe(
+      '/card-art/v4/a011pak.jpg',
+    )
+
+    // Bos eksklusif Klasik dan Evolution memakai pindaian Fandom asli meski ada placeholder artCode lain
+    const masterLeoArt = resolveCardArt(
+      { code: 'C6-ML', name: 'Master Leo', artVersion: 'v3', artCode: 'A007E' },
+      'c6',
+    )
+    expect(masterLeoArt.primary).toContain('static.wikia.nocookie.net/animalkaiser/images/')
+    expect(masterLeoArt.primary).not.toContain('/revision/')
+
+    const vertusArt = resolveCardArt(
+      { code: 'E8-AV', name: 'Armageddon Vertus', artVersion: 'v4', artCode: 'A045' },
+      'e8',
+    )
+    expect(vertusArt.primary?.toLowerCase()).toContain('armageddon_vertus')
+
+    // Kartu custom baru yang belum punya foto mengembalikan objek kosong untuk wajah SVG
+    expect(resolveCardArt({ code: 'SG999', name: 'Mystery Changi Beast' }, 'v5')).toEqual({})
+
+    // Kompatibilitas Three.js rareCardArt
+    expect(rareCardArt('v4', 'A061', 'ULTRA')).toBe('/card-art/v4/a061.jpg')
+    expect(rareCardArtDirect('v4', 'A061', 'ULTRA')).toBe(
+      'https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a061.jpg',
+    )
+    expect(rareCardArt('v4', 'A013', 'NORMAL')).toBeUndefined()
   })
 })
 
-describe('collectionStats', () => {
+describe('fullCatalogFor & collectionStats', () => {
+  it('merges custom field cards without duplicating official codes', () => {
+    const base = catalogFor('v5')
+    const custom: CatalogCard[] = [
+      { code: 'sg01', name: 'Changi Boss Lion', category: 'ANIMAL', rarity: 'ULTRA' },
+      { code: base[0].code, name: 'Duplicate Official Code', category: 'ANIMAL' },
+    ]
+    const merged = fullCatalogFor('v5', custom)
+    expect(merged).toHaveLength(base.length + 1)
+    const added = merged.find((c) => c.code === 'SG01')
+    expect(added).toBeDefined()
+    expect(added?.isCustom).toBe(true)
+  })
+
   it('counts owned and missing cards, overall and per category', () => {
     const catalog = catalogFor('v4')
     const owned = new Set(['A061', 'S007', 'M001', 'ZZZ999'])

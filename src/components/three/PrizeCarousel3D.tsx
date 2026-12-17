@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { rareCardArt } from '@/lib/art'
+import { catalogArt } from '@/lib/collection'
 import { RARITY } from '@/lib/look'
 import type { Card } from '@/lib/predictor'
 import { playSfx } from '@/lib/sound'
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /**
- * Galeri Hadiah Utama 3D berbasis satu canvas Three.js bersama.
+ * Galeri Hadiah Utama 3D berbasis satu canvas Three.js bersama dengan pencahayaan Velvet Crimson & Emas Kaisar.
  * Semua kartu melayang dalam lengkungan 3D dengan gambar depan resmi dan punggung kartu asli Animal Kaiser Plus+.
  */
 export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onReplayIntro }: Props) {
@@ -42,7 +43,6 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
 
-  // Jika user memilih kartu dari pencarian atau tombol lain, geser fokus ke kartu itu.
   useEffect(() => {
     if (!selectedCode) return
     const idx = items.findIndex((x) => x.card.code === selectedCode)
@@ -77,7 +77,7 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.1
+    renderer.toneMappingExposure = 1.12
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
     renderer.domElement.style.display = 'block'
@@ -88,29 +88,41 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60)
     camera.position.set(0, 0.25, 6.7)
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.35))
-    const key = new THREE.DirectionalLight(0xfffbeb, 1.85)
+    // Pencahayaan panggung Velvet Crimson & Emas Kaisar
+    scene.add(new THREE.AmbientLight(0xfff5f5, 1.32))
+    const key = new THREE.DirectionalLight(0xfff3d1, 1.95)
     key.position.set(2.5, 4.2, 5.2)
     scene.add(key)
 
-    const goldRim = new THREE.PointLight(0xfacc15, 8, 18)
-    goldRim.position.set(-3.4, 1.5, 3.0)
+    const crimsonRim = new THREE.PointLight(0xe11d48, 9.5, 18)
+    crimsonRim.position.set(-3.4, 1.5, 3.0)
+    scene.add(crimsonRim)
+
+    const goldRim = new THREE.PointLight(0xf59e0b, 7.5, 16)
+    goldRim.position.set(3.2, 1.8, 2.8)
     scene.add(goldRim)
 
-    const sweepLight = new THREE.PointLight(0xffffff, 6, 14)
+    const sweepLight = new THREE.PointLight(0xfff3d1, 6, 14)
     sweepLight.position.set(2.5, 0.2, 4.2)
     scene.add(sweepLight)
 
-    // Cincin panggung arcade di bawah kartu
-    const stageRingGeo = new THREE.RingGeometry(1.55, 1.68, 64)
-    const stageRingMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.4 })
+    // Cincin panggung emas & merah kaisar di bawah kartu
+    const stageRingGeo = new THREE.RingGeometry(1.52, 1.66, 64)
+    const stageRingMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
     const stageRing = new THREE.Mesh(stageRingGeo, stageRingMat)
     stageRing.rotation.x = -Math.PI / 2
     stageRing.position.y = -1.78
     scene.add(stageRing)
 
+    const outerHaloGeo = new THREE.RingGeometry(1.82, 1.88, 64)
+    const outerHaloMat = new THREE.MeshBasicMaterial({ color: 0xf87171, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
+    const outerHalo = new THREE.Mesh(outerHaloGeo, outerHaloMat)
+    outerHalo.rotation.x = -Math.PI / 2
+    outerHalo.position.y = -1.8
+    scene.add(outerHalo)
+
     const handles: ArcadeCardHandle[] = items.map((item) => {
-      const url = rareCardArt(version, item.card.code, item.card.rarity)
+      const url = rareCardArt(version, item.card.code, item.card.rarity) ?? catalogArt(version, item.card.code).proxy
       const h = createArcadeCardMesh(item.card, url)
       scene.add(h.group)
       return h
@@ -128,7 +140,6 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
     const ro = new ResizeObserver(resize)
     ro.observe(host)
 
-    // Interaksi swipe / klik raycast langsung di panggung 3D
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
     let downX = 0
@@ -212,7 +223,6 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
     }
 
     const layoutCards = (time: number, dt: number) => {
-      // Fisika pegas teredam kritis untuk geser kartu yang terasa mulus dan berbobot
       let diff = activeRef.current - smoothIndex
       while (diff > len / 2) diff -= len
       while (diff < -len / 2) diff += len
@@ -248,7 +258,6 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
           flipAngles[i] += flipVels[i] * dt
         }
 
-        // Angkat kartu sedikit di udara saat sedang membalik 180 derajat
         const flipArcY = Math.sin(Math.min(Math.PI, Math.max(0, flipAngles[i]))) * 0.24
         const flipPushZ = Math.sin(Math.min(Math.PI, Math.max(0, flipAngles[i]))) * 0.28
 
@@ -279,6 +288,7 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
       elapsed += dt
       layoutCards(elapsed, dt)
       stageRing.rotation.z = elapsed * 0.35
+      outerHalo.rotation.z = -elapsed * 0.22
       sweepLight.position.x = Math.sin(elapsed * 1.5) * 3.1
       renderer.render(scene, camera)
     }
@@ -295,6 +305,8 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
       handles.forEach((h) => h.dispose())
       stageRingGeo.dispose()
       stageRingMat.dispose()
+      outerHaloGeo.dispose()
+      outerHaloMat.dispose()
       renderer.dispose()
     }
   }, [version, items, reduced])
@@ -315,14 +327,22 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
                 type="button"
                 aria-pressed={on}
                 onClick={() => onSelect(f.card.code)}
-                className={`flex w-full flex-col gap-1 rounded-xl border-2 border-ink p-2.5 text-left ${on ? 'bg-arena shadow-[3px_3px_0_#161412]' : 'bg-white'}`}
+                className={`flex min-h-14 w-full flex-col gap-1 rounded-[16px] border p-3 text-left transition-colors ${
+                  on
+                    ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)] shadow-md'
+                    : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)]'
+                }`}
               >
                 <div className="flex items-center justify-between gap-1">
                   <RarityTag rarity={f.card.rarity} />
-                  <span className="font-mono text-xs font-black">{f.card.code}</span>
+                  <span className="font-mono text-xs font-extrabold">{f.card.code}</span>
                 </div>
-                <span className="truncate text-sm font-black">{f.card.name}</span>
-                <span className="font-mono text-[11px] font-bold text-stone-600">{f.spots.map((s) => `Deck ${s.deck} · #${s.position}`).join(', ')}</span>
+                <span className="truncate text-sm font-extrabold">{f.card.name}</span>
+                {f.spots.length > 0 && (
+                  <span className={`font-mono text-[11px] font-semibold ${on ? 'text-white/90' : 'text-[var(--vc-text-muted)]'}`}>
+                    {f.spots.map((s) => `Deck ${s.deck} #${s.position}`).join(', ')}
+                  </span>
+                )}
               </button>
             </li>
           )
@@ -332,35 +352,35 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
   }
 
   return (
-    <div className="mt-2 overflow-hidden rounded-2xl border-2 border-ink bg-ink shadow-[5px_5px_0_#161412]">
-      {/* Panggung 3D Three.js */}
-      <div className="relative h-72 w-full bg-[radial-gradient(circle_at_50%_42%,#2e2820_0%,#161412_76%)] sm:h-80">
+    <div className="vc-card-surface overflow-hidden rounded-[22px]">
+      {/* Panggung 3D Three.js berlatar Velvet Crimson */}
+      <div className="relative h-72 w-full bg-[radial-gradient(circle_at_50%_42%,#481920_0%,#260B0E_62%,#160507_100%)] sm:h-80">
         <div ref={hostRef} className="size-full" aria-label={`Panggung 3D kartu hadiah utama, sedang menampilkan ${current.card.name}`} />
 
         <button
           type="button"
           aria-label="Kartu sebelumnya"
           onClick={() => step(-1)}
-          className="absolute left-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-ink bg-white/95 text-xl font-black text-ink shadow-[2px_2px_0_#161412] hover:bg-arena"
+          className="absolute left-2.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-[12px] border border-[#b8626b] bg-[#230a0d]/90 text-xl font-black text-[#fff3d1] shadow-md transition-colors hover:bg-[#dc4c4c] hover:text-white"
         >
-          <span aria-hidden>‹</span>
+          <span aria-hidden="true">‹</span>
         </button>
         <button
           type="button"
           aria-label="Kartu berikutnya"
           onClick={() => step(1)}
-          className="absolute right-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-ink bg-white/95 text-xl font-black text-ink shadow-[2px_2px_0_#161412] hover:bg-arena"
+          className="absolute right-2.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-[12px] border border-[#b8626b] bg-[#230a0d]/90 text-xl font-black text-[#fff3d1] shadow-md transition-colors hover:bg-[#dc4c4c] hover:text-white"
         >
-          <span aria-hidden>›</span>
+          <span aria-hidden="true">›</span>
         </button>
 
-        <span className="pointer-events-none absolute left-3 top-2.5 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[11px] font-black text-arena">
+        <span className="pointer-events-none absolute left-3 top-2.5 rounded-[9px] border border-[#843e46] bg-[#230a0d]/85 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#fff3d1]">
           {active + 1} / {items.length}
         </span>
 
         <div className="absolute right-2.5 top-2 flex items-center gap-1.5">
           {isPicked && (
-            <span className="pointer-events-none rounded-md border-2 border-ink bg-arena px-2 py-1 text-[11px] font-black text-ink">
+            <span className="pointer-events-none rounded-[9px] bg-[#fff3d1] px-2.5 py-1.5 text-[11px] font-extrabold text-[#230a0d]">
               DIINCAR
             </span>
           )}
@@ -371,7 +391,7 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
               playSfx('card-flip')
               setFlipped((f) => !f)
             }}
-            className="flex h-9 items-center rounded-lg border-2 border-ink bg-white/95 px-2.5 text-[11px] font-black text-ink shadow-[2px_2px_0_#161412] transition-transform active:scale-95 hover:bg-arena"
+            className="flex min-h-11 items-center rounded-[11px] border border-[#b8626b] bg-[#230a0d]/90 px-3 text-xs font-extrabold text-[#fff3d1] shadow-md transition-transform hover:bg-[#dc4c4c] hover:text-white active:scale-95"
           >
             {flipped ? 'Lihat depan' : 'Balik kartu'}
           </button>
@@ -381,25 +401,27 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
           <button
             type="button"
             onClick={onReplayIntro}
-            className="absolute bottom-2.5 left-3 flex h-9 items-center rounded-lg border border-arena/50 bg-black/70 px-2.5 text-[11px] font-black text-arena backdrop-blur-xs transition-colors hover:bg-arena hover:text-ink"
+            className="absolute bottom-2.5 left-3 flex min-h-11 items-center rounded-[11px] border border-[#f59e0b]/60 bg-[#230a0d]/85 px-3 text-xs font-extrabold text-[#fff3d1] backdrop-blur-xs transition-colors hover:bg-[#fff3d1] hover:text-[#230a0d]"
           >
-            Putar intro arena
+            Putar intro 3D
           </button>
         )}
       </div>
 
       {/* Info kartu terpilih + tombol incar langsung */}
-      <div className="border-t-2 border-ink bg-white p-3">
+      <div className="border-t border-[var(--vc-border)] bg-[var(--vc-card)] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <RarityTag rarity={current.card.rarity} />
-              <span className="font-mono text-xs font-black text-stone-600">{current.card.code}</span>
+              <span className="font-mono text-xs font-extrabold text-[var(--vc-text-muted)]">{current.card.code}</span>
             </div>
-            <div className="mt-1 truncate text-base font-black leading-tight text-ink">{current.card.name}</div>
-            <div className="font-mono text-xs font-bold" style={{ color: r.ink }}>
-              {current.spots.map((s) => `Deck ${s.deck} · #${s.position}`).join(', ')}
-            </div>
+            <div className="vc-font-display mt-1 truncate text-lg font-bold leading-tight text-[var(--vc-text)]">{current.card.name}</div>
+            {current.spots.length > 0 && (
+              <div className="mt-0.5 font-mono text-xs font-bold text-[var(--vc-text-muted)]">
+                {current.spots.map((s) => `Deck ${s.deck} • #${String(s.position).padStart(3, '0')}`).join(', ')}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -409,15 +431,18 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
               playSfx('coin-plus')
               emitFx({ type: 'coin', color: r.solid })
             }}
-            className={`h-11 shrink-0 rounded-xl border-2 border-ink px-4 text-xs font-black transition-transform active:scale-95 ${isPicked ? 'bg-ink text-arena' : 'bg-arena text-ink'
-              }`}
+            className={`min-h-11 shrink-0 rounded-[11px] border px-4 text-xs font-extrabold transition-transform active:scale-95 ${
+              isPicked
+                ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+                : 'border-[var(--vc-border-strong)] bg-[var(--vc-cream)] text-[var(--vc-cream-ink)]'
+            }`}
           >
             {isPicked ? 'Sedang diincar ★' : 'Incar kartu ini'}
           </button>
         </div>
 
         {/* Pemilih cepat kartu hadiah di bawah panggung 3D */}
-        <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Pilih kartu hadiah utama">
+        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Pilih kartu hadiah utama">
           {items.map((f, i) => {
             const on = i === active
             const targeted = selectedCode === f.card.code
@@ -432,8 +457,13 @@ export function PrizeCarousel3D({ version, items, selectedCode, onSelect, onRepl
                   playSfx('card-flip')
                   setActive(i)
                 }}
-                className={`h-9 shrink-0 rounded-lg border-2 px-2.5 text-xs font-black transition-colors ${on ? 'border-ink bg-ink text-arena' : targeted ? 'border-ink bg-arena text-ink' : 'border-stone-300 bg-stone-50 text-stone-700 hover:border-ink'
-                  }`}
+                className={`min-h-11 shrink-0 rounded-[11px] border px-3 text-xs font-extrabold transition-colors ${
+                  on
+                    ? 'border-[var(--vc-gold)] bg-[var(--vc-coral)] text-[var(--vc-coral-ink)]'
+                    : targeted
+                      ? 'border-[var(--vc-border-strong)] bg-[var(--vc-cream)] text-[var(--vc-cream-ink)]'
+                      : 'border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
+                }`}
               >
                 {targeted ? '★ ' : ''}
                 {f.card.name}

@@ -26,7 +26,7 @@ interface Shard {
   maxLife: number
 }
 
-/** Panggung kartu 3D Three.js dengan animasi muncul berputar 720°, aura cincin, partikel foil, dan putar 360° dengan sentuhan. */
+/** Panggung kartu 3D Three.js bernuansa Velvet Crimson & Royal Gold dengan putaran 360 derajat interaktif. */
 export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:h-80', compact = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotionPref()
@@ -62,23 +62,26 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40)
     camera.position.set(0, 0.05, compact ? 5.65 : 5.35)
 
-    // Pencahayaan studio 3 titik + cahaya foil bergerak
+    // Pencahayaan Velvet Crimson & Emas Kaisar
     const accent = rarityAccentHex(card.rarity)
-    scene.add(new THREE.AmbientLight(0xffffff, 1.35))
+    scene.add(new THREE.AmbientLight(0xfff5f5, 1.32))
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.9)
+    const keyLight = new THREE.DirectionalLight(0xfff3d1, 1.95)
     keyLight.position.set(2.8, 3.6, 4.5)
     scene.add(keyLight)
 
-    const rimLight = new THREE.PointLight(accent, 9, 14)
-    rimLight.position.set(-2.6, 1.6, 2.2)
-    scene.add(rimLight)
+    const crimsonRim = new THREE.PointLight(0xe11d48, 8.5, 15)
+    crimsonRim.position.set(-2.8, 1.6, 2.2)
+    scene.add(crimsonRim)
 
-    const sheenLight = new THREE.PointLight(0xffffff, 6.5, 11)
+    const accentRim = new THREE.PointLight(accent, 8, 14)
+    accentRim.position.set(2.4, 1.8, 2.4)
+    scene.add(accentRim)
+
+    const sheenLight = new THREE.PointLight(0xfff3d1, 6.5, 11)
     sheenLight.position.set(2.2, -1.2, 3.4)
     scene.add(sheenLight)
 
-    // Kartu 3D utama
     const cardHandle = createArcadeCardMesh(card, proxyUrl)
     scene.add(cardHandle.group)
 
@@ -87,11 +90,11 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
     const ringMat = new THREE.MeshStandardMaterial({
       color: accent,
       emissive: accent,
-      emissiveIntensity: 0.45,
+      emissiveIntensity: 0.48,
       metalness: 0.75,
       roughness: 0.25,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.8,
     })
     const auraRing = new THREE.Mesh(ringGeo, ringMat)
     auraRing.position.z = -0.65
@@ -99,21 +102,20 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
 
     const outerRingGeo = new THREE.TorusGeometry(2.05, 0.018, 12, 72)
     const outerRingMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
+      color: 0xf59e0b,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.5,
     })
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat)
     outerRing.position.z = -0.95
     scene.add(outerRing)
 
-    // 44 keping foil 3D saat kartu terkunci muncul
     const SHARD_COUNT = 44
     const shardGeo = new THREE.OctahedronGeometry(0.08, 0)
     const shardMat = new THREE.MeshStandardMaterial({
-      color: 0xfef08a,
+      color: 0xfff3d1,
       emissive: accent,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: 0.38,
       metalness: 0.85,
       roughness: 0.2,
     })
@@ -147,7 +149,6 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
     const ro = new ResizeObserver(resize)
     ro.observe(host)
 
-    // Interaksi geser / putar kartu 360 derajat
     let dragging = false
     let lastX = 0
     let lastY = 0
@@ -198,7 +199,6 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
     el.addEventListener('pointercancel', onUp)
     el.addEventListener('pointerleave', onLeave)
 
-    // Mode kurangi gerak: render satu frame diam yang tajam
     if (reduced) {
       shardMesh.visible = false
       cardHandle.group.rotation.set(0.04, -0.14, 0)
@@ -231,7 +231,6 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
       const dt = Math.min(clock.getDelta(), 0.05)
       elapsed += dt
 
-      // Fase kemunculan megah & tidak terburu-buru (0..1.9 detik): 1 putaran 360° penuh dengan perlambatan halus
       const introT = Math.min(elapsed / 1.9, 1)
       const easeOut = 1 - Math.pow(1 - introT, 5)
       const introSpin = (1 - easeOut) * Math.PI * 2
@@ -256,7 +255,6 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
       cardHandle.group.position.y = introRise + Math.sin(elapsed * 1.45) * 0.07
       cardHandle.group.scale.setScalar(introScale)
 
-      // Animasi cincin aura berdenyut tenang
       const ringPulse = 0.97 + Math.sin(elapsed * 1.65) * 0.04
       auraRing.scale.setScalar(introT < 1 ? 0.45 + easeOut * 0.55 : ringPulse)
       auraRing.rotation.z = elapsed * 0.34
@@ -264,11 +262,9 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
       outerRing.rotation.z = -elapsed * 0.22
       outerRing.rotation.y = Math.cos(elapsed * 0.5) * 0.22
 
-      // Cahaya kilau foil meluncur perlahan di permukaan kartu
       sheenLight.position.x = Math.sin(elapsed * 1.05) * 2.8
       sheenLight.position.y = Math.cos(elapsed * 0.8) * 1.8
 
-      // Update partikel foil melayang ringan
       let anyShardAlive = false
       for (let i = 0; i < SHARD_COUNT; i++) {
         const s = shards[i]
@@ -321,13 +317,13 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
   if (webglFailed) {
     const src = directUrl ?? proxyUrl
     return (
-      <div className={`relative flex ${heightClass} w-full items-center justify-center rounded-xl border-2 border-ink bg-stone-900 p-4`}>
+      <div className={`relative flex ${heightClass} w-full items-center justify-center rounded-[18px] border border-[var(--vc-border-strong)] bg-[#260B0E] p-4`}>
         {src ? (
-          <img src={src} alt={card.name} referrerPolicy="no-referrer" className="h-full w-auto rounded-lg object-contain shadow-lg" />
+          <img src={src} alt={card.name} width={236} height={344} referrerPolicy="no-referrer" className="h-full w-auto rounded-lg object-contain shadow-lg" />
         ) : (
-          <div className="rounded-xl border-2 border-ink px-6 py-8 text-center" style={{ background: rarityInfo.soft, color: rarityInfo.ink }}>
+          <div className="rounded-[16px] border border-[#f59e0b] px-6 py-8 text-center" style={{ background: rarityInfo.soft, color: '#230a0d' }}>
             <div className="font-mono text-2xl font-black">{card.code}</div>
-            <div className="mt-1 font-black">{card.name}</div>
+            <div className="mt-1 font-extrabold">{card.name}</div>
           </div>
         )}
       </div>
@@ -335,9 +331,11 @@ export function CardReveal3D({ version, card, revealKey, heightClass = 'h-72 sm:
   }
 
   return (
-    <div className={`relative ${heightClass} w-full overflow-hidden rounded-xl border-2 border-ink bg-[radial-gradient(circle_at_50%_40%,#2a2622_0%,#161412_78%)]`}>
+    <div
+      className={`relative ${heightClass} w-full overflow-hidden rounded-[18px] border border-[var(--vc-border-strong)] bg-[radial-gradient(circle_at_50%_40%,#481920_0%,#260B0E_64%,#160507_100%)]`}
+    >
       <div ref={hostRef} className="size-full" aria-label={`Tampilan 3D kartu ${card.name} (${rarityInfo.label})`} />
-      <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-bold text-arena">
+      <span className="pointer-events-none absolute bottom-2 right-2 rounded-[8px] border border-[#843e46] bg-[#230a0d]/85 px-2.5 py-1 text-[11px] font-bold text-[#fff3d1]">
         {reduced ? 'Kartu 3D' : 'Geser kartu untuk putar 3D'}
       </span>
     </div>

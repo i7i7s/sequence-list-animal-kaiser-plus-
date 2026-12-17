@@ -1,0 +1,4449 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velvet Crimson Colosseum Console | Pelacak Sequence &amp; Binder 20 Versi Animal Kaiser Plus+</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23361317' stroke='%23F59E0B' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23FFF3D1' font-family='Georgia,serif' font-size='26' font-weight='700'%3EAK%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Konsol pelacak urutan kartu mesin Animal Kaiser Plus+ Ver. 3 dan Ver. 4, pencatat kartu lapangan Ver. 5 Singapura, perakit deck G-T-P juara turnamen, dan binder koleksi 20 versi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=IBM+Plex+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=IBM+Plex+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  </noscript>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qMode = params.get('mode');
+        var saved = localStorage.getItem('ak:theme');
+        var theme = (qMode === 'light' || qMode === 'dark') ? qMode : (saved === 'light' || saved === 'dark' ? saved : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <style>
+    /*
+     * DESIGN.md One-Line Decisions (R-31):
+     * - Burgundy shell over warm rose/ivory backdrop: creates optical figure-ground pop matching arcade cabinet colors.
+     * - Hero card -56px top pop-out (+4.5deg): breaks flat box monotony and directs immediate focus to the hunted boss card.
+     * - Right vertical 20-version capsule rail: keeps all 3 eras (AK+ V1-V6, Classic V1-V6, Evo 1-8 DX) one click away without horizontal scroll.
+     * - Deliberate radius hierarchy (34px shell, 24px banner/aurora card, 18px capsules/prizes, 12px buttons/inputs, 8px code tags): separates container tiers from pressable controls (R-11).
+     * - Multi-petal aurora ring: serves as the single glowing centerpiece (R-13 dose cap) summarizing owned binder ratio across Animal, Strong, and Miracle cards.
+     */
+
+    :root,
+    [data-theme="dark"] {
+      --vc-backdrop: #F4D5D7;
+      --vc-backdrop-accent: #EBC3C7;
+      --vc-shell: #361317;
+      --vc-shell-end: #2B0E12;
+      --vc-shell-deep: #230A0D;
+      --vc-card: #461A1F;
+      --vc-card-hover: #542026;
+      --vc-elevated: #240B0E;
+      --vc-elevated-end: #1A0709;
+      --vc-elevated-text: #FFF5F5;
+      --vc-elevated-muted: #F3C8CC;
+      --vc-border: #B86B74;
+      --vc-border-subtle: #9E545D;
+      --vc-hero-start: #AD3D38;
+      --vc-hero-mid: #85262B;
+      --vc-hero-end: #59161C;
+      --vc-text: #FFF5F5;
+      --vc-text-muted: #F3C8CC;
+      --vc-cream: #FFF3D1;
+      --vc-cream-ink: #230A0D;
+      --vc-coral: #B42830;
+      --vc-coral-hover: #991F26;
+      --vc-coral-ink: #FFFFFF;
+      --vc-gold: #F59E0B;
+      --vc-gold-ink: #230A0D;
+      --vc-focus: #FBBF24;
+      --vc-shell-shadow: 0 36px 80px -18px rgba(35, 10, 13, 0.62), 0 12px 28px -10px rgba(35, 10, 13, 0.38);
+      --vc-card-shadow: 0 18px 34px -12px rgba(15, 3, 5, 0.58);
+      --vc-progress-track: #230A0D;
+      --vc-progress-wave: #8E252C;
+      --vc-input-bg: #280C10;
+      --vc-badge-neutral-bg: #230A0D;
+      --vc-badge-neutral-ink: #FFF5F5;
+    }
+
+    [data-theme="light"] {
+      --vc-backdrop: #E6D8CE;
+      --vc-backdrop-accent: #DBC9BC;
+      --vc-shell: #FFFDFB;
+      --vc-shell-end: #F6ECE5;
+      --vc-shell-deep: #F2E3D9;
+      --vc-card: #FFFFFF;
+      --vc-card-hover: #FDF5EF;
+      --vc-elevated: #361317;
+      --vc-elevated-end: #240B0E;
+      --vc-elevated-text: #FFF5F5;
+      --vc-elevated-muted: #F3C8CC;
+      --vc-border: #8C6760;
+      --vc-border-subtle: #A17D76;
+      --vc-hero-start: #991B1B;
+      --vc-hero-mid: #741419;
+      --vc-hero-end: #520E13;
+      --vc-text: #261012;
+      --vc-text-muted: #5C3135;
+      --vc-cream: #FFF3D1;
+      --vc-cream-ink: #261012;
+      --vc-coral: #991B1B;
+      --vc-coral-hover: #7F1D1D;
+      --vc-coral-ink: #FFFFFF;
+      --vc-gold: #9A4206;
+      --vc-gold-ink: #FFFFFF;
+      --vc-focus: #991B1B;
+      --vc-shell-shadow: 0 32px 72px -18px rgba(74, 28, 33, 0.24), 0 10px 24px -8px rgba(74, 28, 33, 0.14);
+      --vc-card-shadow: 0 16px 32px -12px rgba(54, 19, 23, 0.22);
+      --vc-progress-track: #361317;
+      --vc-progress-wave: #991B1B;
+      --vc-input-bg: #FFFFFF;
+      --vc-badge-neutral-bg: #F2E3D9;
+      --vc-badge-neutral-ink: #261012;
+    }
+
+    :root {
+      /* G-T-P & Miracle Semantic Tokens (Verified >= 7.1:1 AAA) */
+      --gtp-guts-bg: #065F46;
+      --gtp-guts-border: #34D399;
+      --gtp-guts-ink: #ECFDF5;
+
+      --gtp-tech-bg: #075985;
+      --gtp-tech-border: #38BDF8;
+      --gtp-tech-ink: #F0F9FF;
+
+      --gtp-power-bg: #991B1B;
+      --gtp-power-border: #FCA5A5;
+      --gtp-power-ink: #FEF2F2;
+
+      --mir-multi-bg: #6B21A8;
+      --mir-multi-border: #D8B4FE;
+      --mir-multi-ink: #FAF5FF;
+
+      --mir-heavy-bg: #92400E;
+      --mir-heavy-border: #FCD34D;
+      --mir-heavy-ink: #FFFBEB;
+
+      --mir-speed-bg: #155E75;
+      --mir-speed-border: #67E8F9;
+      --mir-speed-ink: #ECFEFF;
+
+      --font-display: "Fraunces", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --radius-shell: 34px;
+      --radius-stage: 24px;
+      --radius-capsule: 18px;
+      --radius-control: 12px;
+      --radius-tag: 8px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--vc-backdrop);
+      background-image: radial-gradient(circle at 15% 15%, var(--vc-backdrop-accent) 0%, transparent 55%);
+      color: var(--vc-text);
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+      padding: clamp(10px, 2.4vw, 30px);
+    }
+
+    /* R-39 Base Interaction Affordances */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [role="tab"]:not([aria-disabled="true"]),
+    [role="switch"]:not([aria-disabled="true"]) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* R-32 High-Contrast Focus Indicator */
+    :focus-visible {
+      outline: 3px solid var(--vc-focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -100px;
+      z-index: 9999;
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: var(--radius-control);
+      border: 2px solid var(--vc-cream-ink);
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Outer Console Shell (3-Column Desktop >= 1024px) */
+    .console-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      background: linear-gradient(155deg, var(--vc-shell) 0%, var(--vc-shell-end) 100%);
+      border: 1.5px solid var(--vc-border);
+      border-radius: var(--radius-shell);
+      box-shadow: var(--vc-shell-shadow);
+      padding: clamp(14px, 2vw, 24px);
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 76px;
+      gap: clamp(14px, 1.8vw, 22px);
+      align-items: stretch;
+      position: relative;
+    }
+
+    /* Column 1: Left Slim Vertical Icon Dock (64px) */
+    .left-dock {
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+      border-radius: 24px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .brand-mark-btn:hover {
+      background: var(--vc-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .brand-mark-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .dock-btn {
+      width: 48px;
+      min-height: 48px;
+      border-radius: 15px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--vc-text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      position: relative;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .dock-btn:hover {
+      background: var(--vc-card);
+      color: var(--vc-text);
+      border-color: var(--vc-border);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn[aria-current="page"] {
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+      border-color: var(--vc-cream);
+      font-weight: 800;
+    }
+
+    /* Shape marker so active state is never color-only (R-39) */
+    .dock-btn[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 12px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: 4px;
+      background: var(--vc-cream);
+    }
+
+    .dock-btn-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      display: none;
+    }
+
+    .quick-plus-wrap {
+      padding: 4px;
+      border-radius: 18px;
+      border: 1.5px dashed var(--vc-border);
+    }
+
+    .quick-plus-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      border: 1.5px solid var(--vc-cream);
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .quick-plus-btn:hover {
+      background: var(--vc-coral-hover);
+      transform: scale(1.04);
+    }
+
+    .quick-plus-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Column 2: Center Console Workspace */
+    .console-center {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Console Header */
+    .console-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-block {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .console-h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.6vw, 1.38rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--vc-text);
+    }
+
+    .console-h1 span.accent-name {
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--vc-text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1 1 210px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      pointer-events: none;
+      color: var(--vc-text-muted);
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 14px 8px 38px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-input-bg);
+      color: var(--vc-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .search-input::placeholder {
+      color: var(--vc-text-muted);
+      opacity: 0.92;
+    }
+
+    .control-pill-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .control-pill-btn:hover {
+      background: var(--vc-card-hover);
+    }
+
+    .control-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .state-sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+    }
+
+    .state-sim-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--vc-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .state-sim-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .state-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .state-btn:hover {
+      background: var(--vc-card-hover);
+    }
+
+    .state-btn[aria-pressed="true"] {
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+      border-color: var(--vc-gold);
+      font-weight: 800;
+    }
+
+    [data-theme="light"] .state-btn[aria-pressed="true"] {
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+      border-color: #261012;
+    }
+
+    /* Mobile Era Selector Bar (visible < 1024px) */
+    .mobile-era-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+    }
+
+    /* Column 3: Right Vertical 20-Version Capsule Rail (76px) */
+    .right-rail {
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+      border-radius: 24px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rail-header-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--vc-text-muted);
+      text-align: center;
+      line-height: 1.2;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--vc-border);
+      width: 100%;
+    }
+
+    .rail-capsule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ver-capsule-btn {
+      width: 58px;
+      min-height: 46px;
+      border-radius: 15px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      position: relative;
+      transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .ver-capsule-btn:hover {
+      background: var(--vc-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .ver-capsule-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ver-capsule-btn[aria-pressed="true"] {
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+      border-color: var(--vc-gold);
+      box-shadow: 0 0 0 2px var(--vc-coral);
+    }
+
+    .ver-code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .ver-pip {
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 1.1;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--vc-shell-deep);
+      color: var(--vc-text-muted);
+    }
+
+    .ver-capsule-btn[aria-pressed="true"] .ver-pip {
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+    }
+
+    .all-versions-btn {
+      width: 58px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--vc-border);
+      background: transparent;
+      color: var(--vc-text);
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.15;
+      padding: 4px;
+      text-align: center;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .all-versions-btn:hover {
+      background: var(--vc-card);
+    }
+
+    /* View Switching */
+    .view-panel[hidden] {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       VIEW 1: ARENA KONSOL (Ref 1 Exact Composition)
+       ========================================================================== */
+    .arena-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 38px; /* Reserves explicit vertical space for -56px pop-out hero card (R-40) */
+    }
+
+    .hero-banner {
+      position: relative;
+      border-radius: var(--radius-stage);
+      background: linear-gradient(128deg, var(--vc-hero-start) 0%, var(--vc-hero-mid) 56%, var(--vc-hero-end) 100%);
+      border: 1.5px solid var(--vc-border);
+      padding: 22px 24px;
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 196px;
+      gap: 14px;
+      align-items: center;
+      overflow: visible;
+      box-shadow: var(--vc-card-shadow);
+      min-height: 248px;
+    }
+
+    .hero-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .hero-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cream-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .dark-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-tag);
+      background: #230A0D;
+      color: #FFF5F5;
+      border: 1px solid #B86B74;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #FFF5F5;
+      max-width: 44ch;
+    }
+
+    .hero-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .gtp-mini-stack {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .gtp-mini-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #230A0D;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-left: -8px;
+    }
+
+    .gtp-mini-dot:first-child {
+      margin-left: 0;
+    }
+
+    .hero-cta-btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid #230A0D;
+      background: #FFF3D1;
+      color: #230A0D;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .hero-cta-btn:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .hero-cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Signature Pop-Out Hero Card (-56px above top edge!) */
+    .hero-popout-stage {
+      position: relative;
+      height: 100%;
+      min-height: 204px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .popout-card-btn {
+      position: absolute;
+      top: -78px; /* -56px above banner's outer border (22px padding + 56px protrusion = -78px from inner box) */
+      right: 0;
+      width: 192px;
+      padding: 7px;
+      border-radius: 16px;
+      border: 2px solid #FCD34D;
+      background: linear-gradient(145deg, #FDE68A 0%, #B45309 48%, #361317 100%);
+      box-shadow: 0 26px 42px -10px rgba(15, 3, 5, 0.72), 0 0 0 1px rgba(255, 243, 209, 0.35);
+      transform: rotate(4.5deg);
+      transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+      z-index: 5;
+      text-align: left;
+    }
+
+    .popout-card-btn:hover {
+      transform: rotate(1.5deg) translateY(-5px);
+      box-shadow: 0 32px 50px -10px rgba(15, 3, 5, 0.82);
+    }
+
+    .popout-card-btn:active {
+      transform: rotate(2deg) scale(0.98);
+    }
+
+    .popout-card-btn img {
+      width: 100%;
+      aspect-ratio: 180 / 258;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #230A0D;
+    }
+
+    .popout-crown-tag {
+      position: absolute;
+      top: -12px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #230A0D;
+      color: #FDE68A;
+      border: 1.5px solid #FCD34D;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Top-Right 3 Mahogany Trio Capsules */
+    .trio-stack-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .trio-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--vc-text);
+      letter-spacing: -0.01em;
+    }
+
+    .subtle-action-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--vc-border);
+      background: transparent;
+      color: var(--vc-text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .subtle-action-btn:hover {
+      background: var(--vc-card);
+      color: var(--vc-text);
+    }
+
+    .trio-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trio-capsule {
+      width: 100%;
+      min-height: 74px;
+      padding: 9px 12px;
+      border-radius: var(--radius-capsule);
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      color: var(--vc-text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    [data-theme="light"] .trio-capsule {
+      background: var(--vc-card);
+    }
+
+    .trio-capsule:hover {
+      background: var(--vc-card);
+      transform: translateX(2px);
+    }
+
+    [data-theme="light"] .trio-capsule:hover {
+      background: var(--vc-card-hover);
+    }
+
+    .trio-thumb {
+      width: 46px;
+      height: 62px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1.5px solid var(--vc-border);
+      flex-shrink: 0;
+      background: #230A0D;
+    }
+
+    .trio-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .trio-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .trio-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--vc-text-muted);
+      flex-shrink: 0;
+    }
+
+    .trio-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trio-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--vc-text-muted);
+    }
+
+    .trio-chevron {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--vc-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--vc-text);
+    }
+
+    /* Semantic G-T-P & Miracle Pills */
+    .tax-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.3;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tax-guts {
+      background: var(--gtp-guts-bg);
+      border-color: var(--gtp-guts-border);
+      color: var(--gtp-guts-ink);
+    }
+
+    .tax-tech {
+      background: var(--gtp-tech-bg);
+      border-color: var(--gtp-tech-border);
+      color: var(--gtp-tech-ink);
+    }
+
+    .tax-power {
+      background: var(--gtp-power-bg);
+      border-color: var(--gtp-power-border);
+      color: var(--gtp-power-ink);
+    }
+
+    .tax-multi {
+      background: var(--mir-multi-bg);
+      border-color: var(--mir-multi-border);
+      color: var(--mir-multi-ink);
+    }
+
+    .tax-heavy {
+      background: var(--mir-heavy-bg);
+      border-color: var(--mir-heavy-border);
+      color: var(--mir-heavy-ink);
+    }
+
+    .tax-speed {
+      background: var(--mir-speed-bg);
+      border-color: var(--mir-speed-border);
+      color: var(--mir-speed-ink);
+    }
+
+    /* Arena Lower Asymmetric Grid */
+    .arena-bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .arena-left-stack {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    /* Tilted -3.5deg Prize Showcase */
+    .prize-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .prize-cards-track {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 6px 2px;
+    }
+
+    .prize-tile {
+      position: relative;
+      border-radius: 22px;
+      border: 1.5px solid var(--vc-border);
+      padding: 14px;
+      color: #FFF5F5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 224px;
+      box-shadow: var(--vc-card-shadow);
+      transition: transform 180ms var(--ease-out);
+      min-width: 0;
+    }
+
+    .prize-tile--tilted {
+      background: linear-gradient(160deg, #1E0B0E 0%, #110608 100%);
+      border-color: #B86B74;
+      transform: rotate(-3.5deg);
+      z-index: 2;
+    }
+
+    .prize-tile--tilted:hover {
+      transform: rotate(-1.2deg) translateY(-3px);
+    }
+
+    .prize-tile--warm {
+      background: linear-gradient(155deg, #98392D 0%, #4E161B 100%);
+      border-color: #D4847C;
+    }
+
+    .prize-tile--warm:hover {
+      transform: translateY(-3px);
+    }
+
+    .prize-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prize-target-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid #FFFFFF;
+      background: var(--vc-coral);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .prize-target-btn[aria-pressed="true"] {
+      background: #FFF3D1;
+      color: #230A0D;
+      border-color: #F59E0B;
+    }
+
+    .prize-rarity-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #FFF3D1;
+      color: #230A0D;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .prize-body {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .prize-art {
+      width: 72px;
+      height: 103px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid #FCD34D;
+      flex-shrink: 0;
+      background: #230A0D;
+    }
+
+    .prize-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .prize-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.18;
+      color: #FFFFFF;
+    }
+
+    .prize-desc {
+      margin: 5px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #F3C8CC;
+    }
+
+    .prize-cycle-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prize-cycle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #230A0D;
+      background: #FFF3D1;
+      color: #230A0D;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -6px rgba(15, 3, 5, 0.5);
+      transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .prize-cycle-btn:hover {
+      background: #FFFFFF;
+      transform: scale(1.06);
+    }
+
+    /* Bottom Live Sequence Progress Bar (Ref 1 "Last Downloads" Wave Strip) */
+    .sequence-bar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sequence-wave-bar {
+      position: relative;
+      border-radius: 20px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-progress-track);
+      color: #FFF5F5;
+      padding: 14px 16px;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sequence-wave-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 48%;
+      background: linear-gradient(90deg, #B42830 0%, var(--vc-progress-wave) 100%);
+      border-top-right-radius: 36px 50%;
+      border-bottom-right-radius: 28px 50%;
+      transition: width 260ms var(--ease-out);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .seq-bar-left,
+    .seq-bar-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .seq-deck-badge {
+      min-width: 56px;
+      height: 54px;
+      padding: 4px 8px;
+      border-radius: 14px;
+      background: #FFF3D1;
+      color: #230A0D;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .seq-deck-badge small {
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .seq-deck-badge strong {
+      font-size: 0.95rem;
+    }
+
+    .seq-route-info {
+      min-width: 0;
+    }
+
+    .seq-route-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .seq-route-steps {
+      margin: 3px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #FFF3D1;
+    }
+
+    .seq-remain-stat {
+      text-align: right;
+      margin-right: 4px;
+    }
+
+    .seq-remain-stat strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #FFFFFF;
+    }
+
+    .seq-remain-stat span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #F3C8CC;
+    }
+
+    .seq-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #FFF3D1;
+      background: #B42830;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .seq-icon-btn--light {
+      background: #FFF3D1;
+      color: #230A0D;
+      border-color: #230A0D;
+    }
+
+    .seq-icon-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Right Tall Card: Multi-Petal Glowing Aurora Radial Collection Ring */
+    .aurora-stat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .aurora-card {
+      flex: 1;
+      border-radius: var(--radius-stage);
+      border: 1.5px solid var(--vc-border);
+      background: radial-gradient(circle at 50% 42%, #3D151D 0%, var(--vc-elevated) 58%, var(--vc-elevated-end) 100%);
+      color: var(--vc-elevated-text);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--vc-card-shadow);
+    }
+
+    .petal-ring-stage {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .petal-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .petal-center-readout {
+      position: absolute;
+      inset: 44px;
+      border-radius: 50%;
+      background: #21090C;
+      border: 1.5px solid #B86B74;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .petal-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #F3C8CC;
+    }
+
+    .petal-count {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #FFFFFF;
+      margin-top: 2px;
+    }
+
+    .petal-pct {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #FDE68A;
+      margin-top: 2px;
+    }
+
+    .aurora-breakdown {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cat-orb-btn {
+      min-height: 76px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 1px solid #9E545D;
+      background: rgba(35, 10, 13, 0.75);
+      color: #FFF5F5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .cat-orb-btn:hover {
+      transform: translateY(-2px);
+      border-color: #FFF3D1;
+    }
+
+    .cat-orb-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .cat-orb-icon--animal {
+      background: #E05252;
+      color: #230A0D;
+    }
+
+    .cat-orb-icon--strong {
+      background: #FFF3D1;
+      color: #230A0D;
+    }
+
+    .cat-orb-icon--miracle {
+      background: #8B6CEF;
+      color: #FFFFFF;
+    }
+
+    .cat-orb-count {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .cat-orb-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #F3C8CC;
+    }
+
+    /* ==========================================================================
+       VIEW 2: REKOMENDASI DECK G-T-P & JUARA TURNAMEN
+       ========================================================================== */
+    .subview-header {
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: var(--vc-shell-deep);
+      border: 1.5px solid var(--vc-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .subview-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2vw, 1.65rem);
+      font-weight: 800;
+      color: var(--vc-text);
+    }
+
+    .subview-lead {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--vc-text-muted);
+      max-width: 65ch;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-pill {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .tab-pill[aria-selected="true"] {
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+      border-color: var(--vc-cream);
+      font-weight: 800;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .deck-combo-card {
+      border-radius: 20px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .deck-combo-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deck-combo-title {
+      margin: 4px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .deck-cards-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .deck-mini-slot {
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .deck-mini-slot img {
+      width: 100%;
+      aspect-ratio: 180 / 258;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #230A0D;
+    }
+
+    .deck-mini-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--vc-text-muted);
+    }
+
+    .deck-mini-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--vc-text);
+    }
+
+    .deck-notes {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--vc-text-muted);
+    }
+
+    .primary-action-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--vc-cream);
+      background: var(--vc-coral);
+      color: var(--vc-coral-ink);
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .primary-action-btn:hover {
+      background: var(--vc-coral-hover);
+    }
+
+    .primary-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Panduan G-T-P & 3 Tipe Miracle Matrix */
+    .guide-matrix {
+      margin-top: 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guide-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 12px;
+    }
+
+    .guide-item {
+      border-radius: 14px;
+      border: 1px solid var(--vc-border);
+      background: var(--vc-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-item h3 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-item p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--vc-text-muted);
+      line-height: 1.48;
+    }
+
+    /* ==========================================================================
+       VIEW 3: LOG LAPANGAN TANPA SEQUENCE (Ver. 5 Singapura & Semua Versi)
+       ========================================================================== */
+    .logger-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 16px;
+      align-items: start;
+    }
+
+    .logger-panel {
+      border-radius: 20px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .drop-chain-track {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+      min-height: 82px;
+    }
+
+    .drop-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--vc-card);
+      border: 1.5px solid var(--vc-border);
+    }
+
+    .drop-seq-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+    }
+
+    .drop-arrow {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--vc-text-muted);
+    }
+
+    .quick-tap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+      gap: 8px;
+    }
+
+    .quick-card-btn {
+      min-height: 54px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      color: var(--vc-text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .quick-card-btn:hover {
+      background: var(--vc-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--vc-text);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-input-bg);
+      color: var(--vc-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-feedback {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       VIEW 4: BINDER KOLEKSI 20 VERSI
+       ========================================================================== */
+    .binder-toolbar {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .binder-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 178px), 1fr));
+      gap: 14px;
+    }
+
+    .binder-card {
+      border-radius: 18px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .binder-card[data-owned="true"] {
+      border-color: var(--vc-gold);
+    }
+
+    .binder-card-img-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .binder-card-img-btn img {
+      width: 100%;
+      aspect-ratio: 180 / 258;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #230A0D;
+    }
+
+    .binder-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .binder-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .binder-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--vc-text-muted);
+    }
+
+    .binder-name {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--vc-text);
+    }
+
+    .binder-loc {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--vc-text-muted);
+    }
+
+    .own-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-shell-deep);
+      color: var(--vc-text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .own-toggle-btn[aria-pressed="true"] {
+      background: var(--gtp-guts-bg);
+      border-color: var(--gtp-guts-border);
+      color: var(--gtp-guts-ink);
+    }
+
+    /* ==========================================================================
+       UI STATE SIMULATOR PANELS (R-27 Empty, Loading, Mismatch Error)
+       ========================================================================== */
+    .state-banner-panel {
+      border-radius: 22px;
+      border: 2px solid var(--vc-border);
+      background: var(--vc-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .state-banner-panel--mismatch {
+      border-color: var(--vc-gold);
+      background: linear-gradient(145deg, var(--vc-card) 0%, var(--vc-shell-deep) 100%);
+    }
+
+    .state-tag {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--vc-cream);
+      color: var(--vc-cream-ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .state-headline {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .state-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--vc-text-muted);
+      max-width: 64ch;
+      line-height: 1.55;
+    }
+
+    .loading-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .loading-bar-item {
+      height: 68px;
+      border-radius: 14px;
+      background: var(--vc-shell-deep);
+      border: 1px solid var(--vc-border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .loading-line {
+      height: 10px;
+      border-radius: 6px;
+      background: var(--vc-border);
+      opacity: 0.45;
+    }
+
+    /* Footer */
+    .console-footer {
+      max-width: 1380px;
+      margin: 14px auto 0;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: var(--vc-shell);
+      border: 1px solid var(--vc-border);
+      color: var(--vc-text-muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal Dialogs (Card Detail & All 20 Versions) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 4, 6, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 26px;
+      border: 2px solid var(--vc-border);
+      background: var(--vc-shell);
+      color: var(--vc-text);
+      padding: 22px;
+      box-shadow: var(--vc-shell-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--vc-border);
+      background: var(--vc-card);
+      color: var(--vc-text);
+      font-weight: 800;
+      padding: 0 12px;
+    }
+
+    .era-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr));
+      gap: 8px;
+    }
+
+    /* Toast Announcement */
+    .toast-region {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      z-index: 950;
+      max-width: min(360px, calc(100vw - 36px));
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--vc-cream);
+      background: #230A0D;
+      color: #FFF5F5;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast-region[hidden] {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       THREE-STAGE RESPONSIVE REFLOW (antislop-layoutmobile R-03)
+       ========================================================================== */
+
+    /* Stage 2: Tablet & Compact Laptop (< 1080px) */
+    @media (max-width: 1079px) {
+      body {
+        padding-bottom: 98px; /* Reserves full clearance for fixed bottom thumb dock */
+      }
+
+      .console-shell {
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 26px;
+        padding: 16px;
+      }
+
+      .left-dock {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        z-index: 900;
+        flex-direction: row;
+        border-radius: 20px;
+        padding: 6px 8px;
+        gap: 6px;
+        box-shadow: 0 16px 36px rgba(15, 4, 6, 0.55);
+      }
+
+      .brand-mark-btn {
+        display: none;
+      }
+
+      .dock-nav-list {
+        flex-direction: row;
+        justify-content: space-around;
+        flex: 1 1 0%;
+        min-width: 0;
+        gap: 4px;
+      }
+
+      .dock-nav-list > li {
+        flex: 1 1 0%;
+        min-width: 0;
+        display: flex;
+      }
+
+      .dock-btn {
+        flex: 1 1 0%;
+        width: 100%;
+        min-width: 44px;
+        min-height: 50px;
+        border-radius: 12px;
+        padding: 4px 2px;
+      }
+
+      .dock-btn[aria-current="page"]::before {
+        left: 14px;
+        right: 14px;
+        top: -4px;
+        bottom: auto;
+        width: auto;
+        height: 3px;
+      }
+
+      .dock-btn-label {
+        display: block;
+      }
+
+      .right-rail {
+        display: none;
+      }
+
+      .mobile-era-bar {
+        display: flex;
+      }
+
+      .arena-top-grid,
+      .arena-bottom-grid,
+      .logger-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Stage 3: Phone (< 680px) */
+    @media (max-width: 679px) {
+      body {
+        padding: 8px 8px 98px;
+      }
+
+      .console-shell {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 22px;
+        padding: 12px 10px;
+        gap: 12px;
+      }
+
+      .console-header,
+      .header-controls {
+        width: 100%;
+      }
+
+      .header-title-block,
+      .search-box {
+        flex: 1 1 100%;
+      }
+
+      .control-pill-btn {
+        max-width: 100%;
+      }
+
+      .quick-plus-wrap {
+        padding: 2px;
+        flex-shrink: 0;
+      }
+
+      .arena-top-grid {
+        margin-top: 0;
+      }
+
+      .hero-banner {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px 16px;
+        text-align: left;
+      }
+
+      .hero-popout-stage {
+        min-height: 0;
+        justify-content: center;
+        margin-top: 6px;
+      }
+
+      .popout-card-btn {
+        position: relative;
+        top: 0;
+        right: auto;
+        width: 164px;
+        transform: rotate(0deg);
+      }
+
+      .popout-card-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .prize-cards-track {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* Straighten tilted prize card on narrow mobile so zero text room is lost (DESIGN.md Sec 4.4) */
+      .prize-tile--tilted {
+        transform: rotate(0deg);
+      }
+
+      .prize-tile--tilted:hover {
+        transform: translateY(-2px);
+      }
+
+      .prize-cycle-col {
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+
+      .form-row-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .deck-cards-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+
+    /* R-39 Reduced Motion Compliance */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Loncat ke panggung utama konsol</a>
+
+  <div class="console-shell">
+    <!-- KOLOM KIRI: Slim Vertical Icon Dock (64px Desktop / Bottom Thumb Bar Mobile) -->
+    <nav class="left-dock" aria-label="Navigasi halaman utama konsol">
+      <button type="button" class="brand-mark-btn" id="btn-brand-home" aria-label="Kembali ke Arena Konsol Animal Kaiser">
+        AK+
+      </button>
+
+      <ul class="dock-nav-list">
+        <li>
+          <button type="button" class="dock-btn" data-nav-view="arena" aria-current="page" aria-label="Arena Konsol">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+              <path d="M9.5 20v-6h5v6"></path>
+            </svg>
+            <span class="dock-btn-label">Arena</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dock-btn" data-nav-view="decks" aria-label="Rekomendasi Deck G-T-P dan Juara Turnamen">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="11" height="15" rx="2"></rect>
+              <path d="M17 7h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7"></path>
+              <path d="M8.5 10v5"></path>
+              <path d="M6 12.5h5"></path>
+            </svg>
+            <span class="dock-btn-label">Deck G-T-P</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dock-btn" data-nav-view="logger" aria-label="Log Lapangan Tanpa Sequence">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="M8 11l4 4 4-4"></path>
+              <rect x="4" y="17" width="16" height="4" rx="1.5"></rect>
+            </svg>
+            <span class="dock-btn-label">Log Mesin</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dock-btn" data-nav-view="binder" aria-label="Binder Koleksi 20 Versi">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="2.5"></rect>
+              <path d="M8 3v18"></path>
+              <path d="M12 8h4"></path>
+              <path d="M12 12h4"></path>
+            </svg>
+            <span class="dock-btn-label">Binder 20</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="quick-plus-wrap">
+        <button type="button" class="quick-plus-btn" id="btn-quick-drop" aria-label="Catat kartu keluar berikutnya dengan cepat">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- KOLOM TENGAH: Console Workspace -->
+    <div class="console-center">
+      <header class="console-header">
+        <div class="header-title-block">
+          <h1 class="console-h1">
+            Arena Konsol, <span class="accent-name" id="active-version-heading">AK+ Ver. 4</span>
+          </h1>
+          <p class="header-sub" id="active-version-sub">4x150 Sequence Aktif · Posisi Mesin Terkunci di Deck C #054</p>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-box">
+            <label for="global-card-search" class="sr-only">Cari kode atau nama kartu di binder</label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="global-card-search" class="search-input" placeholder="Cari A061, Siegfried, Black Hole...">
+          </div>
+
+          <button type="button" class="control-pill-btn" id="btn-theme-toggle" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="theme-icon-svg">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="M4.93 4.93l1.41 1.41"></path>
+              <path d="M17.66 17.66l1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="M6.34 17.66l-1.41 1.41"></path>
+              <path d="M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-text">Mode Terang</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pemilih Versi Ringkas untuk Tablet & Ponsel (< 1080px) -->
+      <div class="mobile-era-bar" aria-label="Pemilih cepat versi konsol">
+        <button type="button" class="state-btn" data-ver-quick="v4" aria-pressed="true">V4 SEQ</button>
+        <button type="button" class="state-btn" data-ver-quick="v3" aria-pressed="false">V3 SEQ</button>
+        <button type="button" class="state-btn" data-ver-quick="v5" aria-pressed="false">V5 SG</button>
+        <button type="button" class="state-btn" data-ver-quick="v2" aria-pressed="false">V2 79</button>
+        <button type="button" class="state-btn" data-ver-quick="e8" aria-pressed="false">E8 DX</button>
+        <button type="button" class="control-pill-btn" id="btn-open-versions-mobile">Semua 20 Versi</button>
+      </div>
+
+      <!-- Simulator Status UI (Normal / Kosong / Memuat / Diacak Pegawai) -->
+      <section class="state-sim-bar" aria-label="Simulator kondisi mesin di lapangan">
+        <span class="state-sim-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="M8 12h8"></path>
+          </svg>
+          Kondisi Mesin:
+        </span>
+        <div class="state-sim-group">
+          <button type="button" class="state-btn" data-ui-state="normal" aria-pressed="true">Normal</button>
+          <button type="button" class="state-btn" data-ui-state="empty" aria-pressed="false">Kosong</button>
+          <button type="button" class="state-btn" data-ui-state="loading" aria-pressed="false">Memuat</button>
+          <button type="button" class="state-btn" data-ui-state="mismatch" aria-pressed="false">Diacak Pegawai</button>
+        </div>
+      </section>
+
+      <main id="main-stage">
+        <!-- Panel Kondisi Non-Normal (Kosong / Memuat / Diacak Pegawai) -->
+        <section id="ui-state-stage" class="state-banner-panel" hidden aria-live="polite"></section>
+
+        <!-- ==================================================================
+             VIEW 1: ARENA KONSOL (Dashboard Pop-Out)
+             ================================================================== -->
+        <div id="view-arena" class="view-panel">
+          <div class="arena-top-grid">
+            <!-- Terracotta-Crimson Hero Banner with -56px Pop-Out Boss Card -->
+            <section class="hero-banner" aria-labelledby="hero-card-title">
+              <div class="hero-copy">
+                <div class="hero-badges-row">
+                  <span class="cream-pill" id="hero-kicker-badge">Incaran Utama · Ultra Rare</span>
+                  <span class="dark-chip" id="hero-slot-chip">Deck C #057</span>
+                  <span class="dark-chip" id="hero-stat-chip">Power 8000</span>
+                </div>
+
+                <h2 class="hero-title" id="hero-card-title">A061 Siegfried</h2>
+
+                <p class="hero-desc" id="hero-card-desc">
+                  Posisi mesin terdeteksi di Deck C #054 (Feel for Battle). Tinggal 3 kartu lagi menuju A061 Siegfried Ultra Rare di slot #057.
+                </p>
+
+                <div class="hero-actions-row">
+                  <div class="gtp-mini-stack" aria-label="Sinergi Power dan Heavy Miracle">
+                    <span class="gtp-mini-dot tax-power" title="Power (Merah)">P</span>
+                    <span class="gtp-mini-dot tax-guts" title="Guts (Hijau)">G</span>
+                    <span class="gtp-mini-dot tax-heavy" title="Heavy Miracle">H</span>
+                  </div>
+                  <button type="button" class="hero-cta-btn" id="btn-hero-advance">
+                    <span id="hero-cta-label">Maju 1 Koin (#054 ke #055)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-popout-stage">
+                <button type="button" class="popout-card-btn" id="btn-hero-popout" aria-label="Periksa detail kartu A061 Siegfried Ultra Rare">
+                  <span class="popout-crown-tag" id="hero-popout-tag">ULTRA · A061</span>
+                  <img
+                    id="hero-popout-img"
+                    src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a061.jpg"
+                    alt="Kartu Animal A061 Siegfried Ultra Rare"
+                    width="180"
+                    height="258"
+                    fetchpriority="high"
+                    onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                    data-code="A061"
+                    data-name="Siegfried"
+                    data-rarity="ULTRA"
+                    data-category="ANIMAL"
+                    data-gtp="POWER"
+                  >
+                </button>
+              </div>
+            </section>
+
+            <!-- Top-Right 3 Mahogany Trio Capsules (Animal + Strong + Miracle) -->
+            <section class="trio-stack-col" aria-labelledby="trio-heading">
+              <div class="trio-header-row">
+                <h2 class="section-h2" id="trio-heading">Trio Sinergi Aktif</h2>
+                <button type="button" class="subtle-action-btn" id="btn-goto-decks">
+                  Ganti Trio G-T-P
+                </button>
+              </div>
+
+              <ul class="trio-list" id="trio-capsule-list">
+                <li>
+                  <button type="button" class="trio-capsule" data-inspect-code="A061">
+                    <img
+                      class="trio-thumb"
+                      src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a061.jpg"
+                      alt="Kartu Animal A061 Siegfried"
+                      width="46"
+                      height="62"
+                      onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                      data-code="A061"
+                      data-name="Siegfried"
+                      data-rarity="ULTRA"
+                      data-category="ANIMAL"
+                      data-gtp="POWER"
+                    >
+                    <div class="trio-meta">
+                      <div class="trio-title-row">
+                        <span class="trio-code">A061</span>
+                        <span class="trio-name">Siegfried</span>
+                      </div>
+                      <div class="trio-sub">
+                        <span class="tax-badge tax-power">Power</span>
+                        <span>Animal · Deck C #057</span>
+                      </div>
+                    </div>
+                    <span class="trio-chevron" aria-hidden="true">&gt;</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="trio-capsule" data-inspect-code="S031">
+                    <img
+                      class="trio-thumb"
+                      src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/s031.jpg"
+                      alt="Kartu Strong S031 Unchained Power"
+                      width="46"
+                      height="62"
+                      onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                      data-code="S031"
+                      data-name="Unchained Power"
+                      data-rarity="SILVER"
+                      data-category="STRONG"
+                      data-gtp="POWER"
+                    >
+                    <div class="trio-meta">
+                      <div class="trio-title-row">
+                        <span class="trio-code">S031</span>
+                        <span class="trio-name">Unchained Power</span>
+                      </div>
+                      <div class="trio-sub">
+                        <span class="tax-badge tax-power">G4 / T3 / P5</span>
+                        <span>Strong · Sudah punya</span>
+                      </div>
+                    </div>
+                    <span class="trio-chevron" aria-hidden="true">&gt;</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="trio-capsule" data-inspect-code="M022">
+                    <img
+                      class="trio-thumb"
+                      src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/m022.jpg"
+                      alt="Kartu Miracle M022 Black Hole"
+                      width="46"
+                      height="62"
+                      onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                      data-code="M022"
+                      data-name="Black Hole"
+                      data-rarity="SILVER"
+                      data-category="MIRACLE"
+                      data-gtp="HEAVY"
+                    >
+                    <div class="trio-meta">
+                      <div class="trio-title-row">
+                        <span class="trio-code">M022</span>
+                        <span class="trio-name">Black Hole</span>
+                      </div>
+                      <div class="trio-sub">
+                        <span class="tax-badge tax-heavy">Miracle Heavy</span>
+                        <span>Deck B #056</span>
+                      </div>
+                    </div>
+                    <span class="trio-chevron" aria-hidden="true">&gt;</span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <!-- Lower Asymmetric Grid: Left Stack (Tilted Prizes + Sequence Bar) & Right Aurora Ring -->
+          <div class="arena-bottom-grid" style="margin-top: 20px;">
+            <div class="arena-left-stack">
+              <!-- Hadiah Utama Miring (-3.5deg) -->
+              <section class="prize-section" aria-labelledby="prize-heading">
+                <div class="trio-header-row">
+                  <h2 class="section-h2" id="prize-heading">Hadiah Utama Mesin</h2>
+                  <button type="button" class="subtle-action-btn" id="btn-prize-see-binder">
+                    Buka Binder Lengkap
+                  </button>
+                </div>
+
+                <div class="prize-cards-track">
+                  <article class="prize-tile prize-tile--tilted" id="prize-card-1">
+                    <div class="prize-top-bar">
+                      <button type="button" class="prize-target-btn" id="btn-target-prize-1" aria-pressed="false">
+                        Incar Kartu
+                      </button>
+                      <span class="prize-rarity-pill" id="prize-1-pill">GOLD · #076</span>
+                    </div>
+                    <div class="prize-body">
+                      <img
+                        id="prize-1-img"
+                        class="prize-art"
+                        src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a062.jpg"
+                        alt="Kartu Animal A062 King Cobra Gold Rare"
+                        width="72"
+                        height="103"
+                        onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                        data-code="A062"
+                        data-name="King Cobra"
+                        data-rarity="GOLD"
+                        data-category="ANIMAL"
+                        data-gtp="TECH"
+                      >
+                      <div class="prize-copy">
+                        <h3 class="prize-title" id="prize-1-title">A062 King Cobra</h3>
+                        <p class="prize-desc" id="prize-1-desc">Spesialis Tech (Biru) dengan serangan racun beruntun di Deck B #076.</p>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="prize-tile prize-tile--warm" id="prize-card-2">
+                    <div class="prize-top-bar">
+                      <button type="button" class="prize-target-btn" id="btn-target-prize-2" aria-pressed="false">
+                        Incar Kartu
+                      </button>
+                      <span class="prize-rarity-pill" id="prize-2-pill">SILVER · Heavy</span>
+                    </div>
+                    <div class="prize-body">
+                      <img
+                        id="prize-2-img"
+                        class="prize-art"
+                        src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/m022.jpg"
+                        alt="Kartu Miracle M022 Black Hole Silver Rare"
+                        width="72"
+                        height="103"
+                        onerror="window.akFallbackImg && window.akFallbackImg(this)"
+                        data-code="M022"
+                        data-name="Black Hole"
+                        data-rarity="SILVER"
+                        data-category="MIRACLE"
+                        data-gtp="HEAVY"
+                      >
+                      <div class="prize-copy">
+                        <h3 class="prize-title" id="prize-2-title">M022 Black Hole</h3>
+                        <p class="prize-desc" id="prize-2-desc">Kartu Miracle Heavy pembalik keadaan saat HP tipis di Deck A #089.</p>
+                      </div>
+                    </div>
+                  </article>
+
+                  <div class="prize-cycle-col">
+                    <button type="button" class="prize-cycle-btn" id="btn-cycle-prizes" aria-label="Putar daftar kartu hadiah utama berikutnya">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18l6-6-6-6"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Bottom Live Sequence Progress Bar (Deck C #054 -> #057) -->
+              <section class="sequence-bar-section" aria-labelledby="seq-bar-heading">
+                <div class="trio-header-row">
+                  <h2 class="section-h2" id="seq-bar-heading">Jalur Urutan Mesin Aktif</h2>
+                  <button type="button" class="subtle-action-btn" id="btn-goto-logger-from-bar">
+                    Catat Manual di Mesin
+                  </button>
+                </div>
+
+                <div class="sequence-wave-bar">
+                  <div class="sequence-wave-fill" id="seq-wave-fill" style="width: 38%;"></div>
+
+                  <div class="seq-bar-left">
+                    <div class="seq-deck-badge">
+                      <small id="seq-badge-top">DECK C</small>
+                      <strong id="seq-badge-slot">#054</strong>
+                    </div>
+                    <div class="seq-route-info">
+                      <h3 class="seq-route-title" id="seq-route-title">S043 Feel for Battle menuju A061 Siegfried</h3>
+                      <p class="seq-route-steps" id="seq-route-steps">#054 -&gt; #055 -&gt; #056 -&gt; #057 (Target Ultra)</p>
+                    </div>
+                  </div>
+
+                  <div class="seq-bar-right">
+                    <div class="seq-remain-stat">
+                      <strong id="seq-remain-coins">3 koin lagi</strong>
+                      <span id="seq-remain-sub">Slot #054 dari #057</span>
+                    </div>
+                    <button type="button" class="seq-icon-btn" id="btn-seq-step" aria-label="Maju 1 slot kartu di urutan mesin">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5v14l11-7z"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="seq-icon-btn seq-icon-btn--light" id="btn-seq-reset" aria-label="Kembalikan urutan mesin ke slot awal #054">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Tall Card: Multi-Petal Glowing Aurora Radial Collection Ring (34 / 84) -->
+            <section class="aurora-stat-section" aria-labelledby="aurora-heading">
+              <div class="trio-header-row">
+                <h2 class="section-h2" id="aurora-heading">Statistik Binder</h2>
+                <button type="button" class="subtle-action-btn" id="btn-aurora-open-binder" aria-label="Buka halaman Binder Koleksi">
+                  Rincian &gt;
+                </button>
+              </div>
+
+              <div class="aurora-card">
+                <div class="petal-ring-stage">
+                  <svg class="petal-svg" viewBox="0 0 240 240" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="petalCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FF786E"></stop>
+                        <stop offset="55%" stop-color="#D93B43"></stop>
+                        <stop offset="100%" stop-color="#7D1822"></stop>
+                      </linearGradient>
+                      <linearGradient id="petalGold" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFF5D6"></stop>
+                        <stop offset="50%" stop-color="#F59E0B"></stop>
+                        <stop offset="100%" stop-color="#8C3D0E"></stop>
+                      </linearGradient>
+                      <linearGradient id="petalViolet" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#B79CFF"></stop>
+                        <stop offset="55%" stop-color="#7B4CE2"></stop>
+                        <stop offset="100%" stop-color="#3E1A78"></stop>
+                      </linearGradient>
+                      <filter id="auroraSoftGlow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="5" result="blur"></feGaussianBlur>
+                        <feMerge>
+                          <feMergeNode in="blur"></feMergeNode>
+                          <feMergeNode in="SourceGraphic"></feMergeNode>
+                        </feMerge>
+                      </filter>
+                    </defs>
+
+                    <!-- Multi-Petal Organic Aurora Layers (14deg, 44deg, 72deg) -->
+                    <g filter="url(#auroraSoftGlow)" opacity="0.92">
+                      <rect x="38" y="38" width="164" height="164" rx="58" fill="none" stroke="url(#petalViolet)" stroke-width="15" transform="rotate(72 120 120)"></rect>
+                      <rect x="40" y="40" width="160" height="160" rx="54" fill="none" stroke="url(#petalGold)" stroke-width="13" transform="rotate(44 120 120)"></rect>
+                      <rect x="42" y="42" width="156" height="156" rx="52" fill="none" stroke="url(#petalCoral)" stroke-width="14" transform="rotate(14 120 120)"></rect>
+                    </g>
+
+                    <!-- Precision Progress Arc -->
+                    <circle cx="120" cy="120" r="80" fill="none" stroke="#3B141A" stroke-width="7"></circle>
+                    <circle
+                      id="aurora-progress-circle"
+                      cx="120"
+                      cy="120"
+                      r="80"
+                      fill="none"
+                      stroke="#FFF3D1"
+                      stroke-width="7"
+                      stroke-linecap="round"
+                      stroke-dasharray="502.65"
+                      stroke-dashoffset="299.19"
+                      transform="rotate(-90 120 120)"
+                    ></circle>
+                  </svg>
+
+                  <div class="petal-center-readout">
+                    <span class="petal-kicker" id="aurora-ver-label">AK+ Ver. 4</span>
+                    <strong class="petal-count" id="aurora-ratio-text">34 / 84</strong>
+                    <span class="petal-pct" id="aurora-pct-text">40% lengkap</span>
+                  </div>
+                </div>
+
+                <div class="aurora-breakdown">
+                  <button type="button" class="cat-orb-btn" data-filter-binder-cat="ANIMAL" aria-label="Filter binder kategori Animal">
+                    <span class="cat-orb-icon cat-orb-icon--animal" aria-hidden="true">A</span>
+                    <span class="cat-orb-count" id="stat-animal-count">16/43</span>
+                    <span class="cat-orb-name">Animal</span>
+                  </button>
+                  <button type="button" class="cat-orb-btn" data-filter-binder-cat="STRONG" aria-label="Filter binder kategori Strong">
+                    <span class="cat-orb-icon cat-orb-icon--strong" aria-hidden="true">S</span>
+                    <span class="cat-orb-count" id="stat-strong-count">11/23</span>
+                    <span class="cat-orb-name">Strong</span>
+                  </button>
+                  <button type="button" class="cat-orb-btn" data-filter-binder-cat="MIRACLE" aria-label="Filter binder kategori Miracle">
+                    <span class="cat-orb-icon cat-orb-icon--miracle" aria-hidden="true">M</span>
+                    <span class="cat-orb-count" id="stat-miracle-count">7/18</span>
+                    <span class="cat-orb-name">Miracle</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             VIEW 2: REKOMENDASI DECK G-T-P & JUARA TURNAMEN
+             ================================================================== -->
+        <div id="view-decks" class="view-panel" hidden>
+          <section class="subview-header" aria-labelledby="decks-main-title">
+            <div>
+              <h2 class="subview-title" id="decks-main-title">Rekomendasi Deck G-T-P &amp; Juara Turnamen</h2>
+              <p class="subview-lead">
+                Pasangkan 1 Animal, 1 Strong yang selaras warna serangan G-T-P, dan 1 Miracle sesuai gaya ronde. Pilih kategori di bawah lalu pasang langsung ke Trio Konsol.
+              </p>
+            </div>
+
+            <div class="tab-row" role="tablist" aria-label="Kategori rekomendasi deck">
+              <button type="button" role="tab" class="tab-pill" id="tab-tournament" data-deck-tab="tournament" aria-selected="true">Juara Turnamen</button>
+              <button type="button" role="tab" class="tab-pill" id="tab-bandai" data-deck-tab="bandai" aria-selected="false">Resmi Bandai</button>
+              <button type="button" role="tab" class="tab-pill" id="tab-cross" data-deck-tab="cross" aria-selected="false">Lintas Versi (V3+V2+V4)</button>
+            </div>
+          </section>
+
+          <div class="deck-grid" id="deck-recommendations-grid" role="tabpanel" aria-labelledby="tab-tournament"></div>
+
+          <!-- Panduan Lengkap G-T-P & 3 Tipe Miracle -->
+          <section class="guide-matrix" aria-labelledby="gtp-guide-title">
+            <div>
+              <h2 class="section-h2" id="gtp-guide-title">Panduan Warna Serangan G-T-P &amp; 3 Tipe Miracle</h2>
+              <p class="header-sub">Kunci merakit deck turnamen: samakan jurus terkuat Animal dengan angka tertinggi pada kartu Strong, lalu tutup celah ronde dengan tipe Miracle.</p>
+            </div>
+
+            <div class="guide-cols">
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-guts">G · Guts (Hijau)</span></h3>
+                <p>Tombol serangan Hijau. Cocok untuk Animal petarung jarak dekat dengan daya tahan tinggi seperti Polar Bear, Giant Panda, dan Special Ops Leo.</p>
+              </article>
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-tech">T · Tech (Biru)</span></h3>
+                <p>Tombol serangan Biru. Unggul pada kombo cepat, racun, dan serangan balasan presisi seperti A062 King Cobra, A002 Great White Shark, dan Bald Eagle.</p>
+              </article>
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-power">P · Power (Merah)</span></h3>
+                <p>Tombol serangan Merah. Memaksimalkan ledakan kerusakan satu pukulan pada kartu bos seperti A061 Siegfried, Lowland Gorilla, dan Armageddon Vertus.</p>
+              </article>
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-multi">Miracle · Multi</span></h3>
+                <p>Peluang efek aktif lebih sering dan konsisten sepanjang pertandingan. Menjaga ritme putaran slot tetap stabil tanpa menunggu HP kritis.</p>
+              </article>
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-heavy">Miracle · Heavy</span></h3>
+                <p>Daya hancur meteor dan lubang hitam skala penuh (contoh: M022 Black Hole, M001 Crashing Moon) untuk membalikkan keadaan dalam satu giliran.</p>
+              </article>
+              <article class="guide-item">
+                <h3><span class="tax-badge tax-speed">Miracle · Speed</span></h3>
+                <p>Mengamankan kendali kecepatan slot dan memotong momentum serangan lawan sejak ronde pembuka (contoh: M018 Ice Meteor, M045 Approaching Sun).</p>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================================================================
+             VIEW 3: LOG LAPANGAN TANPA SEQUENCE (Ver. 5 Singapura & Ver. 1-2)
+             ================================================================== -->
+        <div id="view-logger" class="view-panel" hidden>
+          <section class="subview-header" aria-labelledby="logger-main-title">
+            <div>
+              <h2 class="subview-title" id="logger-main-title">Log Lapangan Tanpa Sequence (AK+ Ver. 5 Singapura &amp; Ver. 1-2)</h2>
+              <p class="subview-lead">
+                Untuk mesin yang belum memiliki tabel 4x150 atau baru rilis di Singapura, catat urutan keluarnya kartu secara langsung (#001 -&gt; #002 -&gt; #003) dan tambahkan temuan kartu baru ke binder.
+              </p>
+            </div>
+
+            <div class="tab-row" aria-label="Pilih versi pencatatan lapangan">
+              <button type="button" class="state-btn" data-logger-ver="v5" aria-pressed="true">AK+ Ver. 5 Singapura</button>
+              <button type="button" class="state-btn" data-logger-ver="v2" aria-pressed="false">AK+ Ver. 2 (79)</button>
+              <button type="button" class="state-btn" data-logger-ver="v1" aria-pressed="false">AK+ Ver. 1 (78)</button>
+              <button type="button" class="state-btn" data-logger-ver="v4" aria-pressed="false">AK+ Ver. 4</button>
+            </div>
+          </section>
+
+          <div class="logger-layout">
+            <!-- Kiri: Rantai Drop #001 -> #002 -> #003 + Tombol Ketuk Cepat -->
+            <section class="logger-panel" aria-labelledby="chain-panel-title">
+              <div class="trio-header-row">
+                <h3 class="section-h2" id="chain-panel-title">Rantai Kartu Keluar di Mesin (<span id="logger-ver-badge">AK+ Ver. 5 SG</span>)</h3>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="subtle-action-btn" id="btn-undo-drop">Hapus Terakhir</button>
+                  <button type="button" class="subtle-action-btn" id="btn-clear-drops">Mulai Baru</button>
+                </div>
+              </div>
+
+              <div class="drop-chain-track" id="drop-chain-container" aria-live="polite"></div>
+
+              <form id="quick-code-log-form" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+                <div class="form-field" style="flex: 1 1 220px;">
+                  <label for="drop-card-input">Ketik kode atau nama kartu yang baru keluar dari mesin</label>
+                  <input type="text" id="drop-card-input" class="form-input" placeholder="Contoh: V5-A01, Lion, atau Black Hole">
+                </div>
+                <button type="submit" class="primary-action-btn">Catat Drop Berikutnya</button>
+              </form>
+
+              <div>
+                <p class="header-sub" style="margin-bottom: 8px;">Atau ketuk kartu di bawah untuk langsung menambahkannya ke urutan drop dan menandai Sudah Punya:</p>
+                <div class="quick-tap-grid" id="logger-quick-cards"></div>
+              </div>
+            </section>
+
+            <!-- Kanan: Tambah Kartu Baru Lapangan (Khusus Ver. 5 Singapura & Non-Sequence) -->
+            <section class="logger-panel" aria-labelledby="custom-v5-title">
+              <h3 class="section-h2" id="custom-v5-title">Tambah Kartu Baru Lapangan (Ver. 5 Singapura)</h3>
+              <p class="header-sub">
+                Menemukan kartu cetakan baru di mesin Singapura atau arena lokal? Simpan di sini agar langsung tercatat di rantai drop sekaligus menambah hitungan koleksi dan cincin statistik.
+              </p>
+
+              <form id="add-v5-card-form" style="display: flex; flex-direction: column; gap: 12px;" novalidate>
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="v5-code-input">Kode Kartu</label>
+                    <input type="text" id="v5-code-input" class="form-input" placeholder="Contoh: A072" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="v5-rarity-select">Tingkat Kelangkaan</label>
+                    <select id="v5-rarity-select" class="form-select">
+                      <option value="GOLD">Gold Rare</option>
+                      <option value="ULTRA">Ultra Rare</option>
+                      <option value="SILVER">Silver Rare</option>
+                      <option value="BRONZE">Bronze Rare</option>
+                      <option value="NORMAL">Normal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="v5-name-input">Nama Resmi Kartu</label>
+                  <input type="text" id="v5-name-input" class="form-input" placeholder="Contoh: White Tiger, Kaiser Form" required>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="v5-cat-select">Kategori Kartu</label>
+                    <select id="v5-cat-select" class="form-select">
+                      <option value="ANIMAL">Animal</option>
+                      <option value="STRONG">Strong</option>
+                      <option value="MIRACLE">Miracle</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="v5-tax-select">Warna G-T-P / Tipe Miracle</label>
+                    <select id="v5-tax-select" class="form-select">
+                      <option value="POWER">Power (Merah)</option>
+                      <option value="TECH">Tech (Biru)</option>
+                      <option value="GUTS">Guts (Hijau)</option>
+                      <option value="MULTI">Miracle Multi</option>
+                      <option value="HEAVY">Miracle Heavy</option>
+                      <option value="SPEED">Miracle Speed</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="v5-form-feedback" class="form-feedback" hidden role="status" aria-live="polite"></div>
+
+                <button type="submit" class="primary-action-btn">
+                  Simpan Kartu &amp; Catat ke Binder
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             VIEW 4: BINDER KOLEKSI 20 VERSI (AK+ V1-V6, Klasik V1-V6, Evo 1-8 DX)
+             ================================================================== -->
+        <div id="view-binder" class="view-panel" hidden>
+          <section class="subview-header" aria-labelledby="binder-main-title">
+            <div>
+              <h2 class="subview-title" id="binder-main-title">Binder Koleksi 20 Versi Lintas 3 Era</h2>
+              <p class="subview-lead" id="binder-summary-lead">
+                Menampilkan katalog kartu resmi. Ketuk tombol kepemilikan pada kartu mana saja untuk memperbarui hitungan binder dan cincin statistik secara langsung.
+              </p>
+            </div>
+            <button type="button" class="control-pill-btn" id="btn-binder-pick-20">
+              Pilih dari 20 Versi
+            </button>
+          </section>
+
+          <div class="binder-toolbar">
+            <div class="form-field" style="flex: 1 1 190px;">
+              <label for="binder-version-select">Versi Mesin (20 Versi)</label>
+              <select id="binder-version-select" class="form-select"></select>
+            </div>
+
+            <div class="form-field" style="flex: 1 1 150px;">
+              <label for="binder-cat-select">Kategori</label>
+              <select id="binder-cat-select" class="form-select">
+                <option value="ALL">Semua Kategori</option>
+                <option value="ANIMAL">Animal</option>
+                <option value="STRONG">Strong</option>
+                <option value="MIRACLE">Miracle</option>
+              </select>
+            </div>
+
+            <div class="form-field" style="flex: 1 1 160px;">
+              <label for="binder-own-select">Status Koleksi</label>
+              <select id="binder-own-select" class="form-select">
+                <option value="ALL">Semua Kartu</option>
+                <option value="OWNED">Sudah Punya</option>
+                <option value="MISSING">Belum Punya</option>
+              </select>
+            </div>
+
+            <button type="button" class="control-pill-btn" id="btn-reset-binder-filter">
+              Reset Filter
+            </button>
+          </div>
+
+          <div class="binder-grid" id="binder-cards-grid" aria-live="polite"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- KOLOM KANAN: Vertical 20-Version Era Capsule Rail (76px) -->
+    <aside class="right-rail" aria-label="Rel pemilih 20 versi Animal Kaiser">
+      <div class="rail-header-chip">
+        20 VERSI<br>3 ERA
+      </div>
+
+      <ul class="rail-capsule-list" id="right-rail-list">
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="v5" aria-pressed="false" aria-label="Pilih AK+ Ver. 5 Singapura">
+            <span class="ver-code">V5</span>
+            <span class="ver-pip">SG</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="v4" aria-pressed="true" aria-label="Pilih AK+ Ver. 4 Sequence Aktif">
+            <span class="ver-code">V4</span>
+            <span class="ver-pip">SEQ</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="v3" aria-pressed="false" aria-label="Pilih AK+ Ver. 3 Sequence Aktif">
+            <span class="ver-code">V3</span>
+            <span class="ver-pip">SEQ</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="v2" aria-pressed="false" aria-label="Pilih AK+ Ver. 2 79 Kartu">
+            <span class="ver-code">V2</span>
+            <span class="ver-pip">79</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="v1" aria-pressed="false" aria-label="Pilih AK+ Ver. 1 78 Kartu">
+            <span class="ver-code">V1</span>
+            <span class="ver-pip">78</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="c6" aria-pressed="false" aria-label="Pilih Klasik Ver. 6">
+            <span class="ver-code">C6</span>
+            <span class="ver-pip">KLASIK</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="ver-capsule-btn" data-rail-ver="e8" aria-pressed="false" aria-label="Pilih Evolution 8 DX">
+            <span class="ver-code">E8</span>
+            <span class="ver-pip">DX</span>
+          </button>
+        </li>
+      </ul>
+
+      <button type="button" class="all-versions-btn" id="btn-open-all-versions" aria-label="Buka daftar lengkap 20 versi lintas 3 era">
+        Semua<br>20 Versi
+      </button>
+    </aside>
+  </div>
+
+  <footer class="console-footer">
+    <span>Velvet Crimson Colosseum Console · Pelacak Sequence 4x150 (Ver. 3 &amp; Ver. 4), Log Lapangan Ver. 5 Singapura, dan Binder 20 Versi.</span>
+    <span>Data disimpan lokal di peramban kamu. Proyek komunitas penggemar, tidak berafiliasi dengan Bandai Namco.</span>
+  </footer>
+
+  <!-- MODAL 1: Pemilih Lengkap 20 Versi Lintas 3 Era -->
+  <div class="modal-backdrop" id="modal-all-versions" hidden role="dialog" aria-modal="true" aria-labelledby="modal-versions-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <h2 class="subview-title" id="modal-versions-title">Pilih dari 20 Versi Animal Kaiser</h2>
+          <p class="header-sub">Seluruh versi membuka Binder Koleksi, Rekomendasi Deck G-T-P, serta Pelacak Sequence atau Log Lapangan.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-all-versions" aria-label="Tutup daftar 20 versi">Tutup</button>
+      </div>
+
+      <div id="modal-versions-body" style="display: flex; flex-direction: column; gap: 14px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Inspeksi Detail Kartu -->
+  <div class="modal-backdrop" id="modal-card-detail" hidden role="dialog" aria-modal="true" aria-labelledby="modal-card-title">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-top">
+        <div>
+          <span class="cream-pill" id="modal-card-rarity">ULTRA RARE</span>
+          <h2 class="subview-title" id="modal-card-title" style="margin-top: 8px;">A061 Siegfried</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-card-detail" aria-label="Tutup detail kartu">Tutup</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start;">
+        <img
+          id="modal-card-img"
+          src="https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist/v4/a061.jpg"
+          alt="Pratinjau kartu A061 Siegfried"
+          width="150"
+          height="215"
+          style="border-radius: 12px; border: 2px solid var(--vc-gold); background: #230A0D;"
+          onerror="window.akFallbackImg && window.akFallbackImg(this)"
+        >
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div id="modal-card-badges" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          <p id="modal-card-notes" class="deck-notes"></p>
+          <p id="modal-card-slot" class="binder-loc"></p>
+          <button type="button" class="own-toggle-btn" id="modal-card-own-btn" aria-pressed="false">
+            Tandai Sudah Punya
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Status Live Region -->
+  <div id="toast-live" class="toast-region" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var OFFICIAL_IMG_BASE = 'https://bandainamco-am.co.jp/am/vg/akplus/images/cardlist';
+
+      /* Gilded SVG TCG Card Fallback Generator (renders rich collectible card art offline or for non-rare/V5/Classic/Evo cards) */
+      function buildCardSvgDataUri(meta) {
+        var code = String(meta.code || 'AK00').replace(/[<>&"']/g, '');
+        var name = String(meta.name || 'Animal Kaiser').replace(/[<>&"']/g, '');
+        var rarity = String(meta.rarity || 'GOLD').toUpperCase();
+        var cat = String(meta.category || 'ANIMAL').toUpperCase();
+        var gtp = String(meta.gtp || 'POWER').toUpperCase();
+
+        var frameStart = '#FDE68A';
+        var frameEnd = '#92400E';
+        var bgTop = '#5E1920';
+        var bgBot = '#1E080B';
+        if (rarity === 'ULTRA') {
+          frameStart = '#FFF3D1';
+          frameEnd = '#DC2626';
+          bgTop = '#881D24';
+          bgBot = '#1F070A';
+        } else if (rarity === 'SILVER' || rarity === 'ILLUSTRATION') {
+          frameStart = '#F1F5F9';
+          frameEnd = '#64748B';
+          bgTop = '#33243B';
+          bgBot = '#170E1E';
+        } else if (rarity === 'BRONZE') {
+          frameStart = '#FDBA74';
+          frameEnd = '#7C2D12';
+          bgTop = '#4E2217';
+          bgBot = '#1C0A07';
+        } else if (rarity === 'NORMAL') {
+          frameStart = '#D6BCAC';
+          frameEnd = '#6E4E46';
+          bgTop = '#3A191D';
+          bgBot = '#1B090C';
+        }
+
+        var badgeBg = '#991B1B';
+        if (gtp === 'GUTS') badgeBg = '#065F46';
+        else if (gtp === 'TECH') badgeBg = '#075985';
+        else if (gtp === 'MULTI') badgeBg = '#6B21A8';
+        else if (gtp === 'HEAVY') badgeBg = '#92400E';
+        else if (gtp === 'SPEED') badgeBg = '#155E75';
+
+        var shortName = name.length > 18 ? name.slice(0, 17) + '.' : name;
+        var crestLetter = cat === 'STRONG' ? 'S' : (cat === 'MIRACLE' ? 'M' : 'A');
+
+        var svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 258" width="180" height="258">' +
+          '<defs>' +
+          '<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + frameStart + '"/><stop offset="100%" stop-color="' + frameEnd + '"/></linearGradient>' +
+          '<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bgTop + '"/><stop offset="100%" stop-color="' + bgBot + '"/></linearGradient>' +
+          '</defs>' +
+          '<rect width="180" height="258" rx="14" fill="url(#f)"/>' +
+          '<rect x="6" y="6" width="168" height="246" rx="10" fill="url(#b)" stroke="#FFF3D1" stroke-opacity="0.35"/>' +
+          '<circle cx="90" cy="112" r="50" fill="none" stroke="' + frameStart + '" stroke-opacity="0.38" stroke-width="2.5"/>' +
+          '<polygon points="90,68 103,96 133,99 110,119 116,149 90,133 64,149 70,119 47,99 77,96" fill="' + frameStart + '" fill-opacity="0.22" stroke="' + frameStart + '" stroke-width="1.6"/>' +
+          '<text x="90" y="121" text-anchor="middle" fill="#FFF3D1" font-family="Georgia,serif" font-size="28" font-weight="700">' + crestLetter + '</text>' +
+          '<rect x="14" y="14" width="60" height="22" rx="6" fill="#230A0D" stroke="' + frameStart + '" stroke-width="1"/>' +
+          '<text x="44" y="29" text-anchor="middle" fill="#FFF3D1" font-family="monospace" font-size="11" font-weight="700">' + code + '</text>' +
+          '<rect x="106" y="14" width="60" height="22" rx="6" fill="' + badgeBg + '" stroke="#FFF5F5" stroke-opacity="0.6" stroke-width="1"/>' +
+          '<text x="136" y="28" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="9.5" font-weight="700">' + gtp + '</text>' +
+          '<rect x="14" y="182" width="152" height="60" rx="8" fill="#180608" fill-opacity="0.88" stroke="' + frameStart + '" stroke-opacity="0.5"/>' +
+          '<text x="90" y="205" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="13.5" font-weight="700">' + shortName + '</text>' +
+          '<text x="90" y="226" text-anchor="middle" fill="#FDE68A" font-family="monospace" font-size="10" font-weight="700">' + cat + ' · ' + rarity + '</text>' +
+          '</svg>';
+
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      window.akFallbackImg = function (imgEl) {
+        if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+        imgEl.dataset.fallbackApplied = '1';
+        imgEl.src = buildCardSvgDataUri({
+          code: imgEl.dataset.code || 'AK+',
+          name: imgEl.dataset.name || 'Animal Kaiser',
+          rarity: imgEl.dataset.rarity || 'GOLD',
+          category: imgEl.dataset.category || 'ANIMAL',
+          gtp: imgEl.dataset.gtp || 'POWER'
+        });
+      };
+
+      function cardImageSrc(card) {
+        if (card.artFile) {
+          return OFFICIAL_IMG_BASE + '/' + card.artFile;
+        }
+        return buildCardSvgDataUri(card);
+      }
+
+      /* All 20 Versions across 3 Eras (from src/lib/version.ts & DESIGN.md) */
+      var VERSIONS = [
+        { id: 'v4', label: 'AK+ Ver. 4', badge: 'V4', pip: 'SEQ', era: 'plus', hasSequence: true, totalOfficial: 84, baseOwned: 30, baseAnimalTotal: 43, baseStrongTotal: 23, baseMiracleTotal: 18, note: '4x150 Sequence Aktif', heroCode: 'A061' },
+        { id: 'v3', label: 'AK+ Ver. 3', badge: 'V3', pip: 'SEQ', era: 'plus', hasSequence: true, totalOfficial: 81, baseOwned: 29, baseAnimalTotal: 42, baseStrongTotal: 22, baseMiracleTotal: 17, note: '4x150 Sequence Aktif', heroCode: 'A007E' },
+        { id: 'v5', label: 'AK+ Ver. 5 Singapura', badge: 'V5', pip: 'SG', era: 'plus', hasSequence: false, totalOfficial: 82, baseOwned: 12, baseAnimalTotal: 42, baseStrongTotal: 22, baseMiracleTotal: 18, note: 'Rilis Singapura · Log Lapangan Aktif', heroCode: 'V5-A01' },
+        { id: 'v2', label: 'AK+ Ver. 2', badge: 'V2', pip: '79', era: 'plus', hasSequence: false, totalOfficial: 79, baseOwned: 41, baseAnimalTotal: 39, baseStrongTotal: 21, baseMiracleTotal: 19, note: '79 Kartu Resmi · Log Lapangan & Binder', heroCode: 'S001E' },
+        { id: 'v1', label: 'AK+ Ver. 1', badge: 'V1', pip: '78', era: 'plus', hasSequence: false, totalOfficial: 78, baseOwned: 48, baseAnimalTotal: 34, baseStrongTotal: 27, baseMiracleTotal: 17, note: '78 Kartu Resmi · Log Lapangan & Binder', heroCode: 'A001' },
+        { id: 'v6', label: 'AK+ Ver. 6', badge: 'V6', pip: 'NEXT', era: 'plus', hasSequence: false, totalOfficial: 84, baseOwned: 4, baseAnimalTotal: 44, baseStrongTotal: 22, baseMiracleTotal: 18, note: 'Persiapan Deck & Catatan Lapangan', heroCode: 'V6-A01' },
+
+        { id: 'c1', label: 'Klasik Ver. 1', badge: 'C1', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 72, baseOwned: 22, baseAnimalTotal: 34, baseStrongTotal: 22, baseMiracleTotal: 16, note: 'Era Orisinal Ver. 1 · Binder & Log', heroCode: 'C1-A01' },
+        { id: 'c2', label: 'Klasik Ver. 2', badge: 'C2', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 74, baseOwned: 19, baseAnimalTotal: 35, baseStrongTotal: 22, baseMiracleTotal: 17, note: 'Era Orisinal Ver. 2 · Binder & Log', heroCode: 'C2-A05' },
+        { id: 'c3', label: 'Klasik Ver. 3', badge: 'C3', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 76, baseOwned: 24, baseAnimalTotal: 36, baseStrongTotal: 23, baseMiracleTotal: 17, note: 'Era Orisinal Ver. 3 · Binder & Log', heroCode: 'C3-A02' },
+        { id: 'c4', label: 'Klasik Ver. 4', badge: 'C4', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 78, baseOwned: 27, baseAnimalTotal: 38, baseStrongTotal: 23, baseMiracleTotal: 17, note: 'Era Orisinal Ver. 4 · Binder & Log', heroCode: 'C4-A04' },
+        { id: 'c5', label: 'Klasik Ver. 5', badge: 'C5', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 80, baseOwned: 31, baseAnimalTotal: 39, baseStrongTotal: 23, baseMiracleTotal: 18, note: 'Debut Siegfried & Scorch · Binder', heroCode: 'C5-A61' },
+        { id: 'c6', label: 'Klasik Ver. 6', badge: 'C6', pip: 'KLASIK', era: 'classic', hasSequence: false, totalOfficial: 82, baseOwned: 35, baseAnimalTotal: 40, baseStrongTotal: 24, baseMiracleTotal: 18, note: 'Debut Master Leo & Death Scorch', heroCode: 'C6-ML' },
+
+        { id: 'e1', label: 'Evolution 1', badge: 'E1', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 80, baseOwned: 18, baseAnimalTotal: 40, baseStrongTotal: 22, baseMiracleTotal: 18, note: 'Pembuka Era Evolution · Binder', heroCode: 'E1-A01' },
+        { id: 'e2', label: 'Evolution 2', badge: 'E2', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 80, baseOwned: 16, baseAnimalTotal: 40, baseStrongTotal: 22, baseMiracleTotal: 18, note: 'Binder Koleksi & Meta Turnamen', heroCode: 'E2-A01' },
+        { id: 'e3', label: 'Evolution 3', badge: 'E3', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 82, baseOwned: 20, baseAnimalTotal: 41, baseStrongTotal: 23, baseMiracleTotal: 18, note: 'Binder Koleksi & Meta Turnamen', heroCode: 'E3-A01' },
+        { id: 'e4', label: 'Evolution 4', badge: 'E4', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 82, baseOwned: 21, baseAnimalTotal: 41, baseStrongTotal: 23, baseMiracleTotal: 18, note: 'Binder Koleksi & Meta Turnamen', heroCode: 'E4-A01' },
+        { id: 'e5', label: 'Evolution 5', badge: 'E5', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 84, baseOwned: 23, baseAnimalTotal: 42, baseStrongTotal: 24, baseMiracleTotal: 18, note: 'Binder Koleksi & Meta Turnamen', heroCode: 'E5-A01' },
+        { id: 'e6', label: 'Evolution 6', badge: 'E6', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 84, baseOwned: 25, baseAnimalTotal: 42, baseStrongTotal: 24, baseMiracleTotal: 18, note: 'Binder Koleksi & Meta Turnamen', heroCode: 'E6-A01' },
+        { id: 'e7', label: 'Evolution 7', badge: 'E7', pip: 'EVO', era: 'evo', hasSequence: false, totalOfficial: 86, baseOwned: 28, baseAnimalTotal: 43, baseStrongTotal: 24, baseMiracleTotal: 19, note: 'Puncak Bos Galleon & Master', heroCode: 'E7-GAL' },
+        { id: 'e8', label: 'Evolution 8 DX', badge: 'E8', pip: 'DX', era: 'evo', hasSequence: false, totalOfficial: 88, baseOwned: 36, baseAnimalTotal: 44, baseStrongTotal: 25, baseMiracleTotal: 19, note: 'Armageddon Vertus & Final Set', heroCode: 'E8-AV' }
+      ];
+
+      /* Authentic Deck C Sequence (#053..#058) from src/data/sequences.ts */
+      var V4_DECK_C_PATH = [
+        { slot: 53, code: 'M036', name: 'Giant UFO', rarity: 'NORMAL', category: 'MIRACLE' },
+        { slot: 54, code: 'S043', name: 'Feel for Battle', rarity: 'NORMAL', category: 'STRONG' },
+        { slot: 55, code: 'A069', name: 'Asiatic Black Bear, the 2nd', rarity: 'NORMAL', category: 'ANIMAL' },
+        { slot: 56, code: 'A013', name: 'Cheetah', rarity: 'NORMAL', category: 'ANIMAL' },
+        { slot: 57, code: 'A061', name: 'Siegfried', rarity: 'ULTRA', category: 'ANIMAL' }
+      ];
+
+      /* Verified Bandai Namco Cards + Representative Cards across Eras */
+      var CARDS = [
+        /* AK+ Ver. 4 Verified Cards */
+        { id: 'v4-A061', ver: 'v4', code: 'A061', name: 'Siegfried', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'POWER', artFile: 'v4/a061.jpg', slotText: 'Deck C #057', statText: 'Power 8000 · HP 7500', owned: false, desc: 'Bos utama AK+ Ver. 4 bertipe Power (Merah) dengan serangan pedang kaisar di Deck C #057.' },
+        { id: 'v4-A062', ver: 'v4', code: 'A062', name: 'King Cobra', category: 'ANIMAL', rarity: 'GOLD', gtp: 'TECH', artFile: 'v4/a062.jpg', slotText: 'Deck B #076', statText: 'Tech 7400 · HP 6800', owned: false, desc: 'Spesialis Tech (Biru) dengan serangan racun beruntun di Deck B #076.' },
+        { id: 'v4-M022', ver: 'v4', code: 'M022', name: 'Black Hole', category: 'MIRACLE', rarity: 'SILVER', gtp: 'HEAVY', artFile: 'v4/m022.jpg', slotText: 'Deck A #089 · Deck B #056', statText: 'Miracle Heavy', owned: true, desc: 'Kartu Miracle Heavy pembalik keadaan saat HP tipis.' },
+        { id: 'v4-S031', ver: 'v4', code: 'S031', name: 'Unchained Power', category: 'STRONG', rarity: 'SILVER', gtp: 'POWER', artFile: 'v4/s031.jpg', slotText: 'Deck A #118', statText: 'G4 / T3 / P5', owned: true, desc: 'Kartu Strong lonjakan Power Merah terbaik untuk mendampingi A061 Siegfried.' },
+        { id: 'v4-A002', ver: 'v4', code: 'A002', name: 'Great White Shark', category: 'ANIMAL', rarity: 'GOLD', gtp: 'TECH', artFile: 'v4/a002.jpg', slotText: 'Deck A #036', statText: 'Tech 7200 · HP 7000', owned: true, desc: 'Penguasa samudra bertipe Tech (Biru) dengan gigitan pemecah pertahanan.' },
+        { id: 'v4-A053', ver: 'v4', code: 'A053', name: 'Lowland Gorilla', category: 'ANIMAL', rarity: 'GOLD', gtp: 'POWER', artFile: 'v4/a053.jpg', slotText: 'Deck D #092', statText: 'Power 7300 · HP 7400', owned: false, desc: 'Petarung Power Merah ber-HP tebal yang tangguh untuk turnamen 3 ronde.' },
+        { id: 'v4-A063PAK', ver: 'v4', code: 'A063PAK', name: 'American Alligator (Illust)', category: 'ANIMAL', rarity: 'ILLUSTRATION', gtp: 'GUTS', artFile: 'v4/a063pak.jpg', slotText: 'Deck C #114', statText: 'Guts 6900 · Art Foil', owned: false, desc: 'Kartu Illustration Rare eksklusif AK+ Ver. 4 dengan bingkai ilustrasi penuh.' },
+        { id: 'v4-S037', ver: 'v4', code: 'S037', name: 'Raging Ocean', category: 'STRONG', rarity: 'SILVER', gtp: 'TECH', artFile: 'v4/s037.jpg', slotText: 'Deck B #112', statText: 'G3 / T5 / P3', owned: true, desc: 'Penguat serangan Tech Biru yang sangat stabil untuk King Cobra dan Great White Shark.' },
+        { id: 'v4-M001', ver: 'v4', code: 'M001', name: 'Crashing Moon', category: 'MIRACLE', rarity: 'SILVER', gtp: 'HEAVY', artFile: 'v4/m001.jpg', slotText: 'Deck D #044', statText: 'Miracle Heavy', owned: false, desc: 'Hantaman bulan raksasa bertipe Heavy untuk menutup ronde penentuan.' },
+        { id: 'v4-M045', ver: 'v4', code: 'M045', name: 'Approaching Sun', category: 'MIRACLE', rarity: 'SILVER', gtp: 'SPEED', artFile: 'v4/m045.jpg', slotText: 'Deck C #098', statText: 'Miracle Speed', owned: false, desc: 'Miracle tipe Speed untuk mengunci tempo slot sejak awal pertandingan.' },
+        { id: 'v4-S048', ver: 'v4', code: 'S048', name: 'Zeus Insignia', category: 'STRONG', rarity: 'BRONZE', gtp: 'GUTS', artFile: 'v4/s048.jpg', slotText: 'Deck A #014', statText: 'G5 / T3 / P3', owned: true, desc: 'Lambang petir peningkat serangan Guts Hijau di ronde pembuka.' },
+        { id: 'v4-A004PAK', ver: 'v4', code: 'A004PAK', name: 'Polar Bear (Illust)', category: 'ANIMAL', rarity: 'ILLUSTRATION', gtp: 'GUTS', artFile: 'v4/a004pak.jpg', slotText: 'Deck A #141', statText: 'Guts 6800 · Art Foil', owned: false, desc: 'Varian ilustrasi khusus Polar Bear dengan ketahanan HP tinggi.' },
+
+        /* AK+ Ver. 3 Verified Cards */
+        { id: 'v3-A007E', ver: 'v3', code: 'A007E', name: 'Special Ops Leo', category: 'ANIMAL', rarity: 'GOLD', gtp: 'GUTS', artFile: 'v3/a007e.jpg', slotText: 'Deck C #064', statText: 'Guts 7400 · HP 7200', owned: true, desc: 'Kartu unggulan AK+ Ver. 3 bertipe Guts Hijau yang sering menjuarai turnamen lintas versi.' },
+        { id: 'v3-S047', ver: 'v3', code: 'S047E', name: 'Swift Blow', category: 'STRONG', rarity: 'SILVER', gtp: 'SPEED', artFile: 'v3/s047e.jpg', slotText: 'Deck B #006', statText: 'G4 / T5 / P3', owned: true, desc: 'Kartu Strong cepat dari Ver. 3 yang menjadi favorit kombo lintas versi.' },
+        { id: 'v3-A003', ver: 'v3', code: 'A003', name: 'Bald Eagle', category: 'ANIMAL', rarity: 'GOLD', gtp: 'TECH', artFile: 'v3/a003.jpg', slotText: 'Deck D #051', statText: 'Tech 7100 · HP 6700', owned: true, desc: 'Raja udara bertipe Tech Biru dengan kecepatan serangan menukik.' },
+        { id: 'v3-A037', ver: 'v3', code: 'A037', name: 'Red Scorpion', category: 'ANIMAL', rarity: 'GOLD', gtp: 'TECH', artFile: 'v3/a037.jpg', slotText: 'Deck B #094', statText: 'Tech 7000 · Racun', owned: false, desc: 'Kalajengking merah dengan efek sengatan penguras stamina lawan.' },
+        { id: 'v3-S030', ver: 'v3', code: 'S030', name: 'Showdown', category: 'STRONG', rarity: 'SILVER', gtp: 'GUTS', artFile: 'v3/s030.jpg', slotText: 'Deck A #084', statText: 'G5 / T3 / P4', owned: true, desc: 'Kartu Strong Guts Hijau andalan Special Ops Leo di babak final.' },
+        { id: 'v3-M018', ver: 'v3', code: 'M018', name: 'Ice Meteor', category: 'MIRACLE', rarity: 'BRONZE', gtp: 'MULTI', artFile: 'v4/m018.jpg', slotText: 'Deck A #058', statText: 'Miracle Multi', owned: true, desc: 'Miracle tipe Multi dengan peluang pemicu tinggi sepanjang permainan.' },
+
+        /* AK+ Ver. 5 Singapura (Field Drop Logger Ready) */
+        { id: 'v5-A01', ver: 'v5', code: 'V5-A01', name: 'Scorch, the Flame Lion', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'POWER', slotText: 'Log Lapangan SG', statText: 'Power 8100 · Rilis SG', owned: true, desc: 'Kartu bos utama gelombang mesin AK+ Ver. 5 Singapura.' },
+        { id: 'v5-S01', ver: 'v5', code: 'V5-S01', name: 'Kaiser Overdrive', category: 'STRONG', rarity: 'GOLD', gtp: 'POWER', slotText: 'Log Lapangan SG', statText: 'G4 / T4 / P5', owned: true, desc: 'Kartu Strong cetakan Singapura untuk kombo Power Merah.' },
+        { id: 'v5-M01', ver: 'v5', code: 'V5-M01', name: 'Supernova Eclipse', category: 'MIRACLE', rarity: 'SILVER', gtp: 'MULTI', slotText: 'Log Lapangan SG', statText: 'Miracle Multi', owned: false, desc: 'Kartu Miracle Multi yang menjaga konsistensi slot pada mesin Ver. 5 SG.' },
+        { id: 'v5-A02', ver: 'v5', code: 'V5-A02', name: 'Emperor Penguin', category: 'ANIMAL', rarity: 'SILVER', gtp: 'TECH', slotText: 'Log Lapangan SG', statText: 'Tech 6600 · Es', owned: false, desc: 'Petarung es taktis dari rotasi mesin Ver. 5 Singapura.' },
+
+        /* AK+ Ver. 2 & Ver. 1 */
+        { id: 'v2-S001E', ver: 'v2', code: 'S001E', name: 'Mighty Fighter', category: 'STRONG', rarity: 'GOLD', gtp: 'GUTS', slotText: 'Katalog Resmi V2 (79)', statText: 'G5 / T4 / P4', owned: true, desc: 'Kartu Strong langka Ver. 2 yang legal dipadukan lintas versi dengan V3 dan V4.' },
+        { id: 'v2-M046E', ver: 'v2', code: 'M046E', name: 'Black Hole (V2 Foil)', category: 'MIRACLE', rarity: 'GOLD', gtp: 'HEAVY', artFile: 'v4/m022.jpg', slotText: 'Katalog Resmi V2 (79)', statText: 'Miracle Heavy', owned: true, desc: 'Cetakan khusus Ver. 2 untuk Miracle Heavy Black Hole.' },
+        { id: 'v2-A005', ver: 'v2', code: 'A005', name: 'Hammerhead Shark', category: 'ANIMAL', rarity: 'SILVER', gtp: 'TECH', slotText: 'Katalog Resmi V2 (79)', statText: 'Tech 6700', owned: false, desc: 'Hiu martil gesit dari rotasi 79 kartu resmi AK+ Ver. 2.' },
+        { id: 'v1-A001', ver: 'v1', code: 'A001', name: 'Lion', category: 'ANIMAL', rarity: 'GOLD', gtp: 'GUTS', slotText: 'Katalog Resmi V1 (78)', statText: 'Guts 7300 · Raja Awal', owned: true, desc: 'Raja singa perdana pembuka era Animal Kaiser Plus+ Ver. 1.' },
+        { id: 'v1-A030', ver: 'v1', code: 'A030', name: 'Bengal Tiger', category: 'ANIMAL', rarity: 'SILVER', gtp: 'TECH', slotText: 'Katalog Resmi V1 (78)', statText: 'Tech 6900', owned: true, desc: 'Harimau Bengal cepat dari katalog 78 kartu AK+ Ver. 1.' },
+        { id: 'v6-A01', ver: 'v6', code: 'V6-A01', name: 'Master Leo Proyeksi', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'GUTS', slotText: 'Persiapan V6', statText: 'Guts 8200', owned: false, desc: 'Slot persiapan koleksi dan uji sinergi menuju rilis AK+ Ver. 6.' },
+
+        /* Era Klasik & Era Evolution Representative Bosses */
+        { id: 'c6-ML', ver: 'c6', code: 'C6-ML', name: 'Master Leo (Klasik V6)', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'GUTS', slotText: 'Arsip Binder Klasik V6', statText: 'Guts 8000 · HP 7800', owned: true, desc: 'Kartu guru legendaris dari puncak seri Animal Kaiser Klasik Ver. 6.' },
+        { id: 'c5-A61', ver: 'c5', code: 'C5-A61', name: 'Siegfried Orisinal', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'POWER', artFile: 'v4/a061.jpg', slotText: 'Arsip Binder Klasik V5', statText: 'Power 8000', owned: true, desc: 'Cetakan debut pertama Siegfried pada mesin Klasik Ver. 5.' },
+        { id: 'e8-AV', ver: 'e8', code: 'E8-AV', name: 'Armageddon Vertus', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'POWER', slotText: 'Final Set Evo 8 DX', statText: 'Power 8900 · HP 8800', owned: true, desc: 'Bos pamungkas penutup seri Animal Kaiser Evolution 8 DX.' },
+        { id: 'e7-GAL', ver: 'e7', code: 'E7-GAL', name: 'Galleon, Kaiser Emas', category: 'ANIMAL', rarity: 'ULTRA', gtp: 'GUTS', slotText: 'Binder Evolution 7', statText: 'Guts 8500 · HP 8400', owned: false, desc: 'Singa zirah emas ikonik dari seri Evolution 7.' }
+      ];
+
+      /* Ensure every one of the 20 versions has real browsable binder cards */
+      VERSIONS.forEach(function (v) {
+        var existing = CARDS.filter(function (c) { return c.ver === v.id; });
+        if (existing.length === 0) {
+          CARDS.push(
+            { id: v.id + '-A01', ver: v.id, code: v.badge + '-A01', name: 'Kaiser Lion (' + v.label + ')', category: 'ANIMAL', rarity: 'GOLD', gtp: 'GUTS', slotText: 'Binder ' + v.label, statText: 'Guts 7500', owned: true, desc: 'Kartu Animal utama dalam binder ' + v.label + '.' },
+            { id: v.id + '-S01', ver: v.id, code: v.badge + '-S01', name: 'Soul of a King (' + v.badge + ')', category: 'STRONG', rarity: 'SILVER', gtp: 'POWER', slotText: 'Binder ' + v.label, statText: 'G4 / T3 / P5', owned: false, desc: 'Kartu Strong penguat serangan untuk seri ' + v.label + '.' },
+            { id: v.id + '-M01', ver: v.id, code: v.badge + '-M01', name: 'Giant Meteor (' + v.badge + ')', category: 'MIRACLE', rarity: 'SILVER', gtp: 'HEAVY', artFile: 'v4/m017.jpg', slotText: 'Binder ' + v.label, statText: 'Miracle Heavy', owned: false, desc: 'Kartu Miracle Heavy klasik pada seri ' + v.label + '.' }
+          );
+        }
+      });
+
+      /* Prize Showcase Rotation Pool for View 1 '>' Cycle Button */
+      var PRIZE_PAIRS = [
+        ['v4-A062', 'v4-M022'],
+        ['v4-A002', 'v4-M001'],
+        ['v4-A053', 'v4-A063PAK']
+      ];
+
+      /* Recommended Decks for View 2 (Juara Turnamen, Resmi Bandai, Lintas Versi V3+V2+V4) */
+      var RECOMMENDED_DECKS = {
+        tournament: [
+          {
+            id: 'deck-siegfried-burst',
+            title: 'Siegfried Kaiser Burst',
+            tag: 'Juara Turnamen Power',
+            gtpClass: 'tax-power',
+            gtpLabel: 'Power (Merah) + Heavy',
+            cards: ['v4-A061', 'v4-S031', 'v4-M022'],
+            strategy: 'Memadukan jurus merah A061 Siegfried (Power 8000) dengan S031 Unchained Power (P5) untuk menumbangkan HP lawan dalam 2 pukulan, diamankan oleh M022 Black Hole saat ronde kritis.'
+          },
+          {
+            id: 'deck-cobra-venom',
+            title: 'King Cobra Precision Tech',
+            tag: 'Juara Kontrol Slot',
+            gtpClass: 'tax-tech',
+            gtpLabel: 'Tech (Biru) + Speed',
+            cards: ['v4-A062', 'v4-S037', 'v4-M045'],
+            strategy: 'A062 King Cobra menguras HP lawan lewat racun Tech Biru yang diperkuat S037 Raging Ocean (T5), sementara M045 Approaching Sun menjaga keunggulan kecepatan putaran slot.'
+          }
+        ],
+        bandai: [
+          {
+            id: 'deck-bandai-v4-ocean',
+            title: 'Set Samudra Resmi AK+ Ver. 4',
+            tag: 'Rekomendasi Resmi V4',
+            gtpClass: 'tax-tech',
+            gtpLabel: 'Tech (Biru) + Heavy',
+            cards: ['v4-A002', 'v4-S037', 'v4-M001'],
+            strategy: 'Kombinasi murni satu versi AK+ Ver. 4: Great White Shark (Deck A #036) + Raging Ocean (Deck B #112) + Crashing Moon (Deck D #044).'
+          },
+          {
+            id: 'deck-bandai-v3-ops',
+            title: 'Set Taktis Resmi AK+ Ver. 3',
+            tag: 'Rekomendasi Resmi V3',
+            gtpClass: 'tax-guts',
+            gtpLabel: 'Guts (Hijau) + Multi',
+            cards: ['v3-A007E', 'v3-S030', 'v3-M018'],
+            strategy: 'Susunan resmi seri Ver. 3: Special Ops Leo (Guts Hijau) didukung Showdown (G5) dan Ice Meteor bertipe Multi yang konsisten aktif.'
+          }
+        ],
+        cross: [
+          {
+            id: 'deck-cross-v3-v2-v4',
+            title: 'Meta Lintas Versi (V3 + V2 + V4)',
+            tag: 'Kombo Lintas 3 Versi',
+            gtpClass: 'tax-guts',
+            gtpLabel: 'Guts (Hijau) + Heavy',
+            cards: ['v3-A007E', 'v2-S001E', 'v4-M022'],
+            strategy: 'Menggabungkan Animal A007E Special Ops Leo (Ver. 3), Strong S001E Mighty Fighter (Ver. 2), dan Miracle M022 Black Hole (Ver. 4). Seluruh barcode AK+ tetap terbaca penuh di mesin terbaru.'
+          },
+          {
+            id: 'deck-cross-siegfried-swift',
+            title: 'Siegfried Swift Tempo (V4 + V3 + V2)',
+            tag: 'Agresif Lintas Versi',
+            gtpClass: 'tax-power',
+            gtpLabel: 'Power (Merah) + Heavy',
+            cards: ['v4-A061', 'v3-S047', 'v2-M046E'],
+            strategy: 'Menutupi putaran awal A061 Siegfried (Ver. 4) menggunakan kecepatan S047E Swift Blow (Ver. 3) dan cetakan foil M046E Black Hole (Ver. 2).'
+          }
+        ]
+      };
+
+      /* Live Interactive Console State */
+      var state = {
+        theme: document.documentElement.getAttribute('data-theme') || 'dark',
+        activeView: 'arena',
+        activeVersion: 'v4',
+        uiState: 'normal',
+        seqIndex: 1, /* Index inside V4_DECK_C_PATH: 1 = #054 Feel for Battle -> target #057 Siegfried */
+        prizePairIdx: 0,
+        targetedPrizeCode: 'A061',
+        activeTrioIds: ['v4-A061', 'v4-S031', 'v4-M022'],
+        activeDeckTab: 'tournament',
+        loggerVersion: 'v5',
+        fieldDrops: {
+          v5: ['V5-A01 Scorch, the Flame Lion', 'V5-S01 Kaiser Overdrive', 'V5-M01 Supernova Eclipse'],
+          v2: ['A005 Hammerhead Shark', 'S001E Mighty Fighter'],
+          v1: ['A001 Lion', 'A030 Bengal Tiger'],
+          v4: ['S043 Feel for Battle', 'A069 Asiatic Black Bear, the 2nd']
+        },
+        binderFilter: {
+          version: 'v4',
+          category: 'ALL',
+          ownership: 'ALL',
+          query: ''
+        },
+        lastFocusEl: null
+      };
+
+      /* Helpers */
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function getVersionObj(verId) {
+        for (var i = 0; i < VERSIONS.length; i++) {
+          if (VERSIONS[i].id === verId) return VERSIONS[i];
+        }
+        return VERSIONS[0];
+      }
+
+      function getCardById(cardId) {
+        for (var i = 0; i < CARDS.length; i++) {
+          if (CARDS[i].id === cardId) return CARDS[i];
+        }
+        return CARDS[0];
+      }
+
+      function getCardByCode(code, preferredVer) {
+        var upper = String(code || '').toUpperCase();
+        var fallback = null;
+        for (var i = 0; i < CARDS.length; i++) {
+          if (CARDS[i].code.toUpperCase() === upper) {
+            if (preferredVer && CARDS[i].ver === preferredVer) return CARDS[i];
+            if (!fallback) fallback = CARDS[i];
+          }
+        }
+        return fallback || CARDS[0];
+      }
+
+      function taxBadgeInfo(gtp) {
+        var key = String(gtp || 'POWER').toUpperCase();
+        if (key === 'GUTS') return { cls: 'tax-guts', label: 'Guts (Hijau)' };
+        if (key === 'TECH') return { cls: 'tax-tech', label: 'Tech (Biru)' };
+        if (key === 'MULTI') return { cls: 'tax-multi', label: 'Miracle Multi' };
+        if (key === 'HEAVY') return { cls: 'tax-heavy', label: 'Miracle Heavy' };
+        if (key === 'SPEED') return { cls: 'tax-speed', label: 'Miracle Speed' };
+        return { cls: 'tax-power', label: 'Power (Merah)' };
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = byId('toast-live');
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.hidden = true;
+        }, 3400);
+      }
+
+      /* Compute Collection Totals for Active Version (Default Ver. 4 starts at exact 34 / 84: 16 Animal, 11 Strong, 7 Miracle!) */
+      function computeVersionStats(verId) {
+        var v = getVersionObj(verId);
+        var verCards = CARDS.filter(function (c) { return c.ver === verId; });
+        var ownedSample = verCards.filter(function (c) { return c.owned; }).length;
+
+        /* Base offsets calibrated so Ver. 4 starts cleanly at 34 / 84 (16/43 Animal, 11/23 Strong, 7/18 Miracle) and responds live to every toggle/addition */
+        var animalCards = verCards.filter(function (c) { return c.category === 'ANIMAL'; });
+        var strongCards = verCards.filter(function (c) { return c.category === 'STRONG'; });
+        var miracleCards = verCards.filter(function (c) { return c.category === 'MIRACLE'; });
+
+        var animalOwned = (verId === 'v4' ? 15 : Math.round(v.baseOwned * 0.48)) + animalCards.filter(function (c) { return c.owned; }).length;
+        var strongOwned = (verId === 'v4' ? 8 : Math.round(v.baseOwned * 0.30)) + strongCards.filter(function (c) { return c.owned; }).length;
+        var miracleOwned = (verId === 'v4' ? 6 : Math.max(0, v.baseOwned - Math.round(v.baseOwned * 0.78))) + miracleCards.filter(function (c) { return c.owned; }).length;
+
+        var customAdded = Math.max(0, verCards.length - (verId === 'v5' ? 4 : verCards.length));
+        var animalTotal = Math.max(animalOwned, v.baseAnimalTotal + customAdded);
+        var strongTotal = Math.max(strongOwned, v.baseStrongTotal);
+        var miracleTotal = Math.max(miracleOwned, v.baseMiracleTotal);
+
+        animalOwned = Math.min(animalOwned, animalTotal);
+        strongOwned = Math.min(strongOwned, strongTotal);
+        miracleOwned = Math.min(miracleOwned, miracleTotal);
+
+        var totalCards = animalTotal + strongTotal + miracleTotal;
+        var totalOwned = animalOwned + strongOwned + miracleOwned;
+        if (verId === 'v5' && verCards.length > 4) {
+          totalCards = v.totalOfficial + (verCards.length - 4);
+        }
+
+        return {
+          owned: totalOwned,
+          total: totalCards,
+          pct: Math.round((totalOwned / Math.max(1, totalCards)) * 100),
+          animalOwned: animalOwned,
+          animalTotal: animalTotal,
+          strongOwned: strongOwned,
+          strongTotal: strongTotal,
+          miracleOwned: miracleOwned,
+          miracleTotal: miracleTotal,
+          sampleOwned: ownedSample
+        };
+      }
+
+      /* Theme Rendering */
+      function applyTheme(nextTheme) {
+        state.theme = nextTheme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        try {
+          localStorage.setItem('ak:theme', state.theme);
+          var url = new URL(window.location.href);
+          url.searchParams.set('mode', state.theme);
+          window.history.replaceState(null, '', url.toString());
+        } catch (e) {}
+
+        var btn = byId('btn-theme-toggle');
+        var label = byId('theme-toggle-text');
+        if (btn && label) {
+          var isLight = state.theme === 'light';
+          btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+          label.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+        }
+      }
+
+      /* View Navigation */
+      function switchView(viewName) {
+        state.activeView = viewName;
+        var views = ['arena', 'decks', 'logger', 'binder'];
+        views.forEach(function (v) {
+          var panel = byId('view-' + v);
+          if (panel) {
+            panel.hidden = (state.uiState !== 'normal') || (v !== viewName);
+          }
+        });
+
+        var navBtns = document.querySelectorAll('[data-nav-view]');
+        navBtns.forEach(function (btn) {
+          if (btn.getAttribute('data-nav-view') === viewName) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        if (viewName === 'decks') renderDecksView();
+        if (viewName === 'logger') renderLoggerView();
+        if (viewName === 'binder') renderBinderView();
+      }
+
+      /* UI State Simulator (Normal / Kosong / Memuat / Diacak Pegawai) */
+      function renderUiStateBanner() {
+        var stage = byId('ui-state-stage');
+        var stateBtns = document.querySelectorAll('[data-ui-state]');
+        stateBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-ui-state') === state.uiState ? 'true' : 'false');
+        });
+
+        if (state.uiState === 'normal') {
+          stage.hidden = true;
+          stage.className = 'state-banner-panel';
+          switchView(state.activeView);
+          return;
+        }
+
+        /* Hide normal view panels while showing non-normal state */
+        ['arena', 'decks', 'logger', 'binder'].forEach(function (v) {
+          var p = byId('view-' + v);
+          if (p) p.hidden = true;
+        });
+
+        stage.hidden = false;
+        var verObj = getVersionObj(state.activeVersion);
+
+        if (state.uiState === 'empty') {
+          stage.className = 'state-banner-panel';
+          stage.innerHTML =
+            '<span class="state-tag">STATUS · BELUM ADA CATATAN MESIN</span>' +
+            '<h2 class="state-headline">Belum ada kartu yang dicatat di mesin ' + verObj.label + '</h2>' +
+            '<p class="state-body">Masukkan minimal 2 kartu yang baru keluar dari mesin agar konsol dapat mengenali Deck A sampai D serta menghitung sisa koin menuju kartu incaranmu.</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+            '<button type="button" class="primary-action-btn" id="btn-empty-start-log">Catat Kartu Pertama di Mesin</button>' +
+            '<button type="button" class="control-pill-btn" id="btn-empty-restore">Muat Contoh Deck C #054</button>' +
+            '</div>';
+          byId('btn-empty-start-log').addEventListener('click', function () {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+            switchView('logger');
+          });
+          byId('btn-empty-restore').addEventListener('click', function () {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+          });
+        } else if (state.uiState === 'loading') {
+          stage.className = 'state-banner-panel';
+          stage.innerHTML =
+            '<span class="state-tag">MEMUAT DATA KONSOL</span>' +
+            '<h2 class="state-headline">Memuat urutan 600 slot dan katalog resmi Bandai (' + verObj.label + ')...</h2>' +
+            '<p class="state-body">Menyiapkan peta Deck A sampai Deck D beserta status kepemilikan binder dari penyimpanan peramban.</p>' +
+            '<div class="loading-bars" aria-hidden="true">' +
+            '<div class="loading-bar-item"><div class="loading-line" style="width:65%"></div><div class="loading-line" style="width:42%"></div></div>' +
+            '<div class="loading-bar-item"><div class="loading-line" style="width:78%"></div><div class="loading-line" style="width:50%"></div></div>' +
+            '<div class="loading-bar-item"><div class="loading-line" style="width:58%"></div><div class="loading-line" style="width:36%"></div></div>' +
+            '</div>' +
+            '<div><button type="button" class="control-pill-btn" id="btn-loading-finish">Tampilkan Hasil Sekarang</button></div>';
+          byId('btn-loading-finish').addEventListener('click', function () {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+          });
+        } else if (state.uiState === 'mismatch') {
+          stage.className = 'state-banner-panel state-banner-panel--mismatch';
+          stage.innerHTML =
+            '<span class="state-tag">PERINGATAN URUTAN MESIN</span>' +
+            '<h2 class="state-headline">Cie, kartunya diacak pegawai Timezone.</h2>' +
+            '<p class="state-body">Kartu yang baru keluar tidak cocok dengan jalur urutan resmi ' + verObj.label + ' mana pun (baik arah maju #001 ke #150 maupun arah terbalik). Kemungkinan tumpukan kartu di dalam mesin ini baru diisi ulang secara acak oleh petugas arena.</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+            '<button type="button" class="primary-action-btn" id="btn-mismatch-field">Buka Log Lapangan Tanpa Sequence</button>' +
+            '<button type="button" class="control-pill-btn" id="btn-mismatch-reset">Ulangi Pencatatan dari Awal</button>' +
+            '</div>';
+          byId('btn-mismatch-field').addEventListener('click', function () {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+            switchView('logger');
+          });
+          byId('btn-mismatch-reset').addEventListener('click', function () {
+            state.seqIndex = 1;
+            state.uiState = 'normal';
+            renderUiStateBanner();
+            renderArenaView();
+            showToast('Urutan mesin diatur ulang ke posisi awal Deck C #054.');
+          });
+        }
+      }
+
+      /* Render Active Version Chrome + Arena View */
+      function renderArenaView() {
+        var ver = getVersionObj(state.activeVersion);
+        byId('active-version-heading').textContent = ver.label;
+
+        /* Update Right Rail & Mobile Quick Pills */
+        document.querySelectorAll('[data-rail-ver]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-rail-ver') === state.activeVersion ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-ver-quick]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-ver-quick') === state.activeVersion ? 'true' : 'false');
+        });
+
+        /* Determine Hero Boss Card for Active Version */
+        var heroCard = getCardByCode(ver.heroCode, state.activeVersion);
+        if (state.activeVersion === 'v4' && state.targetedPrizeCode) {
+          heroCard = getCardByCode(state.targetedPrizeCode, 'v4') || heroCard;
+        }
+
+        var currentStep = V4_DECK_C_PATH[state.seqIndex] || V4_DECK_C_PATH[1];
+        var nextStep = V4_DECK_C_PATH[Math.min(V4_DECK_C_PATH.length - 1, state.seqIndex + 1)];
+        var remain = Math.max(0, 57 - currentStep.slot);
+
+        if (ver.hasSequence) {
+          byId('active-version-sub').textContent = ver.note + ' · Posisi Mesin Terkunci di Deck C #' + String(currentStep.slot).padStart(3, '0');
+        } else {
+          var dropsList = state.fieldDrops[ver.id] || [];
+          byId('active-version-sub').textContent = ver.note + ' · ' + dropsList.length + ' drop tercatat di sesi ini';
+        }
+
+        /* Hero Banner Content */
+        byId('hero-kicker-badge').textContent = 'Incaran Utama · ' + heroCard.rarity + ' Rare';
+        byId('hero-slot-chip').textContent = heroCard.slotText;
+        byId('hero-stat-chip').textContent = heroCard.statText.split('·')[0].trim();
+        byId('hero-card-title').textContent = heroCard.code + ' ' + heroCard.name;
+        byId('hero-popout-tag').textContent = heroCard.rarity + ' · ' + heroCard.code;
+
+        var popImg = byId('hero-popout-img');
+        popImg.dataset.fallbackApplied = '0';
+        popImg.dataset.code = heroCard.code;
+        popImg.dataset.name = heroCard.name;
+        popImg.dataset.rarity = heroCard.rarity;
+        popImg.dataset.category = heroCard.category;
+        popImg.dataset.gtp = heroCard.gtp;
+        popImg.alt = 'Kartu ' + heroCard.category + ' ' + heroCard.code + ' ' + heroCard.name;
+        popImg.src = cardImageSrc(heroCard);
+        byId('btn-hero-popout').setAttribute('aria-label', 'Periksa detail kartu ' + heroCard.code + ' ' + heroCard.name);
+
+        if (state.activeVersion === 'v4' && heroCard.code === 'A061') {
+          if (remain === 0) {
+            byId('hero-card-desc').textContent = 'Target tercapai di slot #057! A061 Siegfried Ultra Rare keluar pada koin ini. Ketuk kartu untuk menyimpannya ke Binder.';
+            byId('hero-cta-label').textContent = 'Ulangi Simulasi (#054 ke #057)';
+          } else {
+            byId('hero-card-desc').textContent = 'Posisi mesin terdeteksi di Deck C #' + String(currentStep.slot).padStart(3, '0') + ' (' + currentStep.name + '). Tinggal ' + remain + ' koin lagi menuju A061 Siegfried Ultra Rare di slot #057.';
+            byId('hero-cta-label').textContent = 'Maju 1 Koin (#' + String(currentStep.slot).padStart(3, '0') + ' ke #' + String(nextStep.slot).padStart(3, '0') + ')';
+          }
+        } else if (ver.hasSequence) {
+          byId('hero-card-desc').textContent = heroCard.desc + ' Terletak pada ' + heroCard.slotText + ' dalam tabel urutan 4x150 ' + ver.label + '.';
+          byId('hero-cta-label').textContent = 'Maju 1 Slot Urutan Mesin';
+        } else {
+          byId('hero-card-desc').textContent = heroCard.desc + ' Versi ini memakai Log Lapangan Tanpa Sequence dan Binder Koleksi penuh.';
+          byId('hero-cta-label').textContent = 'Buka Log Lapangan ' + ver.badge;
+        }
+
+        /* Top-Right 3 Mahogany Trio Capsules */
+        var trioUl = byId('trio-capsule-list');
+        trioUl.innerHTML = '';
+        state.activeTrioIds.forEach(function (cid) {
+          var c = getCardById(cid);
+          var tax = taxBadgeInfo(c.gtp);
+          var ownLabel = c.owned ? 'Sudah punya' : c.slotText;
+          var li = document.createElement('li');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'trio-capsule';
+          btn.setAttribute('data-inspect-id', c.id);
+          btn.innerHTML =
+            '<img class="trio-thumb" src="' + cardImageSrc(c) + '" alt="Kartu ' + c.code + ' ' + c.name + '" width="46" height="62" data-code="' + c.code + '" data-name="' + c.name + '" data-rarity="' + c.rarity + '" data-category="' + c.category + '" data-gtp="' + c.gtp + '">' +
+            '<div class="trio-meta">' +
+              '<div class="trio-title-row"><span class="trio-code">' + c.code + '</span><span class="trio-name">' + c.name + '</span></div>' +
+              '<div class="trio-sub"><span class="tax-badge ' + tax.cls + '">' + tax.label + '</span><span>' + c.category + ' · ' + ownLabel + '</span></div>' +
+            '</div>' +
+            '<span class="trio-chevron" aria-hidden="true">&gt;</span>';
+          var imgEl = btn.querySelector('img');
+          imgEl.addEventListener('error', function () { window.akFallbackImg(imgEl); });
+          btn.addEventListener('click', function () { openCardModal(c.id); });
+          li.appendChild(btn);
+          trioUl.appendChild(li);
+        });
+
+        /* Tilted Prize Cards Pair */
+        var pair = PRIZE_PAIRS[state.prizePairIdx % PRIZE_PAIRS.length];
+        [pair[0], pair[1]].forEach(function (cardId, idx) {
+          var num = idx + 1;
+          var pc = getCardById(cardId);
+          byId('prize-' + num + '-pill').textContent = pc.rarity + ' · ' + pc.code;
+          byId('prize-' + num + '-title').textContent = pc.code + ' ' + pc.name;
+          byId('prize-' + num + '-desc').textContent = pc.desc;
+          var pImg = byId('prize-' + num + '-img');
+          pImg.dataset.fallbackApplied = '0';
+          pImg.dataset.code = pc.code;
+          pImg.dataset.name = pc.name;
+          pImg.dataset.rarity = pc.rarity;
+          pImg.dataset.category = pc.category;
+          pImg.dataset.gtp = pc.gtp;
+          pImg.alt = 'Kartu ' + pc.code + ' ' + pc.name;
+          pImg.src = cardImageSrc(pc);
+
+          var tBtn = byId('btn-target-prize-' + num);
+          var isTargeted = state.targetedPrizeCode === pc.code && state.activeVersion === 'v4';
+          tBtn.setAttribute('aria-pressed', isTargeted ? 'true' : 'false');
+          tBtn.textContent = isTargeted ? 'Sedang Diincar' : 'Incar Kartu';
+          tBtn.onclick = function () {
+            state.activeVersion = 'v4';
+            state.targetedPrizeCode = isTargeted ? 'A061' : pc.code;
+            renderArenaView();
+            showToast(state.targetedPrizeCode === pc.code ? (pc.code + ' ' + pc.name + ' dipasang ke sorotan Hero.') : 'Sorotan Hero kembali ke A061 Siegfried.');
+          };
+        });
+
+        /* Bottom Live Sequence Progress Bar */
+        if (ver.hasSequence) {
+          var pctFill = Math.min(100, Math.round(((state.seqIndex + 1) / V4_DECK_C_PATH.length) * 100));
+          byId('seq-wave-fill').style.width = pctFill + '%';
+          byId('seq-badge-top').textContent = 'DECK C';
+          byId('seq-badge-slot').textContent = '#' + String(currentStep.slot).padStart(3, '0');
+          byId('seq-route-title').textContent = currentStep.code + ' ' + currentStep.name + ' menuju A061 Siegfried';
+          byId('seq-route-steps').textContent = '#054 -> #055 -> #056 -> #057 (Aktif: #' + String(currentStep.slot).padStart(3, '0') + ')';
+          byId('seq-remain-coins').textContent = remain === 0 ? 'Sudah keluar!' : (remain + ' koin lagi');
+          byId('seq-remain-sub').textContent = 'Slot #' + String(currentStep.slot).padStart(3, '0') + ' dari #057';
+        } else {
+          var vDrops = state.fieldDrops[ver.id] || ['Belum ada drop'];
+          byId('seq-wave-fill').style.width = Math.min(100, vDrops.length * 25) + '%';
+          byId('seq-badge-top').textContent = ver.badge + ' LOG';
+          byId('seq-badge-slot').textContent = '#' + String(vDrops.length).padStart(3, '0');
+          byId('seq-route-title').textContent = 'Mode Catat Lapangan ' + ver.label;
+          byId('seq-route-steps').textContent = vDrops.slice(-3).map(function (_, i) { return '#00' + (i + 1); }).join(' -> ') + ' (' + vDrops[vDrops.length - 1] + ')';
+          byId('seq-remain-coins').textContent = vDrops.length + ' kartu dicatat';
+          byId('seq-remain-sub').textContent = 'Ketuk tombol main untuk tambah log';
+        }
+
+        /* Multi-Petal Glowing Aurora Radial Collection Ring */
+        var stats = computeVersionStats(state.activeVersion);
+        byId('aurora-ver-label').textContent = ver.label;
+        byId('aurora-ratio-text').textContent = stats.owned + ' / ' + stats.total;
+        byId('aurora-pct-text').textContent = stats.pct + '% lengkap';
+        byId('stat-animal-count').textContent = stats.animalOwned + '/' + stats.animalTotal;
+        byId('stat-strong-count').textContent = stats.strongOwned + '/' + stats.strongTotal;
+        byId('stat-miracle-count').textContent = stats.miracleOwned + '/' + stats.miracleTotal;
+
+        var circumference = 502.65;
+        var offset = circumference - (circumference * Math.min(1, stats.owned / Math.max(1, stats.total)));
+        var arc = byId('aurora-progress-circle');
+        if (arc) arc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      }
+
+      /* Render View 2: Rekomendasi Deck G-T-P & Juara Turnamen */
+      function renderDecksView() {
+        var grid = byId('deck-recommendations-grid');
+        var list = RECOMMENDED_DECKS[state.activeDeckTab] || RECOMMENDED_DECKS.tournament;
+        grid.innerHTML = '';
+
+        document.querySelectorAll('[data-deck-tab]').forEach(function (tab) {
+          var active = tab.getAttribute('data-deck-tab') === state.activeDeckTab;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) grid.setAttribute('aria-labelledby', tab.id);
+        });
+
+        list.forEach(function (deck) {
+          var cards = deck.cards.map(getCardById);
+          var ownedCount = cards.filter(function (c) { return c.owned; }).length;
+          var artHtml = cards.map(function (c) {
+            var verObj = getVersionObj(c.ver);
+            var tax = taxBadgeInfo(c.gtp);
+            return (
+              '<div class="deck-mini-slot">' +
+                '<img src="' + cardImageSrc(c) + '" alt="Kartu ' + c.code + ' ' + c.name + '" width="120" height="172" loading="lazy" data-code="' + c.code + '" data-name="' + c.name + '" data-rarity="' + c.rarity + '" data-category="' + c.category + '" data-gtp="' + c.gtp + '">' +
+                '<span class="deck-mini-code">' + verObj.badge + ' · ' + c.code + '</span>' +
+                '<span class="deck-mini-name">' + c.name + '</span>' +
+                '<span class="tax-badge ' + tax.cls + '">' + tax.label + '</span>' +
+              '</div>'
+            );
+          }).join('');
+
+          var article = document.createElement('article');
+          article.className = 'deck-combo-card';
+          article.innerHTML =
+            '<div>' +
+              '<div class="deck-combo-top">' +
+                '<span class="tax-badge ' + deck.gtpClass + '">' + deck.gtpLabel + '</span>' +
+                '<span class="dark-chip">' + ownedCount + '/3 di Binder</span>' +
+              '</div>' +
+              '<h3 class="deck-combo-title">' + deck.title + '</h3>' +
+            '</div>' +
+            '<div class="deck-cards-strip">' + artHtml + '</div>' +
+            '<p class="deck-notes">' + deck.strategy + '</p>' +
+            '<button type="button" class="primary-action-btn">Pasang ke Trio Konsol</button>';
+
+          article.querySelectorAll('img').forEach(function (imgEl) {
+            imgEl.addEventListener('error', function () { window.akFallbackImg(imgEl); });
+          });
+
+          article.querySelector('button').addEventListener('click', function () {
+            state.activeTrioIds = deck.cards.slice();
+            renderArenaView();
+            switchView('arena');
+            showToast('Trio "' + deck.title + '" dipasang ke Arena Konsol.');
+          });
+
+          grid.appendChild(article);
+        });
+      }
+
+      /* Render View 3: Log Lapangan Tanpa Sequence (Ver. 5 Singapura & Ver. 1-2) */
+      function renderLoggerView() {
+        var verId = state.loggerVersion;
+        var verObj = getVersionObj(verId);
+        byId('logger-ver-badge').textContent = verObj.label;
+
+        document.querySelectorAll('[data-logger-ver]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-logger-ver') === verId ? 'true' : 'false');
+        });
+
+        var drops = state.fieldDrops[verId] || [];
+        var chainBox = byId('drop-chain-container');
+        chainBox.innerHTML = '';
+
+        if (drops.length === 0) {
+          chainBox.innerHTML = '<span class="header-sub">Belum ada kartu keluar yang dicatat pada sesi ' + verObj.label + '. Ketik atau ketuk kartu di bawah untuk memulai #001.</span>';
+        } else {
+          drops.forEach(function (entry, idx) {
+            if (idx > 0) {
+              var arrow = document.createElement('span');
+              arrow.className = 'drop-arrow';
+              arrow.setAttribute('aria-hidden', 'true');
+              arrow.textContent = '->';
+              chainBox.appendChild(arrow);
+            }
+            var node = document.createElement('div');
+            node.className = 'drop-node';
+            node.innerHTML =
+              '<span class="drop-seq-num">#' + String(idx + 1).padStart(3, '0') + '</span>' +
+              '<strong style="font-size:0.84rem;">' + entry + '</strong>';
+            chainBox.appendChild(node);
+          });
+        }
+
+        /* Quick-tap card buttons for active logger version */
+        var quickBox = byId('logger-quick-cards');
+        quickBox.innerHTML = '';
+        var pool = CARDS.filter(function (c) { return c.ver === verId; });
+        pool.forEach(function (c) {
+          var tax = taxBadgeInfo(c.gtp);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-card-btn';
+          btn.innerHTML =
+            '<span class="deck-mini-code">' + c.code + ' · ' + c.category + '</span>' +
+            '<strong style="font-size:0.83rem;">' + c.name + '</strong>' +
+            '<span class="tax-badge ' + tax.cls + '" style="align-self:flex-start;margin-top:2px;">' + tax.label + '</span>';
+          btn.addEventListener('click', function () {
+            if (!state.fieldDrops[verId]) state.fieldDrops[verId] = [];
+            state.fieldDrops[verId].push(c.code + ' ' + c.name);
+            c.owned = true;
+            state.activeVersion = verId;
+            renderLoggerView();
+            renderArenaView();
+            showToast('Drop #' + String(state.fieldDrops[verId].length).padStart(3, '0') + ' (' + c.code + ' ' + c.name + ') dicatat & masuk Binder.');
+          });
+          quickBox.appendChild(btn);
+        });
+      }
+
+      /* Render View 4: Binder Koleksi 20 Versi */
+      function populateBinderVersionSelect() {
+        var sel = byId('binder-version-select');
+        sel.innerHTML = '';
+        var groups = [
+          { era: 'plus', label: 'Animal Kaiser Plus+ (Ver. 1 sampai Ver. 6)' },
+          { era: 'classic', label: 'Animal Kaiser Klasik (Ver. 1 sampai Ver. 6)' },
+          { era: 'evo', label: 'Animal Kaiser Evolution (Evo 1 sampai Evo 8 DX)' }
+        ];
+        groups.forEach(function (g) {
+          var optgroup = document.createElement('optgroup');
+          optgroup.label = g.label;
+          VERSIONS.filter(function (v) { return v.era === g.era; }).forEach(function (v) {
+            var opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = v.label + ' (' + v.note + ')';
+            optgroup.appendChild(opt);
+          });
+          sel.appendChild(optgroup);
+        });
+        sel.value = state.binderFilter.version;
+      }
+
+      function renderBinderView() {
+        var verId = state.binderFilter.version;
+        var verObj = getVersionObj(verId);
+        byId('binder-version-select').value = verId;
+        byId('binder-cat-select').value = state.binderFilter.category;
+        byId('binder-own-select').value = state.binderFilter.ownership;
+
+        var query = state.binderFilter.query.trim().toLowerCase();
+        var filtered = CARDS.filter(function (c) {
+          if (c.ver !== verId) return false;
+          if (state.binderFilter.category !== 'ALL' && c.category !== state.binderFilter.category) return false;
+          if (state.binderFilter.ownership === 'OWNED' && !c.owned) return false;
+          if (state.binderFilter.ownership === 'MISSING' && c.owned) return false;
+          if (query) {
+            var hay = (c.code + ' ' + c.name + ' ' + c.category + ' ' + c.gtp).toLowerCase();
+            if (hay.indexOf(query) === -1) return false;
+          }
+          return true;
+        });
+
+        var stats = computeVersionStats(verId);
+        byId('binder-summary-lead').textContent =
+          verObj.label + ': ' + stats.owned + ' dari ' + stats.total + ' kartu terkumpul (' + stats.pct + '%). Menampilkan ' + filtered.length + ' kartu unggulan yang cocok dengan filter.';
+
+        var grid = byId('binder-cards-grid');
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          grid.innerHTML =
+            '<div class="state-banner-panel" style="grid-column: 1 / -1;">' +
+              '<span class="state-tag">FILTER KOSONG</span>' +
+              '<h3 class="section-h2">Tidak ada kartu yang cocok dengan saringan saat ini</h3>' +
+              '<p class="header-sub">Coba hapus kata pencarian atau kembalikan filter kategori ke Semua Kategori.</p>' +
+              '<div><button type="button" class="control-pill-btn" id="btn-empty-filter-reset">Tampilkan Semua Kartu ' + verObj.badge + '</button></div>' +
+            '</div>';
+          byId('btn-empty-filter-reset').addEventListener('click', function () {
+            state.binderFilter.category = 'ALL';
+            state.binderFilter.ownership = 'ALL';
+            state.binderFilter.query = '';
+            byId('global-card-search').value = '';
+            renderBinderView();
+          });
+          return;
+        }
+
+        filtered.forEach(function (c) {
+          var tax = taxBadgeInfo(c.gtp);
+          var cardEl = document.createElement('article');
+          cardEl.className = 'binder-card';
+          cardEl.setAttribute('data-owned', c.owned ? 'true' : 'false');
+
+          cardEl.innerHTML =
+            '<div>' +
+              '<button type="button" class="binder-card-img-btn" aria-label="Lihat rincian kartu ' + c.code + ' ' + c.name + '">' +
+                '<img src="' + cardImageSrc(c) + '" alt="Kartu ' + c.code + ' ' + c.name + '" width="180" height="258" loading="lazy" data-code="' + c.code + '" data-name="' + c.name + '" data-rarity="' + c.rarity + '" data-category="' + c.category + '" data-gtp="' + c.gtp + '">' +
+              '</button>' +
+              '<div class="binder-meta" style="margin-top:8px;">' +
+                '<div class="binder-code-row">' +
+                  '<span class="binder-code">' + c.code + ' · ' + c.rarity + '</span>' +
+                  '<span class="tax-badge ' + tax.cls + '">' + c.gtp + '</span>' +
+                '</div>' +
+                '<h3 class="binder-name">' + c.name + '</h3>' +
+                '<span class="binder-loc">' + c.slotText + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="own-toggle-btn" aria-pressed="' + (c.owned ? 'true' : 'false') + '">' +
+              (c.owned ? 'Sudah Punya' : 'Belum Punya (+ Simpan)') +
+            '</button>';
+
+          var imgEl = cardEl.querySelector('img');
+          imgEl.addEventListener('error', function () { window.akFallbackImg(imgEl); });
+          cardEl.querySelector('.binder-card-img-btn').addEventListener('click', function () {
+            openCardModal(c.id);
+          });
+
+          var ownBtn = cardEl.querySelector('.own-toggle-btn');
+          ownBtn.addEventListener('click', function () {
+            c.owned = !c.owned;
+            state.activeVersion = verId;
+            renderBinderView();
+            renderArenaView();
+            showToast(c.code + ' ' + c.name + (c.owned ? ' ditandai Sudah Punya.' : ' dihapus dari daftar Sudah Punya.'));
+          });
+
+          grid.appendChild(cardEl);
+        });
+      }
+
+      /* Active Version Switcher (from Right Rail, Mobile Pills, or 20-Version Modal) */
+      function selectVersion(verId) {
+        state.activeVersion = verId;
+        state.binderFilter.version = verId;
+        var verObj = getVersionObj(verId);
+        if (!verObj.hasSequence) {
+          state.loggerVersion = verId;
+          if (!state.fieldDrops[verId]) {
+            var sample = CARDS.filter(function (c) { return c.ver === verId; })[0];
+            state.fieldDrops[verId] = sample ? [sample.code + ' ' + sample.name] : [];
+          }
+        }
+        renderArenaView();
+        if (state.activeView === 'binder') renderBinderView();
+        if (state.activeView === 'logger') renderLoggerView();
+        showToast('Konsol beralih ke ' + verObj.label + ' (' + verObj.note + ').');
+      }
+
+      /* Modals: Card Detail & All 20 Versions (Accessible Escape + Focus Restore) */
+      function openModal(modalId) {
+        state.lastFocusEl = document.activeElement;
+        var modal = byId(modalId);
+        if (!modal) return;
+        modal.hidden = false;
+        var closeBtn = modal.querySelector('[data-close-modal]');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeModal(modalId) {
+        var modal = byId(modalId);
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        if (state.lastFocusEl && typeof state.lastFocusEl.focus === 'function') {
+          state.lastFocusEl.focus();
+        }
+      }
+
+      function openCardModal(cardId) {
+        var c = getCardById(cardId);
+        var verObj = getVersionObj(c.ver);
+        var tax = taxBadgeInfo(c.gtp);
+        byId('modal-card-rarity').textContent = verObj.label + ' · ' + c.rarity + ' RARE';
+        byId('modal-card-title').textContent = c.code + ' ' + c.name;
+
+        var mImg = byId('modal-card-img');
+        mImg.dataset.fallbackApplied = '0';
+        mImg.dataset.code = c.code;
+        mImg.dataset.name = c.name;
+        mImg.dataset.rarity = c.rarity;
+        mImg.dataset.category = c.category;
+        mImg.dataset.gtp = c.gtp;
+        mImg.alt = 'Kartu ' + c.code + ' ' + c.name;
+        mImg.src = cardImageSrc(c);
+
+        byId('modal-card-badges').innerHTML =
+          '<span class="tax-badge ' + tax.cls + '">' + tax.label + '</span>' +
+          '<span class="dark-chip">' + c.category + '</span>' +
+          '<span class="dark-chip">' + c.statText + '</span>';
+        byId('modal-card-notes').textContent = c.desc;
+        byId('modal-card-slot').textContent = 'Lokasi: ' + c.slotText;
+
+        var ownBtn = byId('modal-card-own-btn');
+        function syncModalOwnBtn() {
+          ownBtn.setAttribute('aria-pressed', c.owned ? 'true' : 'false');
+          ownBtn.textContent = c.owned ? 'Sudah Punya di Binder' : 'Belum Punya (+ Simpan ke Binder)';
+        }
+        syncModalOwnBtn();
+        ownBtn.onclick = function () {
+          c.owned = !c.owned;
+          syncModalOwnBtn();
+          renderArenaView();
+          if (state.activeView === 'binder') renderBinderView();
+          showToast(c.code + ' ' + c.name + (c.owned ? ' disimpan ke Binder.' : ' dihapus dari Binder.'));
+        };
+
+        openModal('modal-card-detail');
+      }
+
+      function renderAllVersionsModal() {
+        var container = byId('modal-versions-body');
+        container.innerHTML = '';
+        var eras = [
+          { key: 'plus', title: 'Era 1: Animal Kaiser Plus+ (Ver. 1 sampai Ver. 6, termasuk Ver. 5 Singapura)' },
+          { key: 'classic', title: 'Era 2: Animal Kaiser Klasik (Ver. 1 sampai Ver. 6)' },
+          { key: 'evo', title: 'Era 3: Animal Kaiser Evolution (Evo 1 sampai Evo 8 DX)' }
+        ];
+        eras.forEach(function (era) {
+          var block = document.createElement('div');
+          var h3 = document.createElement('h3');
+          h3.className = 'section-h2';
+          h3.style.marginBottom = '8px';
+          h3.textContent = era.title;
+          block.appendChild(h3);
+
+          var grid = document.createElement('div');
+          grid.className = 'era-modal-grid';
+          VERSIONS.filter(function (v) { return v.era === era.key; }).forEach(function (v) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'state-btn';
+            btn.style.textAlign = 'left';
+            btn.setAttribute('aria-pressed', state.activeVersion === v.id ? 'true' : 'false');
+            btn.innerHTML = '<strong>' + v.badge + '</strong> · ' + v.label;
+            btn.addEventListener('click', function () {
+              selectVersion(v.id);
+              closeModal('modal-all-versions');
+            });
+            grid.appendChild(btn);
+          });
+          block.appendChild(grid);
+          container.appendChild(block);
+        });
+      }
+
+      /* Wire Up All Interactive Controls */
+      function initEvents() {
+        applyTheme(state.theme);
+
+        byId('btn-theme-toggle').addEventListener('click', function () {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+
+        byId('btn-brand-home').addEventListener('click', function () {
+          state.uiState = 'normal';
+          renderUiStateBanner();
+          switchView('arena');
+        });
+
+        document.querySelectorAll('[data-nav-view]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+            switchView(btn.getAttribute('data-nav-view'));
+          });
+        });
+
+        byId('btn-quick-drop').addEventListener('click', function () {
+          state.uiState = 'normal';
+          renderUiStateBanner();
+          switchView('logger');
+          byId('drop-card-input').focus();
+        });
+
+        document.querySelectorAll('[data-ui-state]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.uiState = btn.getAttribute('data-ui-state');
+            renderUiStateBanner();
+          });
+        });
+
+        /* Right Rail & Mobile Quick Version Capsules */
+        document.querySelectorAll('[data-rail-ver]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectVersion(btn.getAttribute('data-rail-ver'));
+          });
+        });
+        document.querySelectorAll('[data-ver-quick]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectVersion(btn.getAttribute('data-ver-quick'));
+          });
+        });
+
+        /* Open 20-Version Picker Modal */
+        ['btn-open-all-versions', 'btn-open-versions-mobile', 'btn-binder-pick-20'].forEach(function (id) {
+          var el = byId(id);
+          if (el) {
+            el.addEventListener('click', function () {
+              renderAllVersionsModal();
+              openModal('modal-all-versions');
+            });
+          }
+        });
+
+        /* Close Modals via Button, Backdrop, or Escape */
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            closeModal(btn.getAttribute('data-close-modal'));
+          });
+        });
+        ['modal-all-versions', 'modal-card-detail'].forEach(function (mid) {
+          var backdrop = byId(mid);
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) closeModal(mid);
+          });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeModal('modal-card-detail');
+            closeModal('modal-all-versions');
+          }
+        });
+
+        /* Hero Pop-Out & Advance Slot */
+        byId('btn-hero-popout').addEventListener('click', function () {
+          var ver = getVersionObj(state.activeVersion);
+          var code = (state.activeVersion === 'v4' && state.targetedPrizeCode) ? state.targetedPrizeCode : ver.heroCode;
+          var heroCard = getCardByCode(code, state.activeVersion);
+          openCardModal(heroCard.id);
+        });
+
+        function advanceMachineStep() {
+          var ver = getVersionObj(state.activeVersion);
+          if (!ver.hasSequence) {
+            switchView('logger');
+            return;
+          }
+          if (state.seqIndex >= V4_DECK_C_PATH.length - 1) {
+            state.seqIndex = 1;
+            showToast('Urutan Deck C diulang kembali ke slot #054.');
+          } else {
+            state.seqIndex += 1;
+            var landed = V4_DECK_C_PATH[state.seqIndex];
+            if (landed.code === 'A061') {
+              showToast('Slot #057 tercapai! A061 Siegfried Ultra Rare keluar dari mesin.');
+            } else {
+              showToast('Mesin maju ke Deck C #' + String(landed.slot).padStart(3, '0') + ' (' + landed.name + ').');
+            }
+          }
+          renderArenaView();
+        }
+
+        byId('btn-hero-advance').addEventListener('click', advanceMachineStep);
+        byId('btn-seq-step').addEventListener('click', advanceMachineStep);
+        byId('btn-seq-reset').addEventListener('click', function () {
+          state.seqIndex = 1;
+          renderArenaView();
+          showToast('Posisi urutan mesin dikembalikan ke Deck C #054.');
+        });
+
+        /* Arena Navigation Shortcuts */
+        byId('btn-goto-decks').addEventListener('click', function () { switchView('decks'); });
+        byId('btn-prize-see-binder').addEventListener('click', function () { switchView('binder'); });
+        byId('btn-aurora-open-binder').addEventListener('click', function () { switchView('binder'); });
+        byId('btn-goto-logger-from-bar').addEventListener('click', function () { switchView('logger'); });
+
+        byId('btn-cycle-prizes').addEventListener('click', function () {
+          state.prizePairIdx = (state.prizePairIdx + 1) % PRIZE_PAIRS.length;
+          renderArenaView();
+        });
+
+        /* Aurora Category Orbs -> Filter Binder directly */
+        document.querySelectorAll('[data-filter-binder-cat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.binderFilter.version = state.activeVersion;
+            state.binderFilter.category = btn.getAttribute('data-filter-binder-cat');
+            switchView('binder');
+          });
+        });
+
+        /* View 2 Deck Tabs (Click + Arrow Keys) */
+        var deckTabs = Array.prototype.slice.call(document.querySelectorAll('[data-deck-tab]'));
+        deckTabs.forEach(function (tab, idx) {
+          tab.addEventListener('click', function () {
+            state.activeDeckTab = tab.getAttribute('data-deck-tab');
+            renderDecksView();
+          });
+          tab.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % deckTabs.length : (idx - 1 + deckTabs.length) % deckTabs.length;
+              deckTabs[nextIdx].focus();
+              state.activeDeckTab = deckTabs[nextIdx].getAttribute('data-deck-tab');
+              renderDecksView();
+            }
+          });
+        });
+
+        /* View 3 Field Drop Logger Controls */
+        document.querySelectorAll('[data-logger-ver]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.loggerVersion = btn.getAttribute('data-logger-ver');
+            state.activeVersion = state.loggerVersion;
+            renderLoggerView();
+            renderArenaView();
+          });
+        });
+
+        byId('quick-code-log-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = byId('drop-card-input');
+          var val = input.value.trim();
+          if (!val) {
+            showToast('Ketik kode atau nama kartu terlebih dahulu sebelum mencatat drop.');
+            input.focus();
+            return;
+          }
+          var vId = state.loggerVersion;
+          if (!state.fieldDrops[vId]) state.fieldDrops[vId] = [];
+          state.fieldDrops[vId].push(val);
+          input.value = '';
+          renderLoggerView();
+          renderArenaView();
+          showToast('Drop #' + String(state.fieldDrops[vId].length).padStart(3, '0') + ' (' + val + ') ditambahkan ke rantai log.');
+        });
+
+        byId('btn-undo-drop').addEventListener('click', function () {
+          var arr = state.fieldDrops[state.loggerVersion] || [];
+          if (arr.length > 0) {
+            arr.pop();
+            renderLoggerView();
+            renderArenaView();
+            showToast('Catatan kartu terakhir dihapus.');
+          }
+        });
+
+        byId('btn-clear-drops').addEventListener('click', function () {
+          state.fieldDrops[state.loggerVersion] = [];
+          renderLoggerView();
+          renderArenaView();
+          showToast('Rantai drop mesin dikosongkan untuk sesi baru.');
+        });
+
+        /* Add New V5 Singapore Card Form */
+        byId('add-v5-card-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var codeEl = byId('v5-code-input');
+          var nameEl = byId('v5-name-input');
+          var rarEl = byId('v5-rarity-select');
+          var catEl = byId('v5-cat-select');
+          var taxEl = byId('v5-tax-select');
+          var fb = byId('v5-form-feedback');
+
+          var rawCode = codeEl.value.trim().toUpperCase();
+          var rawName = nameEl.value.trim();
+
+          if (!rawCode || !rawName) {
+            fb.hidden = false;
+            fb.textContent = 'Mohon isi Kode Kartu dan Nama Resmi Kartu terlebih dahulu agar dapat disimpan ke Binder.';
+            (rawCode ? nameEl : codeEl).focus();
+            return;
+          }
+
+          var targetVer = 'v5';
+          var newCard = {
+            id: 'v5-' + rawCode + '-' + Date.now(),
+            ver: targetVer,
+            code: rawCode,
+            name: rawName,
+            category: catEl.value,
+            rarity: rarEl.value,
+            gtp: taxEl.value,
+            slotText: 'Temuan Lapangan Ver. 5 SG',
+            statText: taxEl.value + ' · Rilis SG',
+            owned: true,
+            desc: 'Kartu temuan lapangan AK+ Ver. 5 Singapura yang ditambahkan langsung oleh pemain.'
+          };
+          CARDS.unshift(newCard);
+
+          if (!state.fieldDrops.v5) state.fieldDrops.v5 = [];
+          state.fieldDrops.v5.push(rawCode + ' ' + rawName);
+          state.loggerVersion = 'v5';
+          state.activeVersion = 'v5';
+          state.binderFilter.version = 'v5';
+
+          codeEl.value = '';
+          nameEl.value = '';
+          fb.hidden = false;
+          fb.textContent = 'Berhasil disimpan: ' + rawCode + ' ' + rawName + ' masuk ke rantai drop Ver. 5 SG dan menambah koleksi Binder.';
+
+          renderLoggerView();
+          renderArenaView();
+          showToast(rawCode + ' ' + rawName + ' ditambahkan ke Ver. 5 Singapura & Binder!');
+        });
+
+        /* View 4 Binder Filters & Global Search */
+        populateBinderVersionSelect();
+        byId('binder-version-select').addEventListener('change', function (e) {
+          state.binderFilter.version = e.target.value;
+          state.activeVersion = e.target.value;
+          renderBinderView();
+          renderArenaView();
+        });
+        byId('binder-cat-select').addEventListener('change', function (e) {
+          state.binderFilter.category = e.target.value;
+          renderBinderView();
+        });
+        byId('binder-own-select').addEventListener('change', function (e) {
+          state.binderFilter.ownership = e.target.value;
+          renderBinderView();
+        });
+        byId('btn-reset-binder-filter').addEventListener('click', function () {
+          state.binderFilter.category = 'ALL';
+          state.binderFilter.ownership = 'ALL';
+          state.binderFilter.query = '';
+          byId('global-card-search').value = '';
+          renderBinderView();
+        });
+
+        byId('global-card-search').addEventListener('input', function (e) {
+          var q = e.target.value;
+          state.binderFilter.query = q;
+          if (q.trim().length > 0 && state.activeView !== 'binder') {
+            state.uiState = 'normal';
+            renderUiStateBanner();
+            switchView('binder');
+          } else if (state.activeView === 'binder') {
+            renderBinderView();
+          }
+        });
+      }
+
+      initEvents();
+      renderArenaView();
+    })();
+  </script>
+</body>
+</html>

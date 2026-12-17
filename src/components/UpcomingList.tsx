@@ -18,7 +18,6 @@ type Item =
 
 const pad3 = (n: number) => String(n).padStart(3, '0')
 
-/** 150 kartu ke depan (sisa deck sekarang + lanjut ke deck isi ulang berikutnya): kartu langka berdiri sendiri, kartu biasa diringkas. */
 function groupUpcoming(engine: Engine, deck: DeckId, currentPosition: number, direction: Direction): Item[] {
   const items: Item[] = []
   let run: Extract<Item, { kind: 'normals' }> | null = null
@@ -46,8 +45,18 @@ function groupUpcoming(engine: Engine, deck: DeckId, currentPosition: number, di
   return items
 }
 
-/** Urutan kartu ke depan lintas isi ulang deck. Kartu langka selalu terlihat dengan gambar resmi, kartu biasa diringkas dan bisa dibuka. */
-export function UpcomingList({ deck, currentPosition, direction, goal }: { deck: DeckId; currentPosition: number; direction: Direction; goal: Goal }) {
+/** Urutan kartu ke depan lintas isi ulang deck. Kartu langka selalu terlihat jelas, kartu biasa diringkas dan bisa dibuka. */
+export function UpcomingList({
+  deck,
+  currentPosition,
+  direction,
+  goal,
+}: {
+  deck: DeckId
+  currentPosition: number
+  direction: Direction
+  goal: Goal
+}) {
   const engine = useEngine()
   const { SEQUENCE_LENGTH, nextDeckOf, bestPicks, goalLabel, isGoalSlot } = engine
   const [allOpen, setAllOpen] = useState(false)
@@ -69,8 +78,10 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
     <section aria-label={`Urutan kartu ke depan mulai dari Deck ${deck}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-black leading-tight lg:text-xl">Urutan ke depan (Deck {deck} → {nextDeck})</h2>
-          <p className="mt-1 text-sm font-medium text-stone-700">
+          <h2 className="vc-font-display text-lg font-bold leading-tight text-[var(--vc-text)] lg:text-xl">
+            Urutan ke depan (Deck {deck} ke {nextDeck})
+          </h2>
+          <p className="mt-1 text-sm font-medium text-[var(--vc-text-muted)]">
             {rareCount} kartu langka dalam {SEQUENCE_LENGTH - 1} kartu berikutnya{direction === -1 ? ', urutan kebalik' : ''}.{' '}
             {goal.kind === 'best' ? 'Kartu terbaik ditandai.' : `Incaranmu (${goalLabel(goal)}) ditandai.`}
           </p>
@@ -82,20 +93,23 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
             setAllOpen((a) => !a)
             setFlipped(new Set())
           }}
-          className="h-11 shrink-0 rounded-lg border-2 border-ink bg-white px-3 text-xs font-black transition-transform active:scale-95"
+          className="min-h-11 shrink-0 rounded-[10px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-xs font-extrabold text-[var(--vc-text)] transition-transform hover:border-[var(--vc-gold)] active:scale-95"
         >
           {allOpen ? 'Ringkas' : 'Buka semua'}
         </button>
       </div>
 
-      <ol className="mt-3">
+      <ol className="mt-3 space-y-1.5">
         {items.map((item, i) => {
           if (item.kind === 'refill') {
             return (
-              <li key={`refill-${i}`} className="my-2 rounded-lg border-2 border-ink bg-arena px-3 py-2 text-center text-xs font-black text-ink">
+              <li
+                key={`refill-${i}`}
+                className="my-2 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 py-2 text-center text-xs font-extrabold text-[var(--vc-cream-ink)]"
+              >
                 {direction === 1
-                  ? `Deck ${item.fromDeck} habis di #${SEQUENCE_LENGTH} · Isi ulang lanjut ke Deck ${item.toDeck} (#${pad3(item.toPos)})`
-                  : `Deck ${item.fromDeck} habis di #001 · Lanjut urutan kebalik ke Deck ${item.toDeck} (#${pad3(item.toPos)})`}
+                  ? `Deck ${item.fromDeck} habis di #${SEQUENCE_LENGTH} • Isi ulang lanjut ke Deck ${item.toDeck} (#${pad3(item.toPos)})`
+                  : `Deck ${item.fromDeck} habis di #001 • Lanjut urutan kebalik ke Deck ${item.toDeck} (#${pad3(item.toPos)})`}
               </li>
             )
           }
@@ -108,18 +122,20 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
             return (
               <li
                 key={`${slot.deck}-${slot.position}`}
-                className="mb-1 flex min-h-12 items-center gap-2 rounded-lg px-2 py-1"
-                style={{ background: r.soft, boxShadow: isTarget ? `inset 4px 0 0 ${r.solid}` : undefined }}
+                className={`vc-dock-surface flex min-h-12 items-center gap-2.5 rounded-[12px] px-2.5 py-1.5 ${
+                  isTarget ? 'ring-2 ring-[var(--vc-gold)]' : ''
+                }`}
+                style={isTarget ? { borderColor: r.solid } : undefined}
               >
-                <span className="w-9 shrink-0 font-mono text-xs font-black" style={{ color: r.ink }}>
-                  +{distance}
-                </span>
-                <CardArt card={slot} className="h-10 w-7 rounded border border-ink object-cover" />
+                <span className="w-9 shrink-0 font-mono text-xs font-black text-[var(--vc-gold)]">+{distance}</span>
+                <CardArt card={slot} className="h-10 w-7 rounded-[5px] border border-[var(--vc-border)] object-cover" />
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-sm leading-tight ${isTarget ? 'font-black' : 'font-bold'}`}>{slot.name}</span>
-                  <span className="block font-mono text-[11px] font-bold text-stone-600">
-                    {otherDeck ? `Deck ${slot.deck} · #${pad3(slot.position)}` : `#${pad3(slot.position)}`}
-                    {isTarget ? ' · INCARAN' : ''}
+                  <span className={`block truncate text-sm leading-tight text-[var(--vc-text)] ${isTarget ? 'font-extrabold' : 'font-bold'}`}>
+                    {slot.name}
+                  </span>
+                  <span className="block font-mono text-[11px] font-bold text-[var(--vc-text-muted)]">
+                    {otherDeck ? `Deck ${slot.deck} • #${pad3(slot.position)}` : `#${pad3(slot.position)}`}
+                    {isTarget ? ' • INCARAN' : ''}
                   </span>
                 </span>
                 <RarityTag rarity={slot.rarity} />
@@ -131,29 +147,32 @@ export function UpcomingList({ deck, currentPosition, direction, goal }: { deck:
           const first = item.rows[0].distance
           const last = item.rows[item.rows.length - 1].distance
           return (
-            <li key={item.key} className="mb-1">
+            <li key={item.key}>
               <button
                 type="button"
                 aria-expanded={open}
                 onClick={() => flip(item.key)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border-2 border-dashed border-stone-300 px-2 text-left text-xs font-bold text-stone-600"
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[11px] border border-dashed border-[var(--vc-border)] px-3 text-left text-xs font-bold text-[var(--vc-text-muted)] hover:border-[var(--vc-gold)] hover:text-[var(--vc-text)]"
               >
                 <span>
                   {item.rows.length} kartu biasa
                   <span className="ml-1.5 font-mono font-medium">{first === last ? `+${first}` : `+${first} sampai +${last}`}</span>
                 </span>
-                <span className="font-black text-ink">{open ? 'Tutup' : 'Lihat'}</span>
+                <span className="font-extrabold text-[var(--vc-text)]">{open ? 'Tutup' : 'Lihat'}</span>
               </button>
               {open && (
-                <ol className="overflow-hidden">
+                <ol className="mt-1 overflow-hidden rounded-[11px] border border-[var(--vc-border)]/50 bg-[var(--vc-surface-soft)]">
                   {item.rows.map(({ slot, distance }) => (
-                    <li key={`${slot.deck}-${slot.position}`} className="flex min-h-10 items-center gap-2 border-b border-stone-100 px-2 text-stone-700">
-                      <span className="w-9 shrink-0 font-mono text-xs font-bold">+{distance}</span>
-                      <span className="w-12 shrink-0 font-mono text-[11px] text-stone-500">
+                    <li
+                      key={`${slot.deck}-${slot.position}`}
+                      className="flex min-h-10 items-center gap-2 border-b border-[var(--vc-border)]/35 px-2.5 text-[var(--vc-text)] last:border-b-0"
+                    >
+                      <span className="w-9 shrink-0 font-mono text-xs font-bold text-[var(--vc-text-muted)]">+{distance}</span>
+                      <span className="w-12 shrink-0 font-mono text-[11px] text-[var(--vc-text-muted)]">
                         {slot.deck !== deck ? `${slot.deck}#${pad3(slot.position)}` : `#${pad3(slot.position)}`}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{slot.name}</span>
-                      <span className="shrink-0 font-mono text-xs font-bold text-stone-500">{slot.code}</span>
+                      <span className="shrink-0 font-mono text-xs font-bold text-[var(--vc-text-muted)]">{slot.code}</span>
                     </li>
                   ))}
                 </ol>

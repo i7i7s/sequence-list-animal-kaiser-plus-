@@ -16,9 +16,21 @@ interface Props {
 }
 
 export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
-  const [tab, setTab] = useState<Tab>(() => (localStorage.getItem('ak4:tab') === 'nama' ? 'nama' : 'kode'))
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      return localStorage.getItem('ak4:tab') === 'nama' ? 'nama' : 'kode'
+    } catch {
+      return 'kode'
+    }
+  })
   const switched = useRef(false)
-  useEffect(() => localStorage.setItem('ak4:tab', tab), [tab])
+  useEffect(() => {
+    try {
+      localStorage.setItem('ak4:tab', tab)
+    } catch {
+      // Abaikan pada mode privat ketat
+    }
+  }, [tab])
 
   const pickWithFx = (code: string) => {
     emitFx({ type: 'pick' })
@@ -26,12 +38,12 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-3 p-4">
+    <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
       <div>
-        <h2 className="text-xl font-black leading-tight">{title}</h2>
-        {hint && <p className="mt-1 text-sm font-medium text-stone-700">{hint}</p>}
+        <h2 className="vc-font-display text-xl font-bold leading-tight text-[var(--vc-text)] sm:text-2xl">{title}</h2>
+        {hint && <p className="mt-1 text-sm font-medium text-[var(--vc-text-muted)]">{hint}</p>}
       </div>
-      <div role="tablist" aria-label="Cara mencatat kartu" className="grid grid-cols-2 gap-1 rounded-xl border-2 border-ink bg-white p-1">
+      <div role="tablist" aria-label="Cara mencatat kartu" className="vc-dock-surface grid grid-cols-2 gap-1.5 rounded-[14px] p-1">
         {(['kode', 'nama'] as const).map((t) => (
           <button
             key={t}
@@ -42,7 +54,11 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
               switched.current = true
               setTab(t)
             }}
-            className={`relative h-11 rounded-lg text-sm font-black transition-colors ${tab === t ? 'bg-ink text-arena' : 'text-ink hover:bg-stone-100'}`}
+            className={`relative min-h-11 rounded-[10px] text-sm font-extrabold transition-colors ${
+              tab === t
+                ? 'bg-[var(--vc-coral)] text-[var(--vc-coral-ink)] shadow-xs'
+                : 'text-[var(--vc-text-muted)] hover:bg-[var(--vc-surface-soft)] hover:text-[var(--vc-text)]'
+            }`}
           >
             {t === 'kode' ? 'Kode kartu' : 'Nama kartu'}
           </button>
@@ -61,7 +77,6 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
   const can = (k: string) => k in LETTERS || (buf !== '' && codes.some((c) => c.startsWith(buf + k)))
   const press = (k: string) => setBuf((b) => (k in LETTERS ? k : b + k))
 
-  // Di laptop, kode bisa langsung diketik: huruf, angka, Backspace, Esc, lalu Enter untuk memilih hasil teratas.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return
@@ -87,14 +102,12 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
         disabled={!on}
         aria-label={letter ? `${k} (${CATEGORY[letter].label})` : k}
         onClick={() => press(k)}
-        className={`h-14 rounded-xl border-2 font-mono text-xl font-black transition-all duration-150 active:scale-90 disabled:cursor-not-allowed ${span}`}
-        style={
-          !on
-            ? { background: '#F5F5F4', color: '#A8A29E', borderColor: '#E7E5E4' }
-            : letter
-              ? { background: CATEGORY[letter].color, color: '#fff', borderColor: '#161412' }
-              : { background: '#fff', color: '#161412', borderColor: '#161412' }
-        }
+        className={`h-14 rounded-[12px] border font-mono text-xl font-black transition-all duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 ${
+          letter
+            ? 'border-white/25 text-white shadow-xs'
+            : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
+        } ${span}`}
+        style={letter ? { background: CATEGORY[letter].color } : undefined}
       >
         {k}
       </button>
@@ -103,22 +116,30 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink bg-stone-100 px-3 py-2">
-        <span className="flex h-9 items-center font-mono text-2xl font-black tracking-[0.25em]" aria-live="polite" aria-label={buf ? `Kode diketik: ${buf}` : 'Belum ada kode'}>
+      <div className="vc-dock-surface flex items-center justify-between gap-2 rounded-[14px] px-3.5 py-2.5">
+        <span
+          className="flex h-9 items-center font-mono text-2xl font-black tracking-[0.25em] text-[var(--vc-text)]"
+          aria-live="polite"
+          aria-label={buf ? `Kode diketik: ${buf}` : 'Belum ada kode'}
+        >
           {buf.split('').map((ch, i) => (
             <span key={i + ch}>{ch}</span>
           ))}
-          <span className="text-stone-400">{'_'.repeat(Math.max(0, 4 - buf.length))}</span>
+          <span className="text-[var(--vc-text-muted)]/45">{'_'.repeat(Math.max(0, 4 - buf.length))}</span>
         </span>
-        <span className="text-xs font-bold text-stone-600">{buf ? `${hits.length} cocok` : 'Contoh: M036'}</span>
+        <span className="text-xs font-bold text-[var(--vc-text-muted)]">{buf ? `${hits.length} cocok` : 'Contoh: M036'}</span>
       </div>
 
       <div className="flex min-h-[7.5rem] flex-col gap-2">
-        {!buf && <p className="text-sm font-medium text-stone-700">Lihat pojok kartu. Ketuk hurufnya dulu (A, S, atau M), lalu angkanya. Tombol abu-abu tidak mungkin dipakai.</p>}
+        {!buf && (
+          <p className="text-sm font-medium leading-relaxed text-[var(--vc-text-muted)]">
+            Lihat pojok kartu. Ketuk hurufnya dulu (A, S, atau M), lalu angkanya. Tombol redup tidak mungkin dipakai di versi ini.
+          </p>
+        )}
         {hits.slice(0, 2).map((code, i) => (
           <CardButton key={code} index={i} card={CARDS[code]} onPick={onPick} likely={likely.has(code)} />
         ))}
-        {hits.length > 2 && <p className="text-xs font-bold text-stone-600">Ada {hits.length - 2} kode lain. Ketuk angka berikutnya.</p>}
+        {hits.length > 2 && <p className="text-xs font-bold text-[var(--vc-text-muted)]">Ada {hits.length - 2} kode lain. Ketuk angka berikutnya.</p>}
       </div>
 
       <div className="mt-auto grid grid-cols-4 gap-2">
@@ -134,11 +155,21 @@ function CodePad({ likely, onPick }: { likely: ReadonlySet<string>; onPick: (cod
         {key('7')}
         {key('8')}
         {key('9')}
-        <button type="button" disabled={!buf} onClick={() => setBuf('')} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black active:scale-95 disabled:border-stone-200 disabled:text-stone-400">
+        <button
+          type="button"
+          disabled={!buf}
+          onClick={() => setBuf('')}
+          className="h-14 rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-sm font-extrabold text-[var(--vc-text)] transition-transform active:scale-95 disabled:opacity-35"
+        >
           Hapus
         </button>
         {key('0', 'col-span-2')}
-        <button type="button" disabled={!buf} onClick={() => setBuf((b) => b.slice(0, -1))} className="h-14 rounded-xl border-2 border-ink bg-stone-200 text-sm font-black active:scale-95 disabled:border-stone-200 disabled:text-stone-400">
+        <button
+          type="button"
+          disabled={!buf}
+          onClick={() => setBuf((b) => b.slice(0, -1))}
+          className="h-14 rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-sm font-extrabold text-[var(--vc-text)] transition-transform active:scale-95 disabled:opacity-35"
+        >
           Mundur
         </button>
       </div>
@@ -152,26 +183,29 @@ function NameSearch({ likely, onPick, autoFocus }: { likely: ReadonlySet<string>
   const results = q.trim() ? searchCards(q, likely) : [...likely].slice(0, 8).map((c) => CARDS[c]).filter(Boolean)
 
   return (
-    <div className="flex flex-1 flex-col gap-2">
+    <div className="flex flex-1 flex-col gap-2.5">
+      <label htmlFor="vc-card-name-search" className="sr-only">
+        Cari kartu lewat nama atau kode
+      </label>
       <input
+        id="vc-card-name-search"
         type="search"
         autoFocus={autoFocus}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && results[0] && onPick(results[0].code)}
-        placeholder="Ketik 2–3 huruf, misalnya pan"
-        aria-label="Cari kartu lewat nama atau kode"
+        placeholder="Ketik 2 atau 3 huruf, misalnya leo atau cobra"
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="done"
-        className="h-13 w-full rounded-xl border-2 border-ink bg-white px-4 text-base font-bold placeholder:font-medium placeholder:text-stone-500"
+        className="h-13 w-full rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-shell-deep)] px-4 text-base font-bold text-[var(--vc-text)] placeholder:font-medium placeholder:text-[var(--vc-text-muted)]/70"
       />
-      <p className="text-xs font-bold text-stone-600" aria-live="polite">
+      <p className="text-xs font-bold text-[var(--vc-text-muted)]" aria-live="polite">
         {q.trim()
           ? results.length
-            ? 'Salah ketik sedikit tidak apa-apa. Ketuk kartu yang cocok.'
+            ? 'Salah ketik sedikit tidak masalah. Ketuk kartu yang cocok.'
             : `Tidak ada kartu "${q.trim()}". Coba kata lain, atau pakai tab Kode kartu.`
           : likely.size
             ? 'Kartu yang mungkin keluar berikutnya:'

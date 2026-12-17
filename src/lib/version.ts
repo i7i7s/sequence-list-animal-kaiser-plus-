@@ -1,33 +1,101 @@
 import { useEffect, useState } from 'react'
 
-export type VersionStatus = 'live' | 'building' | 'upcoming'
+export type VersionStatus = 'live' | 'field' | 'archive'
+export type VersionEra = 'plus' | 'classic' | 'evo'
+
+export interface VersionInfo {
+  readonly id: string
+  readonly label: string
+  readonly shortLabel: string
+  readonly badge: string
+  readonly pip?: string
+  readonly era: VersionEra
+  readonly status: VersionStatus
+  /** True bila tabel urutan mesin 4 x 150 sudah tersedia (AK+ Ver. 3 & Ver. 4). */
+  readonly hasSequence: boolean
+  /** True bila pemain dapat menambahkan kartu baru langsung dari lapangan (misalnya Ver. 5 Singapura). */
+  readonly allowCustomCards: boolean
+  readonly since?: string
+  readonly regionNote?: string
+}
+
+export const ERA_LABELS: Record<VersionEra, { title: string; short: string; subtitle: string }> = {
+  plus: {
+    title: 'Animal Kaiser Plus+',
+    short: 'AK+ Plus',
+    subtitle: 'Seri mesin terbaru 2025 hingga sekarang (termasuk Ver. 5 Singapura)',
+  },
+  classic: {
+    title: 'Animal Kaiser Klasik',
+    short: 'Klasik V1-V6',
+    subtitle: 'Era orisinal Ver. 1 sampai Ver. 6 yang menjadi fondasi kartu Plus+',
+  },
+  evo: {
+    title: 'Animal Kaiser Evolution',
+    short: 'Evo 1-8 DX',
+    subtitle: 'Era Evolution 1 sampai Evolution 8 DX beserta kartu Bos Turnamen',
+  },
+}
 
 /**
- * Versi Animal Kaiser+ dengan jadwal mulai operasi di Asia (termasuk Indonesia), menurut Bandai Namco Amusement.
- * live = sudah bisa dilacak, building = sudah rilis tapi data urutannya belum ada, upcoming = belum rilis.
- * Versi baru (Ver. 7, Evolution, dan seterusnya) cukup ditambah di sini.
+ * Seluruh 20 versi lintas 3 era:
+ * - AK+ Plus: Ver. 1 sampai Ver. 6 (Ver. 3 & Ver. 4 memiliki sequence 4x150; Ver. 5 sudah rilis di Singapura).
+ * - Klasik: Ver. 1 sampai Ver. 6.
+ * - Evolution: Evo 1 sampai Evo 8 DX.
+ * Semua versi membuka penuh Binder Koleksi, Mode Catat Kartu (Sequence / Log Lapangan), dan Rekomendasi Deck.
  */
 export const VERSIONS = [
-  { id: 'v1', label: 'Ver. 1', badge: 'V1', status: 'building', since: 'Februari 2025' },
-  { id: 'v2', label: 'Ver. 2', badge: 'V2', status: 'building', since: 'Juni 2025' },
-  { id: 'v3', label: 'Ver. 3', badge: 'V3', status: 'live', since: 'Desember 2025' },
-  { id: 'v4', label: 'Ver. 4', badge: 'V4', status: 'live', since: 'Juni 2026' },
-  { id: 'v5', label: 'Ver. 5', badge: 'V5', status: 'upcoming', since: undefined },
-  { id: 'v6', label: 'Ver. 6', badge: 'V6', status: 'upcoming', since: undefined },
-] as const satisfies readonly { id: string; label: string; badge: string; status: VersionStatus; since: string | undefined }[]
+  // Era 1: Animal Kaiser Plus+
+  { id: 'v4', label: 'AK+ Ver. 4', shortLabel: 'Ver. 4', badge: 'V4', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Juni 2026', regionNote: '4x150 Sequence Aktif' },
+  { id: 'v3', label: 'AK+ Ver. 3', shortLabel: 'Ver. 3', badge: 'V3', pip: 'SEQ', era: 'plus', status: 'live', hasSequence: true, allowCustomCards: false, since: 'Desember 2025', regionNote: '4x150 Sequence Aktif' },
+  { id: 'v5', label: 'AK+ Ver. 5 SG', shortLabel: 'Ver. 5 SG', badge: 'V5', pip: 'SG', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Desember 2026', regionNote: 'Rilis Singapura • Log Lapangan' },
+  { id: 'v2', label: 'AK+ Ver. 2', shortLabel: 'Ver. 2', badge: 'V2', pip: '79', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Juni 2025', regionNote: '79 Kartu Resmi • Log + Binder' },
+  { id: 'v1', label: 'AK+ Ver. 1', shortLabel: 'Ver. 1', badge: 'V1', pip: '78', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Februari 2025', regionNote: '78 Kartu Resmi • Log + Binder' },
+  { id: 'v6', label: 'AK+ Ver. 6', shortLabel: 'Ver. 6', badge: 'V6', pip: 'NEXT', era: 'plus', status: 'field', hasSequence: false, allowCustomCards: true, since: 'Proyeksi 2027', regionNote: 'Persiapan & Proyeksi Deck' },
+
+  // Era 2: Animal Kaiser Klasik (Ver. 1 - Ver. 6)
+  { id: 'c1', label: 'Klasik Ver. 1', shortLabel: 'Klasik 1', badge: 'C1', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Binder Koleksi & Log Mesin' },
+  { id: 'c2', label: 'Klasik Ver. 2', shortLabel: 'Klasik 2', badge: 'C2', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Binder Koleksi & Log Mesin' },
+  { id: 'c3', label: 'Klasik Ver. 3', shortLabel: 'Klasik 3', badge: 'C3', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Binder Koleksi & Log Mesin' },
+  { id: 'c4', label: 'Klasik Ver. 4', shortLabel: 'Klasik 4', badge: 'C4', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Binder Koleksi & Log Mesin' },
+  { id: 'c5', label: 'Klasik Ver. 5', shortLabel: 'Klasik 5', badge: 'C5', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Debut Siegfried & Scorch' },
+  { id: 'c6', label: 'Klasik Ver. 6', shortLabel: 'Klasik 6', badge: 'C6', era: 'classic', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Klasik', regionNote: 'Debut Master Leo & Death Scorch' },
+
+  // Era 3: Animal Kaiser Evolution (Evo 1 - Evo 8 DX)
+  { id: 'e1', label: 'Evolution 1', shortLabel: 'Evo 1', badge: 'E1', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e2', label: 'Evolution 2', shortLabel: 'Evo 2', badge: 'E2', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e3', label: 'Evolution 3', shortLabel: 'Evo 3', badge: 'E3', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e4', label: 'Evolution 4', shortLabel: 'Evo 4', badge: 'E4', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e5', label: 'Evolution 5', shortLabel: 'Evo 5', badge: 'E5', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e6', label: 'Evolution 6', shortLabel: 'Evo 6', badge: 'E6', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Binder Koleksi & Meta Turnamen' },
+  { id: 'e7', label: 'Evolution 7', shortLabel: 'Evo 7', badge: 'E7', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Era Evolution', regionNote: 'Puncak Bos Galleon & Master' },
+  { id: 'e8', label: 'Evolution 8 DX', shortLabel: 'Evo 8 DX', badge: 'E8', pip: 'DX', era: 'evo', status: 'archive', hasSequence: false, allowCustomCards: true, since: 'Final Evolution', regionNote: 'Armageddon Vertus & Final Set' },
+] as const satisfies readonly VersionInfo[]
 
 export type Version = (typeof VERSIONS)[number]
 export type VersionId = Version['id']
 
-/** Halaman utama: versi yang sudah bisa dilacak. */
 export const MAIN_VERSION: VersionId = 'v4'
 
-export const versionById = (id: VersionId): Version => VERSIONS.find((v) => v.id === id)!
+export const versionById = (id: VersionId): Version => VERSIONS.find((v) => v.id === id) ?? VERSIONS[0]
 
-export const isLive = (id: VersionId): boolean => versionById(id).status === 'live'
+export const versionsByEra = (era: VersionEra): readonly Version[] => VERSIONS.filter((v) => v.era === era)
 
-/** Awalan kunci localStorage per versi. Ver. 4 tetap 'ak4' agar catatan lama tidak hilang. */
-export const storagePrefix = (id: VersionId): string => `ak${id.slice(1)}`
+/** True hanya jika tabel urutan 4x150 tersedia (v3 dan v4). Versi lain memakai Mode Catat Tanpa Sequence. */
+export const hasSequenceData = (id: VersionId): boolean => versionById(id).hasSequence
+
+/** Alias kompatibilitas untuk kode lama yang mengecek ketersediaan sequence 4x150. */
+export const isLive = (id: VersionId): boolean => hasSequenceData(id)
+
+/**
+ * Awalan kunci localStorage per versi.
+ * Penting: v1..v6 tetap menghasilkan 'ak1'..'ak6' agar data lama pengguna (`ak4:history`, `ak4:owned`, `ak3:*`) 100% aman.
+ * Versi klasik memakai 'akc1'..'akc6' dan Evolution memakai 'ake1'..'ake8'.
+ */
+export function storagePrefix(id: VersionId): string {
+  if (id.startsWith('v')) return `ak${id.slice(1)}`
+  return `ak${id}`
+}
 
 function readVersion(): VersionId {
   const hash = window.location.hash.slice(1).toLowerCase()
@@ -35,7 +103,7 @@ function readVersion(): VersionId {
 }
 
 export function useVersion() {
-  const [version, setVersion] = useState(readVersion)
+  const [version, setVersion] = useState<VersionId>(readVersion)
 
   useEffect(() => {
     const sync = () => setVersion(readVersion())
@@ -49,7 +117,7 @@ export function useVersion() {
 
   const go = (id: VersionId) => {
     if (id === version) return
-    window.history.pushState(null, '', id === MAIN_VERSION ? window.location.pathname + window.location.search : `#${id}`)
+    window.history.pushState(null, '', id === MAIN_VERSION ? window.location.pathname + window.location.search : `${window.location.pathname}${window.location.search}#${id}`)
     setVersion(id)
     window.scrollTo({ top: 0 })
   }

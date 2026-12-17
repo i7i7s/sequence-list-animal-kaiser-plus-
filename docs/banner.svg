@@ -1,45 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
   <defs>
-    <pattern id="stripes" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="40" height="40" fill="#FACC15"/>
-      <rect width="20" height="40" fill="#000000" opacity="0.05"/>
-    </pattern>
+    <linearGradient id="vcShell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#43191D"/>
+      <stop offset="100%" stop-color="#280C10"/>
+    </linearGradient>
+    <linearGradient id="vcHero" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C85A53"/>
+      <stop offset="56%" stop-color="#8E3339"/>
+      <stop offset="100%" stop-color="#591B20"/>
+    </linearGradient>
+    <linearGradient id="vcCardUltra" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7F1D1D"/>
+      <stop offset="52%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#2B090C"/>
+    </linearGradient>
   </defs>
-  <rect width="1280" height="640" fill="url(#stripes)"/>
-  <rect x="24" y="24" width="1232" height="592" rx="28" fill="none" stroke="#161412" stroke-width="6"/>
 
-  <!-- Tanda aplikasi -->
-  <g transform="translate(96 96) scale(2.2)">
-    <rect x="2" y="2" width="60" height="60" rx="14" fill="#161412"/>
-    <rect x="15" y="12" width="26" height="38" rx="4" transform="rotate(-10 28 31)" fill="#FACC15"/>
-    <rect x="19" y="17" width="9" height="6" rx="1.5" transform="rotate(-10 28 31)" fill="#161412"/>
-    <path d="M38 44a10 10 0 0 1 10-10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M38 52a18 18 0 0 1 18-18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
-    <circle cx="40" cy="42" r="3.5" fill="#EF4444"/>
+  <!-- Figure-Ground Blush Backdrop -->
+  <rect width="1280" height="640" fill="#F4D5D7"/>
+
+  <!-- Floating Velvet Crimson Console Shell -->
+  <rect x="34" y="34" width="1212" height="572" rx="36" fill="url(#vcShell)" stroke="#843E46" stroke-width="3"/>
+
+  <!-- Left Slim Icon Dock -->
+  <rect x="58" y="62" width="56" height="516" rx="22" fill="#230A0D" stroke="#6E3037" stroke-width="1.5"/>
+  <rect x="68" y="80" width="36" height="36" rx="12" fill="#DC4C4C"/>
+  <circle cx="86" cy="148" r="7" fill="none" stroke="#F3C8CC" stroke-width="2.2"/>
+  <rect x="78" y="186" width="16" height="16" rx="4" fill="none" stroke="#F3C8CC" stroke-width="2.2"/>
+  <circle cx="86" cy="542" r="16" fill="#3B1418" stroke="#DC4C4C" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="86" y="548" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#FFF5F5">+</text>
+
+  <!-- Right 20-Version Capsule Rail -->
+  <rect x="1166" y="62" width="56" height="516" rx="22" fill="#230A0D" stroke="#6E3037" stroke-width="1.5"/>
+  <circle cx="1194" cy="100" r="19" fill="#065F46" stroke="#34D399" stroke-width="2.2"/>
+  <text x="1194" y="105" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#FFFFFF">V4</text>
+  <circle cx="1194" cy="152" r="19" fill="#3B1519" stroke="#DC4C4C" stroke-width="2"/>
+  <text x="1194" y="157" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#FFE4E6">V5</text>
+  <circle cx="1194" cy="204" r="19" fill="#3B1519" stroke="#7E3D44" stroke-width="1.8"/>
+  <text x="1194" y="209" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#FFE4E6">V3</text>
+  <circle cx="1194" cy="256" r="19" fill="#3B1519" stroke="#7E3D44" stroke-width="1.8"/>
+  <text x="1194" y="261" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#FFE4E6">C6</text>
+  <circle cx="1194" cy="308" r="19" fill="#4C1D95" stroke="#C084FC" stroke-width="2"/>
+  <text x="1194" y="313" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="800" fill="#FFFFFF">E8</text>
+
+  <!-- Center Terracotta Hero Card -->
+  <rect x="142" y="104" width="664" height="328" rx="28" fill="url(#vcHero)" stroke="#F3A6A2" stroke-width="2"/>
+  <rect x="174" y="132" width="238" height="34" rx="17" fill="#FFF3D1"/>
+  <text x="293" y="154" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="800" fill="#230A0D">VELVET CRIMSON CONSOLE</text>
+
+  <text x="174" y="222" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="800" fill="#FFFFFF">Animal Kaiser Plus+</text>
+  <text x="174" y="274" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#FFF3D1">Ver. 1 hingga Evolution 8 DX</text>
+  <text x="174" y="320" font-family="'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#FFE8E8">Pelacak Mesin 4x150 • Log Lapangan V5 Singapura</text>
+  <text x="174" y="348" font-family="'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="600" fill="#FFE8E8">1.664 Kartu 20 Versi • 32 Deck Juara Turnamen G-T-P</text>
+
+  <rect x="174" y="372" width="206" height="42" rx="21" fill="#FFFFFF"/>
+  <text x="277" y="399" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="800" fill="#230A0D">Mode Gelap &amp; Terang</text>
+
+  <!-- Pop-Out Siegfried Card Breaking Top Hero Edge -->
+  <g transform="translate(626 62) rotate(5 80 112)">
+    <rect width="154" height="218" rx="16" fill="url(#vcCardUltra)" stroke="#FDE68A" stroke-width="3.5"/>
+    <text x="16" y="28" font-family="Consolas, monospace" font-size="14" font-weight="800" fill="#FDE68A">A061 • ULTRA</text>
+    <rect x="30" y="92" width="94" height="28" rx="14" fill="#1C070A" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="77" y="111" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="800" fill="#FFF3D1">G • T • P</text>
+    <rect x="12" y="170" width="130" height="36" rx="8" fill="#180608"/>
+    <text x="77" y="193" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">Siegfried 8000</text>
   </g>
 
-  <g font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif" fill="#161412">
-    <text x="96" y="330" font-size="78" font-weight="900">AK+ Ver. 4</text>
-    <text x="96" y="410" font-size="58" font-weight="900">Sequence Tracker</text>
-    <text x="96" y="468" font-size="28" font-weight="700">Catat 2 kartu. Lihat kartu berikutnya dan jarak koin</text>
-    <text x="96" y="506" font-size="28" font-weight="700">ke kartu langka incaranmu.</text>
-    <text x="96" y="576" font-size="20" font-weight="600" opacity="0.75">Proyek penggemar · tidak berafiliasi dengan Bandai Namco</text>
+  <!-- Right Multi-Petal Stat Card -->
+  <rect x="832" y="104" width="308" height="328" rx="28" fill="#230A0D" stroke="#843E46" stroke-width="2"/>
+  <text x="986" y="146" text-anchor="middle" font-family="Georgia, serif" font-size="21" font-weight="700" fill="#FFF5F5">Master Binder &amp; Radar</text>
+  <g transform="translate(986 258)">
+    <rect x="-66" y="-66" width="132" height="132" rx="44" fill="none" stroke="#FB7185" stroke-width="8" opacity="0.55" transform="rotate(14)"/>
+    <rect x="-66" y="-66" width="132" height="132" rx="46" fill="none" stroke="#FBBF24" stroke-width="7" opacity="0.58" transform="rotate(44)"/>
+    <rect x="-66" y="-66" width="132" height="132" rx="44" fill="none" stroke="#C084FC" stroke-width="7" opacity="0.52" transform="rotate(72)"/>
+    <circle cx="0" cy="0" r="60" fill="#180608" stroke="#FDE68A" stroke-width="3"/>
+    <text x="0" y="-4" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="800" fill="#FFFFFF">03 Koin</text>
+    <text x="0" y="22" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#FDE68A">DECK C • #057</text>
   </g>
+  <text x="986" y="396" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#F3C8CC">Guts (G) • Tech (T) • Power (P)</text>
 
-  <!-- Kartu contoh: papan skor terkunci -->
-  <g transform="translate(800 150)">
-    <rect x="8" y="8" width="380" height="340" rx="22" fill="#161412"/>
-    <rect width="380" height="340" rx="22" fill="#FFFFFF" stroke="#161412" stroke-width="5"/>
-    <rect x="24" y="24" width="124" height="38" rx="8" fill="#161412" transform="rotate(-3 86 43)"/>
-    <text x="44" y="51" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="900" fill="#FACC15" transform="rotate(-3 86 43)">TERKUNCI</text>
-    <text x="356" y="50" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="19" font-weight="700" fill="#161412">DECK C · 54/150</text>
-    <text x="28" y="118" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="800" fill="#991B1B">Incaran Ultra Rare</text>
-    <text x="28" y="152" font-family="'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="900" fill="#161412">Siegfried</text>
-    <text x="352" y="170" text-anchor="end" font-family="'Segoe UI', system-ui, sans-serif" font-size="96" font-weight="900" fill="#B91C1C">3</text>
-    <text x="352" y="198" text-anchor="end" font-family="'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="900" fill="#161412">KOIN LAGI</text>
-    <rect x="28" y="228" width="324" height="16" rx="8" fill="#FFFFFF" stroke="#161412" stroke-width="3"/>
-    <rect x="28" y="228" width="117" height="16" rx="8" fill="#161412"/>
-    <rect x="28" y="266" width="324" height="52" rx="12" fill="#15803D" stroke="#161412" stroke-width="3"/>
-    <text x="190" y="300" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="21" font-weight="900" fill="#FFFFFF">Sesuai, lanjut (+1 koin)</text>
-  </g>
+  <!-- Bottom Feature Pills Bar -->
+  <rect x="142" y="458" width="998" height="96" rx="24" fill="#230A0D" stroke="#6E3037" stroke-width="1.5"/>
+  <rect x="164" y="482" width="218" height="48" rx="14" fill="#065F46"/>
+  <text x="273" y="512" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="800" fill="#ECFDF5">Guts • Multi Miracle</text>
+  <rect x="402" y="482" width="218" height="48" rx="14" fill="#075985"/>
+  <text x="511" y="512" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="800" fill="#F0F9FF">Tech • Speed Miracle</text>
+  <rect x="640" y="482" width="224" height="48" rx="14" fill="#991B1B"/>
+  <text x="752" y="512" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FEF2F2">Power • Heavy Miracle</text>
+  <text x="1002" y="512" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#FFF3D1">React 19 + Three.js 3D</text>
 </svg>

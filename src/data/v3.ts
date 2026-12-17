@@ -107,7 +107,9 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "name": "Black Hole",
     "code": "M022",
     "category": "MIRACLE",
-    "aliases": [],
+    "aliases": [
+      "M046"
+    ],
     "rarities": [
       "SILVER"
     ]
@@ -180,7 +182,9 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "name": "Crashing Moon",
     "code": "M001",
     "category": "MIRACLE",
-    "aliases": [],
+    "aliases": [
+      "M047"
+    ],
     "rarities": [
       "SILVER"
     ]
@@ -283,7 +287,8 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "code": "M013",
     "category": "MIRACLE",
     "aliases": [
-      "Melon"
+      "Melon",
+      "M037"
     ],
     "rarities": [
       "NORMAL"
@@ -293,7 +298,9 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "name": "Giant Meteor",
     "code": "M017",
     "category": "MIRACLE",
-    "aliases": [],
+    "aliases": [
+      "M048"
+    ],
     "rarities": [
       "BRONZE"
     ]
@@ -429,7 +436,8 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "category": "MIRACLE",
     "aliases": [
       "Ice meteor",
-      "Ice Metor"
+      "Ice Metor",
+      "M049"
     ],
     "rarities": [
       "BRONZE"
@@ -809,7 +817,9 @@ export const CARD_CATALOG: readonly CardCatalogEntry[] = [
     "name": "Swift Blow",
     "code": "S047",
     "category": "STRONG",
-    "aliases": [],
+    "aliases": [
+      "S047E"
+    ],
     "rarities": [
       "SILVER"
     ]
