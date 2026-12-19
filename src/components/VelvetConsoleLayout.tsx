@@ -394,7 +394,7 @@ export function VelvetConsoleLayout({
                     href={PAGE_PATH.home + hash}
                     onClick={linkClick(() => navigate('home'))}
                     aria-label="Beranda Animal Kaiser"
-                    className="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-card)] p-1.5 lg:hidden"
+                    className="hidden size-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--vc-border)] bg-[var(--vc-card)] p-1.5 sm:flex lg:hidden"
                   >
                     <Logo className="size-7 object-contain" />
                   </a>
@@ -405,16 +405,17 @@ export function VelvetConsoleLayout({
                     aria-controls="vc-version-picker-bar"
                     onClick={() => setVersionsBarOpen((o) => !o)}
                     title="Klik untuk membuka atau menyembunyikan daftar versi berurutan (Ver. 1 sampai Evo 8 DX)"
-                    className="flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] px-3 py-1.5 text-left transition-transform active:scale-[0.98]"
+                    className="flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] px-2.5 py-1.5 text-left transition-transform active:scale-[0.98] sm:px-3"
                   >
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--vc-coral)] font-mono text-xs font-extrabold text-[var(--vc-coral-ink)]">
                       {currentVersion.badge}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-extrabold leading-tight text-[var(--vc-text)] sm:text-sm">
-                        {currentVersion.label}
+                      <span className="block truncate text-sm font-extrabold leading-tight text-[var(--vc-text)]">
+                        <span className="sm:hidden">{currentVersion.shortLabel}</span>
+                        <span className="hidden sm:inline">{currentVersion.label}</span>
                       </span>
-                      <span className="block truncate text-[11px] font-semibold leading-tight text-[var(--vc-text-muted)]">
+                      <span className="hidden truncate text-[11px] font-semibold leading-tight text-[var(--vc-text-muted)] sm:block">
                         Ganti versi ({owned.size}/{catalog.length} koleksi)
                       </span>
                     </span>
@@ -430,7 +431,7 @@ export function VelvetConsoleLayout({
                     href={PAGE_PATH.deck + hash}
                     onClick={linkClick(() => navigate('deck'))}
                     title="Klik untuk membuka 2. Catat Mesin"
-                    className={`flex min-h-11 items-center gap-2 rounded-[12px] border px-3 py-1.5 text-xs font-extrabold transition-transform active:scale-[0.98] ${statusPill.tone}`}
+                    className={`hidden min-h-11 items-center gap-2 rounded-[12px] border px-3 py-1.5 text-xs font-extrabold transition-transform active:scale-[0.98] sm:flex ${statusPill.tone}`}
                   >
                     <span className="size-2 shrink-0 rounded-full" style={{ background: statusPill.dot }} aria-hidden="true" />
                     <span className="truncate">{statusPill.label}</span>
@@ -440,43 +441,44 @@ export function VelvetConsoleLayout({
                     <button
                       type="button"
                       onClick={onReset}
-                      className="min-h-11 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95"
+                      className="hidden min-h-11 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] transition-transform active:scale-95 sm:block"
                     >
                       Ulang ({historyCount})
                     </button>
                   )}
                 </div>
 
-                {/* Kanan: Tombol Panduan Tombol + Cari Kartu + Gelap/Terang + Suara */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                {/* Kanan: Tombol Panduan Tombol + Cari Kartu + Gelap/Terang + Suara (ikon saja di ponsel) */}
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                   <button
                     type="button"
                     aria-haspopup="dialog"
                     aria-expanded={guideOpen}
+                    aria-label="Cara pakai dan arti tombol"
                     onClick={() => setGuideOpen(true)}
-                    className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-gold)] bg-[var(--vc-cream)] px-3 text-xs font-extrabold text-[var(--vc-cream-ink)] shadow-xs transition-transform active:scale-95"
+                    className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[11px] border border-[var(--vc-gold)] bg-[var(--vc-cream)] px-2.5 text-xs font-extrabold text-[var(--vc-cream-ink)] shadow-xs transition-transform active:scale-95 sm:px-3"
                   >
                     <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
-                    <span>Cara Pakai &amp; Tombol</span>
+                    <span className="hidden sm:inline">Cara Pakai &amp; Tombol</span>
                   </button>
 
-                  <div ref={searchBoxRef} className="relative">
+                  <div ref={searchBoxRef} className="sm:relative">
                     <button
                       type="button"
                       aria-expanded={searchOpen}
                       aria-label="Cari kartu berdasarkan kode atau nama"
                       onClick={() => setSearchOpen((o) => !o)}
-                      className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-3 text-xs font-extrabold text-[var(--vc-text)] transition-colors hover:border-[var(--vc-gold)]"
+                      className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-2.5 text-xs font-extrabold text-[var(--vc-text)] transition-colors hover:border-[var(--vc-gold)] sm:px-3"
                     >
                       <Search className="size-4 text-[var(--vc-text-muted)]" aria-hidden="true" />
-                      <span>Cari</span>
+                      <span className="hidden sm:inline">Cari</span>
                     </button>
 
                     {searchOpen && (
                       <div
                         role="dialog"
                         aria-label="Pencarian cepat kartu dan halaman"
-                        className="vc-card-surface absolute right-0 top-[calc(100%+0.5rem)] z-40 w-72 rounded-[16px] p-3 sm:w-80"
+                        className="vc-card-surface fixed inset-x-3 top-[4.5rem] z-40 max-h-[70dvh] overflow-y-auto rounded-[16px] p-3 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-80"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <label htmlFor="vc-quick-jump-input" className="text-xs font-extrabold text-[var(--vc-text)]">
@@ -562,7 +564,7 @@ export function VelvetConsoleLayout({
                     onClick={toggleTheme}
                     aria-label={theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
                     title={theme === 'dark' ? 'Mode Gelap aktif (klik untuk Mode Terang)' : 'Mode Terang aktif (klik untuk Mode Gelap)'}
-                    className="flex min-h-11 items-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-2.5 text-xs font-extrabold text-[var(--vc-text)] transition-transform active:scale-95"
+                    className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[11px] border border-[var(--vc-border)] bg-[var(--vc-card)] px-2.5 text-xs font-extrabold text-[var(--vc-text)] transition-transform active:scale-95"
                   >
                     {theme === 'dark' ? (
                       <>
@@ -583,7 +585,7 @@ export function VelvetConsoleLayout({
                     aria-label={isFullscreen ? 'Keluar layar penuh' : 'Masuk layar penuh'}
                     title={isFullscreen ? 'Keluar layar penuh (Esc / F)' : 'Layar penuh (F)'}
                     onClick={toggleFullscreen}
-                    className={`flex min-h-11 items-center gap-1.5 rounded-[11px] border px-2.5 text-xs font-extrabold transition-transform active:scale-95 ${
+                    className={`hidden min-h-11 items-center gap-1.5 rounded-[11px] border px-2.5 text-xs font-extrabold transition-transform active:scale-95 sm:flex ${
                       isFullscreen
                         ? 'border-[var(--vc-gold)] bg-[var(--vc-cream)] text-[var(--vc-cream-ink)]'
                         : 'border-[var(--vc-border)] bg-[var(--vc-card)] text-[var(--vc-text)] hover:border-[var(--vc-gold)]'
@@ -603,7 +605,7 @@ export function VelvetConsoleLayout({
                       toggleSound()
                       if (next) playSfx('coin-plus')
                     }}
-                    className={`flex size-11 items-center justify-center rounded-[11px] border transition-transform active:scale-95 ${
+                    className={`flex size-10 items-center justify-center rounded-[11px] border transition-transform active:scale-95 sm:size-11 ${
                       soundOn
                         ? 'border-[var(--vc-border-strong)] bg-[var(--vc-card)] text-[var(--vc-text)]'
                         : 'border-[var(--vc-border)] bg-[var(--vc-shell-deep)] text-[var(--vc-text-muted)]'
@@ -647,7 +649,7 @@ export function VelvetConsoleLayout({
               {/* Pemilih Era & 21 Versi Berurutan (V1 -> V2 -> V3 -> V4 -> V5 SG -> V6) */}
               <div
                 id="vc-version-picker-bar"
-                className={`mt-2.5 border-t border-[var(--vc-border)]/60 pt-2.5 ${versionsBarOpen ? 'block' : 'block lg:hidden'}`}
+                className={`mt-2.5 border-t border-[var(--vc-border)]/60 pt-2.5 ${versionsBarOpen ? 'block' : 'hidden'}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1" role="tablist" aria-label="Pilih seri era Animal Kaiser">

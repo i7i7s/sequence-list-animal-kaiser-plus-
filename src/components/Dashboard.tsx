@@ -307,15 +307,15 @@ export function Dashboard({
   const tiltedCards = showcasePrizes.slice(0, 3)
 
   return (
-    <div className="flex flex-col gap-5 py-1">
+    <div className="flex flex-col gap-3.5 py-0 sm:gap-5 sm:py-1">
       <QuickStart hasSeq={hasSeq} onPage={onPage} />
       {/* BARIS ATAS: Pop-Out Hero Banner (~60%) + Tumpukan 3 Kapsul Trio Sinergi (~40%) */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
+      <div className="flex flex-col gap-3.5 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
         {/* Kiri: Pop-Out Terracotta-Crimson Hero Banner */}
         <div className="flex flex-col lg:pt-8">
           <section
             aria-label={`Sorotan utama ${versionLabel}`}
-            className="vc-hero-banner relative flex flex-1 flex-col justify-between overflow-visible rounded-[24px] p-5 shadow-xl sm:p-6"
+            className="vc-hero-banner relative flex flex-1 flex-col justify-between overflow-visible rounded-[24px] p-4 shadow-xl sm:p-6"
           >
             <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
               {/* Teks & CTA Hero */}
@@ -351,7 +351,7 @@ export function Dashboard({
                             ? `Titik keluar resmi: ${heroCardInfo.spots.map((s) => `Deck ${s.deck} #${pad3(s.position)}`).join(', ')}`
                             : 'Catat 2 kartu dari mesin untuk mengunci posisi dan jarak koin.'}
                       </p>
-                      <p className="mt-1 font-mono text-[11px] font-semibold text-white/90">
+                      <p className="mt-1 hidden font-mono text-[11px] font-semibold text-white/90 sm:block">
                         Siklus isi ulang otomatis: Deck A -&gt; B -&gt; C -&gt; D -&gt; A (150 kartu/deck)
                       </p>
                     </>
@@ -394,7 +394,7 @@ export function Dashboard({
               </div>
 
               {/* Kartu Bos Pop-Out (+4deg dan menembus -44px di atas bibir banner pada layar desktop) */}
-              <div className="mx-auto shrink-0 sm:mx-0 lg:-mt-16 lg:self-start">
+              <div className="mx-auto hidden shrink-0 sm:mx-0 sm:block lg:-mt-16 lg:self-start">
                 <button
                   type="button"
                   onClick={() => toggleCard(heroCardInfo.code)}
@@ -520,12 +520,12 @@ export function Dashboard({
       </div>
 
       {/* BARIS TENGAH / BAWAH: Hadiah Miring -3.5deg + Panggung 3D (~60%) & MultiPetalRing + Peta Deck (~40%) */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
+      <div className="flex flex-col gap-3.5 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
         {/* Kolom Kiri: Kartu Hadiah Miring (-3.5deg) + Panggung 3D Three.js + Mode & Pencarian Incaran */}
-        <div className="flex min-w-0 flex-col gap-5">
-          {/* Deret Kartu Hadiah Miring (-3.5deg di desktop, 0deg di ponsel) */}
+        <div className="flex min-w-0 flex-col gap-3.5 sm:gap-5">
+          {/* Deret Kartu Hadiah Miring (-3.5deg di desktop). Disembunyikan di ponsel karena isinya sudah ada di panggung 3D. */}
           {tiltedCards.length > 0 && (
-            <section aria-label="Sorotan kartu hadiah utama">
+            <section aria-label="Sorotan kartu hadiah utama" className="hidden sm:block">
               <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <h2 className="vc-font-display text-lg font-bold text-[var(--vc-text)] sm:text-xl">
@@ -673,7 +673,7 @@ export function Dashboard({
         </div>
 
         {/* Kolom Kanan: Cincin MultiPetalRing Koleksi + Ringkasan Target + Peta Deck A-D + Cara Pakai */}
-        <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-4">
+        <div className="flex min-w-0 flex-col gap-3.5 sm:gap-5 lg:sticky lg:top-4">
           <MultiPetalRing
             owned={stats.owned}
             total={stats.total}
@@ -723,7 +723,11 @@ const QUICK_STEPS: readonly { step: number; page: Page; label: string; seq: stri
 function QuickStart({ hasSeq, onPage }: { hasSeq: boolean; onPage: (p: Page) => void }) {
   const [hidden, setHidden] = useState(() => {
     try {
-      return localStorage.getItem(QUICKSTART_KEY) === '1'
+      const stored = localStorage.getItem(QUICKSTART_KEY)
+      if (stored === '1') return true
+      if (stored === '0') return false
+      // Belum pernah memilih: di ponsel mulai tersembunyi supaya layar pertama tidak penuh.
+      return typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
     } catch {
       return false
     }

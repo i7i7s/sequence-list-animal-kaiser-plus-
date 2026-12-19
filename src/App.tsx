@@ -299,7 +299,7 @@ function AppShell({
         ) : page === 'about' ? (
           <AboutPage go={onPage} />
         ) : hasSeq ? (
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <Scoreboard
               version={version}
               state={state}
@@ -311,7 +311,7 @@ function AppShell({
               page={page}
               onPage={onPage}
             />
-            <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:items-start md:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div className="vc-card-surface flex flex-col overflow-hidden rounded-2xl">
                 {trackerBody}
               </div>

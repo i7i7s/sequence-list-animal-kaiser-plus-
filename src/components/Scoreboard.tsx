@@ -148,7 +148,7 @@ export function Scoreboard({
   return (
     <section
       aria-label="Status pelacakan mesin"
-      className="vc-card-surface rounded-[22px] p-3.5 sm:p-4"
+      className="vc-card-surface rounded-[22px] p-3 sm:p-4"
     >
       {standalone && onVersion && (
         <div className="mb-3 border-b border-[var(--vc-border)]/60 pb-3">

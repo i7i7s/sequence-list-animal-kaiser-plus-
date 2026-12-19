@@ -38,10 +38,10 @@ export function CardEntry({ title, hint, likely = new Set(), onPick }: Props) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
+    <div className="flex flex-1 flex-col gap-3 p-3.5 sm:gap-3.5 sm:p-5">
       <div>
-        <h2 className="vc-font-display text-xl font-bold leading-tight text-[var(--vc-text)] sm:text-2xl">{title}</h2>
-        {hint && <p className="mt-1 text-sm font-medium text-[var(--vc-text-muted)]">{hint}</p>}
+        <h2 className="vc-font-display text-lg font-bold leading-tight text-[var(--vc-text)] sm:text-2xl">{title}</h2>
+        {hint && <p className="mt-1 hidden text-sm font-medium text-[var(--vc-text-muted)] sm:block">{hint}</p>}
       </div>
       <div role="tablist" aria-label="Cara mencatat kartu" className="vc-dock-surface grid grid-cols-2 gap-1.5 rounded-[14px] p-1">
         {(['kode', 'nama'] as const).map((t) => (

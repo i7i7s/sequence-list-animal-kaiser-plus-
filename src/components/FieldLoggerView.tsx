@@ -1075,7 +1075,7 @@ export function FieldLoggerView({
       {undoSnapshot && (
         <div
           role="status"
-          className="vc-stat-surface fixed inset-x-3 bottom-20 z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[16px] p-3 shadow-xl md:bottom-6"
+          className="vc-stat-surface fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[16px] p-3 shadow-xl sm:bottom-6"
         >
           <span className="text-xs font-bold text-white">
             {undoSnapshot.entries.length} kartu di Mesin {undoSnapshot.machine} sudah dikosongkan.

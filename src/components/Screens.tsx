@@ -16,10 +16,13 @@ const LazyCardReveal3D = lazy(() =>
 const ghost =
   'min-h-14 rounded-[12px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] text-sm font-extrabold text-[var(--vc-text)] transition-transform hover:border-[var(--vc-gold)] active:scale-95'
 
-/** Tombol bawah yang selalu berada di jangkauan jempol tanpa menabrak dok navigasi bawah ponsel. */
+/**
+ * Baris tombol di akhir kartu pelacak. Sengaja tidak melayang (sticky) supaya tidak pernah menutupi kolom input
+ * atau daftar kartu di browser ponsel, termasuk Safari iOS yang menghitung tinggi layar berbeda.
+ */
 export function ThumbBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sticky bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-10 mt-auto rounded-b-[20px] border-t border-[var(--vc-border)] bg-[var(--vc-shell)]/95 p-3 backdrop-blur md:static md:border-t-0 md:bg-transparent md:p-4 md:pt-0 md:backdrop-blur-none">
+    <div className="mt-auto border-t border-[var(--vc-border)]/60 p-3 sm:p-4 md:border-t-0 md:pt-0">
       {children}
     </div>
   )
@@ -53,18 +56,28 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
 
   return (
     <>
-      <div className="flex flex-col gap-2.5 p-4 sm:p-5">
-        <div>
-          <h2 className="vc-font-display text-xl font-bold leading-tight text-[var(--vc-text)] sm:text-2xl">
-            Kartu ke-{count + 1} yang keluar apa?
-          </h2>
-          <p className="mt-1 text-sm font-medium text-[var(--vc-text-muted)]">
-            {only
-              ? 'Kartu berikutnya seharusnya ini. Ketuk kalau memang ini yang keluar.'
-              : state.candidates.length >= FILTER_FROM
-                ? `Ada ${state.candidates.length} kartu yang mungkin keluar. Ketik kode atau namanya, atau ketuk langsung.`
-                : `Ketuk satu dari ${state.candidates.length} kartu yang mungkin keluar.`}
-          </p>
+      <div className="flex flex-col gap-2.5 p-3.5 sm:p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="vc-font-display text-lg font-bold leading-tight text-[var(--vc-text)] sm:text-2xl">
+              Kartu ke-{count + 1} yang keluar apa?
+            </h2>
+            <p className="mt-1 text-xs font-medium text-[var(--vc-text-muted)] sm:text-sm">
+              {only
+                ? 'Kartu berikutnya seharusnya ini. Ketuk kalau memang ini yang keluar.'
+                : state.candidates.length >= FILTER_FROM
+                  ? `Ada ${state.candidates.length} kartu yang mungkin keluar. Ketik kode atau namanya, atau ketuk langsung.`
+                  : `Ketuk satu dari ${state.candidates.length} kartu yang mungkin keluar.`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onUndo}
+            aria-label={`Kembali, hapus ${last}`}
+            className="min-h-11 shrink-0 rounded-[11px] border border-[var(--vc-border-strong)] bg-[var(--vc-card)] px-3 text-xs font-extrabold text-[var(--vc-text)] transition-transform hover:border-[var(--vc-gold)] active:scale-95"
+          >
+            Kembali
+          </button>
         </div>
         {state.candidates.length >= FILTER_FROM && (
           <>
@@ -123,11 +136,6 @@ export function NarrowingView({ state, count, last, onPick, onManual, onUndo }: 
           Kartunya tidak ada di daftar
         </button>
       </div>
-      <ThumbBar>
-        <button type="button" onClick={onUndo} className={`${ghost} w-full`}>
-          Kembali (hapus {last})
-        </button>
-      </ThumbBar>
     </>
   )
 }
@@ -174,7 +182,86 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
 
   return (
     <>
-      <div className="flex flex-col gap-3.5 p-4 sm:p-5">
+      <div className="flex flex-col gap-3 p-3.5 sm:gap-3.5 sm:p-5">
+        <div
+          className={`vc-card-surface relative rounded-[18px] p-4 ${isTarget ? 'ring-2 ring-[var(--vc-gold)]' : ''}`}
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--vc-text-muted)]">
+            <span>
+              {isTarget
+                ? 'Kartu incaranmu keluar berikutnya!'
+                : isRefillStep
+                  ? `Isi ulang: lanjut ke Deck ${nextDeck}`
+                  : 'Kartu berikutnya yang keluar'}
+            </span>
+            <span className="font-mono text-[var(--vc-gold)]">
+              {isRefillStep ? `DECK ${nextDeck} • #${nextPosition}` : `NOMOR ${nextPosition}`}
+            </span>
+          </div>
+          {isRefillStep && (
+            <p className="mt-2 rounded-[10px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 py-1.5 text-xs font-extrabold text-[var(--vc-cream-ink)]">
+              Deck {deck} sudah habis. Kartu berikutnya masuk ke Deck {nextDeck} nomor {nextPosition}.
+            </p>
+          )}
+          <div className="mt-3 flex items-center gap-3">
+            <CardArt card={next} className="h-16 w-11 rounded-[7px] border border-[var(--vc-border)] object-cover" eager />
+            <CodeBadge card={next} big />
+            <div className="min-w-0">
+              <div className="vc-font-display text-2xl font-bold leading-tight text-[var(--vc-text)]">{next.name}</div>
+              <span
+                className="mt-1 inline-block rounded-[7px] border border-white/20 px-2 py-0.5 text-xs font-extrabold text-white"
+                style={{ background: RARITY[next.rarity].solid }}
+              >
+                {RARITY[next.rarity].label}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tombol utama berada tepat di bawah kartu berikutnya, tanpa bilah melayang yang bisa menutupi isi */}
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={handleConfirm}
+            className="h-14 w-full rounded-[14px] border border-[#34D399]/60 bg-[#065F46] text-base font-extrabold text-[#ECFDF5] shadow-md transition-all hover:bg-[#047857] active:scale-[0.97] sm:h-16 sm:text-lg"
+          >
+            Sesuai, lanjut (+1 koin)
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={onUndo} className={ghost}>
+              Kembali
+            </button>
+            <button type="button" onClick={onDifferent} className={ghost}>
+              Beda
+            </button>
+          </div>
+        </div>
+
+        <div className="vc-card-surface rounded-[18px] px-3.5 py-2.5">
+          <div className="text-xs font-extrabold text-[var(--vc-text-muted)]">3 kartu setelahnya</div>
+          <ol className="mt-1">
+            {after.map((s) => (
+              <li
+                key={`${s.deck}-${s.position}`}
+                className="flex items-center justify-between gap-2 border-t border-[var(--vc-border)]/45 py-2 first:border-t-0"
+              >
+                <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-[var(--vc-text)]">
+                  <CardArt card={s} className="h-8 w-6 rounded-[4px] border border-[var(--vc-border)] object-cover" />
+                  <span className="shrink-0 font-mono text-xs text-[var(--vc-text-muted)]">
+                    {s.deck !== deck ? `${s.deck}#${String(s.position).padStart(3, '0')}` : `#${String(s.position).padStart(3, '0')}`}
+                  </span>
+                  <span className="truncate">{s.name}</span>
+                </span>
+                {s.rarity === 'NORMAL' ? (
+                  <span className="font-mono text-xs font-bold text-[var(--vc-text-muted)]">{s.code}</span>
+                ) : (
+                  <RarityTag rarity={s.rarity} />
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+
         {/* Panggung 3D kartu terbaik di deck yang terkunci */}
         {shownPick && (
           <section aria-label={`Kartu terbaik di Deck ${deck}`} className="vc-card-surface overflow-hidden rounded-[22px]">
@@ -186,7 +273,7 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
             <div className="p-3">
               <Suspense
                 fallback={
-                  <div className="vc-shimmer flex h-64 w-full items-center justify-center rounded-[18px] border border-[var(--vc-border)] text-xs font-extrabold text-[var(--vc-text-muted)] sm:h-72">
+                  <div className="vc-shimmer flex h-52 w-full items-center justify-center rounded-[18px] border border-[var(--vc-border)] text-xs font-extrabold text-[var(--vc-text-muted)] sm:h-72">
                     Menyiapkan kartu 3D...
                   </div>
                 }
@@ -195,7 +282,7 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
                   version={version}
                   card={shownPick.slot}
                   revealKey={`${version}-${deck}-${shownPick.slot.code}`}
-                  heightClass="h-64 sm:h-72"
+                  heightClass="h-52 sm:h-72"
                   compact
                 />
               </Suspense>
@@ -262,67 +349,6 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
           </section>
         )}
 
-        {/* Kartu berikutnya yang akan keluar */}
-        <div
-          className={`vc-card-surface relative rounded-[18px] p-4 ${isTarget ? 'ring-2 ring-[var(--vc-gold)]' : ''}`}
-        >
-          <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--vc-text-muted)]">
-            <span>
-              {isTarget
-                ? 'Kartu incaranmu keluar berikutnya!'
-                : isRefillStep
-                  ? `Isi ulang: lanjut ke Deck ${nextDeck}`
-                  : 'Kartu berikutnya yang keluar'}
-            </span>
-            <span className="font-mono text-[var(--vc-gold)]">
-              {isRefillStep ? `DECK ${nextDeck} • #${nextPosition}` : `NOMOR ${nextPosition}`}
-            </span>
-          </div>
-          {isRefillStep && (
-            <p className="mt-2 rounded-[10px] border border-[var(--vc-border-strong)] bg-[var(--vc-cream)] px-3 py-1.5 text-xs font-extrabold text-[var(--vc-cream-ink)]">
-              Deck {deck} sudah habis. Kartu berikutnya masuk ke Deck {nextDeck} nomor {nextPosition}.
-            </p>
-          )}
-          <div className="mt-3 flex items-center gap-3">
-            <CardArt card={next} className="h-16 w-11 rounded-[7px] border border-[var(--vc-border)] object-cover" eager />
-            <CodeBadge card={next} big />
-            <div className="min-w-0">
-              <div className="vc-font-display text-2xl font-bold leading-tight text-[var(--vc-text)]">{next.name}</div>
-              <span
-                className="mt-1 inline-block rounded-[7px] border border-white/20 px-2 py-0.5 text-xs font-extrabold text-white"
-                style={{ background: RARITY[next.rarity].solid }}
-              >
-                {RARITY[next.rarity].label}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="vc-card-surface rounded-[18px] px-3.5 py-2.5">
-          <div className="text-xs font-extrabold text-[var(--vc-text-muted)]">3 kartu setelahnya</div>
-          <ol className="mt-1">
-            {after.map((s) => (
-              <li
-                key={`${s.deck}-${s.position}`}
-                className="flex items-center justify-between gap-2 border-t border-[var(--vc-border)]/45 py-2 first:border-t-0"
-              >
-                <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-[var(--vc-text)]">
-                  <CardArt card={s} className="h-8 w-6 rounded-[4px] border border-[var(--vc-border)] object-cover" />
-                  <span className="shrink-0 font-mono text-xs text-[var(--vc-text-muted)]">
-                    {s.deck !== deck ? `${s.deck}#${String(s.position).padStart(3, '0')}` : `#${String(s.position).padStart(3, '0')}`}
-                  </span>
-                  <span className="truncate">{s.name}</span>
-                </span>
-                {s.rarity === 'NORMAL' ? (
-                  <span className="font-mono text-xs font-bold text-[var(--vc-text-muted)]">{s.code}</span>
-                ) : (
-                  <RarityTag rarity={s.rarity} />
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-
         <div className="vc-card-surface rounded-[18px] p-3.5 md:hidden">
           <BestPicks deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} onGoal={onGoal} />
         </div>
@@ -331,24 +357,6 @@ export function LockedView({ state, goal, onGoal, onConfirm, onDifferent, onUndo
           <UpcomingList deck={deck} currentPosition={currentPosition} direction={direction} goal={goal} />
         </div>
       </div>
-
-      <ThumbBar>
-        <button
-          type="button"
-          onClick={handleConfirm}
-          className="h-16 w-full rounded-[14px] border border-[#34D399]/60 bg-[#065F46] text-lg font-extrabold text-[#ECFDF5] shadow-md transition-all hover:bg-[#047857] active:scale-[0.97]"
-        >
-          Sesuai, lanjut (+1 koin)
-        </button>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onUndo} className={ghost}>
-            Kembali
-          </button>
-          <button type="button" onClick={onDifferent} className={ghost}>
-            Beda
-          </button>
-        </div>
-      </ThumbBar>
     </>
   )
 }
